@@ -1,5 +1,7 @@
 """Travel times and routing over the road network."""
 
+from weakref import WeakKeyDictionary
+
 import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
@@ -31,26 +33,49 @@ def edge_seconds(
     return seconds
 
 
+class _Layout:
+    """The sparse-matrix shape of a network. Roads closing only changes the values."""
+
+    def __init__(self, network: RoadNetwork) -> None:
+        size = network.node_count
+        keys = network.edge_u.astype(np.int64) * size + network.edge_v
+        self.order = np.argsort(keys, kind="stable")
+        self.keys, self.start, count = np.unique(
+            keys[self.order], return_index=True, return_counts=True
+        )
+        self.parallel = [(i, self.order[self.start[i] : self.start[i] + count[i]])
+                         for i in np.flatnonzero(count > 1)]  # fmt: skip
+        u, v = np.divmod(self.keys, size)
+        position = np.arange(1, len(self.keys) + 1)
+        forward = csr_matrix((position, (u, v)), shape=(size, size))
+        backward = csr_matrix((position, (v, u)), shape=(size, size))
+        self.forward = (forward.indices, forward.indptr, forward.data - 1)
+        self.backward = (backward.indices, backward.indptr, backward.data - 1)
+        self.shape = (size, size)
+
+
+_layouts: "WeakKeyDictionary[RoadNetwork, _Layout]" = WeakKeyDictionary()
+
+
 class Router:
     """Shortest paths for one set of edge times. Build a new one when roads change."""
 
     def __init__(self, network: RoadNetwork, seconds: np.ndarray) -> None:
         self.network = network
         self.seconds = seconds
-        open_edges = np.flatnonzero(np.isfinite(seconds))
-        order = np.lexsort(
-            (seconds[open_edges], network.edge_v[open_edges], network.edge_u[open_edges])
+        layout = _layouts.get(network)
+        if layout is None:
+            layout = _layouts[network] = _Layout(network)
+        # Between any two junctions only the fastest of the parallel edges is used.
+        chosen = layout.order[layout.start]
+        for index, edges in layout.parallel:
+            chosen[index] = edges[np.argmin(seconds[edges])]
+        values = seconds[chosen]
+        self._forward, self._backward = (
+            csr_matrix((values[take], indices, pointers), shape=layout.shape)
+            for indices, pointers, take in (layout.forward, layout.backward)
         )
-        edges = open_edges[order]
-        u, v = network.edge_u[edges], network.edge_v[edges]
-        # Keep only the fastest of any parallel edges; csr_matrix would otherwise add them up.
-        first = np.ones(len(edges), dtype=bool)
-        first[1:] = (u[1:] != u[:-1]) | (v[1:] != v[:-1])
-        edges, u, v = edges[first], u[first], v[first]
-        shape = (network.node_count, network.node_count)
-        self._forward = csr_matrix((seconds[edges], (u, v)), shape=shape)
-        self._backward = self._forward.T.tocsr()
-        self._edge = {(int(a), int(b)): int(e) for a, b, e in zip(u, v, edges, strict=True)}
+        self._keys, self._edges = layout.keys, chosen
         self._cache: dict[tuple[int, bool], tuple[np.ndarray, np.ndarray]] = {}
 
     def tree(self, node: int, towards: bool = False) -> tuple[np.ndarray, np.ndarray]:
@@ -72,7 +97,8 @@ class Router:
         edges, node = [], source
         while node != target:
             step = int(following[node])
-            edges.append(self._edge[(node, step)])
+            key = node * self.network.node_count + step
+            edges.append(int(self._edges[np.searchsorted(self._keys, key)]))
             node = step
         return edges
 

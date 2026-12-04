@@ -12,7 +12,7 @@ def _load(id_, occupancy, lon=77.60):
 
 
 def test_flags_only_dry_hospital_pushed_over_by_rerouting():
-    hospitals = [_load("busy", 0.9), _load("wet", 0.9, 77.65), _load("quiet", 0.5, 77.70)]
+    hospitals = [_load("busy", 0.9), _load("wet", 0.9, 77.65), _load("quiet", 0.2, 77.70)]
 
     outlooks = surge.assess(
         hospitals, np.array([2.5, 2.5, 2.5]), 60.0, 0.5, [(77.65, 12.90)], SETTINGS

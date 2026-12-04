@@ -9,8 +9,8 @@ import networkx as nx
 import numpy as np
 from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
-from shapely.geometry import Point, shape
-from shapely.prepared import prep
+from shapely import contains_xy
+from shapely.geometry import shape
 
 from citycare.twin.network import RoadNetwork
 
@@ -107,8 +107,9 @@ def build_knowledge_graph(
     closest = nearest_target(network, snapped) if snapped else None
     for feature in wards:
         properties = feature["properties"]
-        polygon = prep(shape(feature["geometry"]))
-        inside = [int(i) for i in network.core_nodes if polygon.contains(Point(network.lonlat[i]))]
+        lon, lat = network.lonlat[network.core_nodes].T
+        mask = contains_xy(shape(feature["geometry"]), lon, lat)
+        inside = [int(i) for i in network.core_nodes[mask]]
         if not inside:
             continue
         key = f"ward:{properties['ward_no']}"
