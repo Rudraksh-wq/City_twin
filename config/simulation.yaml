@@ -14,3 +14,9 @@ forecaster:
   horizon_hours: 4
   samples: 12000
   test_share: 0.2
+surge:                           # where flooded roads send demand (all assumptions)
+  gravity_minutes: 10            # residents favour nearer, larger hospitals
+  wet_distance_m: 500            # a hospital this close to a closing or closed point is not "dry"
+  capacity_flag: 0.95            # predicted demand at or above this share of beds is flagged
+  minimum_ratio: 1.1             # catchment must have grown at least this much
+  maximum_ratio: 4.0             # the forecaster is not trained beyond this
