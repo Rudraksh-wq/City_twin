@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 6 feat/load-forecaster)
-- Branch state: merged work is on main; GitHub CLI logged in (call "C:\Program Files\GitHub CLI\gh.exe" if not on PATH)
-- Last completed step: merged 6 feat/load-forecaster (PR #7)
-- **Next step: build feature 7 on feat/hidden-surge-detector**
+- Current feature: none (last merged: 7 feat/hidden-surge-detector)
+- Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
+- Last completed step: merged 7 feat/hidden-surge-detector (PR #8)
+- **Next step: build feature 8 on feat/ambulance-optimizer**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -16,7 +16,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 4 feat/flood-simulation (PR #5)
 - [x] 5 feat/access-redundancy (PR #6)
 - [x] 6 feat/load-forecaster (PR #7)
-- [ ] 7 feat/hidden-surge-detector
+- [x] 7 feat/hidden-surge-detector (PR #8)
 - [ ] 8 feat/ambulance-optimizer
 - [ ] 9 feat/live-simulation-engine
 - [ ] 10 feat/llm-normalizer
@@ -77,6 +77,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 7 feat/hidden-surge-detector (PR #8)
 - 2026-12-04: merged 6 feat/load-forecaster (PR #7)
 - 2026-12-04: merged features 0 to 5 (PRs #1 to #6); hospital list confirmed by the user
 - 2026-12-04: feature 5 built.
