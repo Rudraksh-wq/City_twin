@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 30 feat/driver-navigation)
-- Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 30 feat/driver-navigation (PR #27)
-- **Next step: feature 31 docs/verification-release**
+- Current feature: 31 docs/verification-release (pushed, not merged; stopped at the user's request)
+- Branch state: features up to 30 are on main; 31 is an open pull request
+- Last completed step: verification table and README updates; fresh clone passed make setup
+- **Next step: merge the feature 31 PR once CI is green, run make demo from a fresh clone, tag v1.0.0 and publish the release**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -105,6 +105,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: stopped at the user's request ("just push it and end"); no v1.0.0 tag or release yet.
 - 2026-12-04: merged 30 feat/driver-navigation (PR #27)
 - 2026-12-04: merged 26 feat/gemini-kannada (PR #26)
 - 2026-12-04: merged 24 perf/tick-latency (PR #25)
