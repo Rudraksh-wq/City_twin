@@ -34,7 +34,8 @@ Starts both servers, opens the browser and replays 5 Sept 2022 in about 90 secon
 model. A script acts as the coordinator: it approves the first plan, files a Kannada report from
 Bellandur, verifies it, then approves again after the hidden-surge warning. Add `--offline`
 (`uv run python scripts/run_demo.py --offline`) to draw the map without online tiles.
-`uv run python scripts/demo_report.py` prints the same run as text.
+`uv run python scripts/demo_report.py` prints the same run as text. Plug a laptop in first: on
+battery the demo can run several times slower. Measured figures are in `docs/SIMULATION.md`.
 
 ## Tests
 

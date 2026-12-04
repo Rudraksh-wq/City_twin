@@ -24,6 +24,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/flood-roads": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Flood Roads
+         * @description Static road geometry per flood point, fetched once by the map.
+         */
+        get: operations["flood_roads_api_flood_roads_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -583,11 +603,6 @@ export interface components {
             name: string;
             /** Rain Mm */
             rain_mm: number;
-            /** Roads */
-            roads: [
-                number,
-                number
-            ][][];
             /**
              * Status
              * @enum {string}
@@ -595,6 +610,16 @@ export interface components {
             status: "normal" | "watch" | "closing" | "closed";
             /** Threshold Mm */
             threshold_mm: number;
+        };
+        /** FloodRoads */
+        FloodRoads: {
+            /** Points */
+            points: {
+                [key: string]: [
+                    number,
+                    number
+                ][][];
+            };
         };
         /** FloodTick */
         FloodTick: {
@@ -1203,6 +1228,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Drafts"];
+                };
+            };
+        };
+    };
+    flood_roads_api_flood_roads_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FloodRoads"];
                 };
             };
         };

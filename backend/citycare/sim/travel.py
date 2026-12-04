@@ -86,6 +86,16 @@ class Router:
             self._cache[key] = dijkstra(matrix, indices=node, return_predecessors=True)
         return self._cache[key]
 
+    def times_from(self, nodes: list[int], limit: float) -> np.ndarray:
+        """Times from each node to everywhere, searching no further than `limit` seconds."""
+        # Searched a few at a time: a long call into scipy would stall the tick loop when this
+        # runs on a worker thread.
+        parts = [
+            np.atleast_2d(dijkstra(self._forward, indices=nodes[i : i + 4], limit=limit))
+            for i in range(0, len(nodes), 4)
+        ]
+        return np.vstack(parts)
+
     def time(self, source: int, target: int) -> float:
         return float(self.tree(target, towards=True)[0][source])
 

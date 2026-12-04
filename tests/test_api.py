@@ -58,6 +58,7 @@ def test_socket_sends_snapshot_ticks_and_a_recommendation_then_approves(client):
         second = MESSAGE.validate_json(socket.receive_text())
 
         assert (first.type, second.type) == ("snapshot", "tick")
+        assert len(first.model_dump_json()) < 32 * 1024  # sent once; ticks are the diffs
         assert second.seq > first.seq
         assert len(second.model_dump_json()) < 20 * 1024
 
@@ -119,6 +120,7 @@ def test_live_mode_and_what_if(client):
 def test_static_layers(client):
     assert len(client.get("/api/wards").json()["features"]) == 39
     assert len(client.get("/api/roads").json()["lines"]) > 15_000
+    assert len(client.get("/api/flood-roads").json()["points"]) == 53
     assert "OpenStreetMap" in client.get("/api/sources").text
 
 

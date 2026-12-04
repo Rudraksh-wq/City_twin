@@ -76,7 +76,10 @@ class FloodPointView(FloodTick):
     lon: float
     layer: str
     threshold_mm: float
-    roads: list[list[LonLat]]
+
+
+class FloodRoads(Strict):
+    points: dict[str, list[list[LonLat]]]
 
 
 class EventView(Strict):

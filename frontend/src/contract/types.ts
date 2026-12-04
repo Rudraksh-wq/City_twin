@@ -22,6 +22,7 @@ export type SampleReport = Schemas["SampleReport"];
 export type Drafts = Schemas["Drafts"];
 export type Weather = Schemas["WeatherView"];
 export type Preset = Schemas["WhatIfRequest"]["preset"];
+export type FloodRoads = Schemas["FloodRoads"];
 export type Speed = SimStatus["speed"];
 
 export type ServerMessage =

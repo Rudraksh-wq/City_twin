@@ -18,6 +18,7 @@ const MapView = lazy(() => import("./map/MapView").then((m) => ({ default: m.Map
 const RETRY_MS = 700;
 const DEMO_DELAY_MS = 4000;
 const REPORT_LINGER_MS = 5000;
+const DRAFTS_LINGER_MS = 8000;
 
 type Backend = "checking" | "loading" | "up" | "down";
 
@@ -46,7 +47,7 @@ function Dashboard() {
   const [store] = useState(() => new LiveStore());
   const view = useSyncExternalStore(store.subscribe, store.getView);
   const [problem, setProblem] = useState<string | null>(null);
-  const [tab, setTab] = useState<"hospitals" | "reports" | "weather">("hospitals");
+  const [tab, setTab] = useState<"hospitals" | "reports" | "weather" | "drafts">("hospitals");
 
   useEffect(() => connect(socketUrl(), store), [store]);
 
@@ -73,6 +74,15 @@ function Dashboard() {
     const timer = setTimeout(() => setTab("hospitals"), REPORT_LINGER_MS);
     return () => clearTimeout(timer);
   }, [scripted, latest?.id, latest?.status, store]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // After each scripted approval, show the drafts it produced.
+  const approval = view.events.find((e) => e.kind === "plan_approved")?.id; // newest first
+  useEffect(() => {
+    if (!scripted || approval === undefined) return;
+    setTab("drafts");
+    const timer = setTimeout(() => setTab("hospitals"), DRAFTS_LINGER_MS);
+    return () => clearTimeout(timer);
+  }, [scripted, approval]);
 
   const perform = useCallback((action: Promise<unknown>) => {
     setProblem(null);
@@ -103,8 +113,13 @@ function Dashboard() {
           <button aria-pressed={tab === "weather"} onClick={() => setTab("weather")}>
             Weather
           </button>
+          <button aria-pressed={tab === "drafts"} onClick={() => setTab("drafts")}>
+            Drafts
+          </button>
         </nav>
-        {tab === "weather" ? (
+        {tab === "drafts" ? (
+          <DraftsPanel drafts={view.status.plan_approved ? view.drafts : null} />
+        ) : tab === "weather" ? (
           <WeatherPanel view={view} perform={perform} />
         ) : tab === "hospitals" ? (
           <Hospitals hospitals={view.hospitals} />
@@ -127,7 +142,6 @@ function Dashboard() {
           onApprove={(id) => perform(actions.approve(id))}
         />
         <ImpactPanel impact={view.impact} status={view.status} />
-        {view.status.plan_approved && view.drafts && <DraftsPanel drafts={view.drafts} />}
         <Feed events={view.events} />
       </aside>
       <Controls view={view} perform={perform} />

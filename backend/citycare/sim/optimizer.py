@@ -54,35 +54,46 @@ def coverage(router: Router, sites: list[int], demand: np.ndarray, weights: np.n
     )
 
 
-def _score(best: np.ndarray, weights: np.ndarray, limit: float) -> tuple[float, float]:
-    """Higher is better: residents covered first, then shorter capped travel time."""
-    capped = np.minimum(best, 4 * limit)
-    return float(weights[best <= limit].sum()), -float(weights @ capped)
+def _scores(best: np.ndarray, weights: np.ndarray, limit: float) -> tuple[np.ndarray, np.ndarray]:
+    """One score per row, higher is better: residents covered, then shorter capped travel time."""
+    return (best <= limit) @ weights, -(np.minimum(best, 4 * limit) @ weights)
+
+
+def _first_best(covered: np.ndarray, closeness: np.ndarray, allowed: np.ndarray) -> int:
+    """The earliest allowed row with the highest (covered, closeness)."""
+    rows = np.flatnonzero(allowed)
+    rows = rows[covered[rows] == covered[rows].max()]
+    return int(rows[np.argmax(closeness[rows])])
 
 
 def choose_sites(times: np.ndarray, weights: np.ndarray, count: int, limit: float) -> list[int]:
     """Greedy picks followed by single swaps until nothing improves. Returns row indices."""
+    weights = np.asarray(weights, dtype=float)
+    free = np.ones(len(times), dtype=bool)
     chosen: list[int] = []
     best = np.full(times.shape[1], np.inf)
     for _ in range(count):
-        options = [i for i in range(len(times)) if i not in chosen] or list(range(len(times)))
-        pick = max(options, key=lambda i: _score(np.minimum(best, times[i]), weights, limit))
+        allowed = free if free.any() else ~free
+        pick = _first_best(*_scores(np.minimum(best, times), weights, limit), allowed)
         chosen.append(pick)
+        free[pick] = False
         best = np.minimum(best, times[pick])
 
-    current = _score(best, weights, limit)
+    covered, closeness = _scores(best[None, :], weights, limit)
+    current = (covered[0], closeness[0])
     improved = True
-    while improved:
+    while improved and free.any():
         improved = False
         for slot in range(len(chosen)):
+            if not free.any():
+                break
             others = [times[c] for i, c in enumerate(chosen) if i != slot]
             rest = np.min(others, axis=0) if others else np.full(times.shape[1], np.inf)
-            for option in range(len(times)):
-                if option in chosen:
-                    continue
-                value = _score(np.minimum(rest, times[option]), weights, limit)
-                if value > current:
-                    chosen[slot], current, improved = option, value, True
+            covered, closeness = _scores(np.minimum(rest, times), weights, limit)
+            option = _first_best(covered, closeness, free)
+            if (covered[option], closeness[option]) > current:
+                free[chosen[slot]], free[option] = True, False
+                chosen[slot], current, improved = option, (covered[option], closeness[option]), True
     return chosen
 
 
@@ -95,9 +106,9 @@ def recommend(
     limit_seconds: float,
 ) -> Plan:
     """New waiting sites, matched to ambulances so that total repositioning time is smallest."""
-    picked = choose_sites(
-        _times(router, candidates, demand), weights, len(positions), limit_seconds
-    )
+    # Scores cap travel time at four limits, so the search can stop there.
+    nearby = router.times_from(candidates, 4 * limit_seconds)[:, demand]
+    picked = choose_sites(nearby, weights, len(positions), limit_seconds)
     sites = [candidates[i] for i in picked]
     cost = np.array([[router.time(start, site) for site in sites] for start in positions])
     rows, columns = linear_sum_assignment(np.where(np.isfinite(cost), cost, 1e9))

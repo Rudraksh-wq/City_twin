@@ -57,6 +57,7 @@ test("flood replay, citizen report, approval, drafts and live weather", async ({
     await page.getByRole("button", { name: "Approve plan" }).click();
     await expect.poll(async () => (await state(request)).status.plan_approved).toBe(true);
     await page.getByRole("button", { name: "Play" }).click();
+    await page.getByRole("button", { name: "Drafts", exact: true }).click();
     await expect(page.getByText("Draft only. Nothing is sent.").first()).toBeVisible();
     await expect(page.getByTestId("draft-hospital").first()).toContainText("pre-alert");
     await page.getByRole("tab", { name: "Traffic police" }).click();

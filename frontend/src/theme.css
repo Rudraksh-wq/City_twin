@@ -288,7 +288,7 @@ button.primary {
 }
 
 .decision {
-  max-height: 26vh;
+  max-height: 48vh;
 }
 
 .proposal {
@@ -535,8 +535,9 @@ button.primary {
 }
 
 .tabs button {
-  flex: 1;
+  flex: 1 0 auto;
   justify-content: center;
+  padding-inline: 4px;
 }
 
 .tabs button[aria-pressed="true"] {
@@ -619,14 +620,9 @@ textarea {
   min-height: 128px;
 }
 
-.side > .drafts {
-  flex: 1 1 0;
-  min-height: 210px;
-}
-
 .side > .feed {
   flex: 1 1 0;
-  min-height: 72px;
+  min-height: 160px;
 }
 
 .drafts .draft-banner {

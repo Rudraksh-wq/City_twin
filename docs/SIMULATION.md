@@ -39,11 +39,29 @@ p95 6.4 ms, largest 13.5 ms; message mean 1.4 KB, largest 8.8 KB.
 
 Replay of 5 Sept 2022 with the default seed. At 30x speed: first roads close at about 30 s, first
 plan approved at 38 s, Kannada report at 42 s and verified at 47 s, hidden-surge warning at 50 s,
-second approval at 53 s, end at 90 s. Final impact on 2026-12-04: 4.5 ambulance minutes saved,
+second approval at 54 s, end at 90 s. Final impact on 2026-12-04: 5.2 ambulance minutes saved,
 2 hospitals kept at or under capacity, 26 wards and about 16,500 residents without timely access.
 
 This is one seed. Over 20 seeds the benefit varies and is sometimes negative (table above).
 
 In the rain model Silk Board closes from rain at about 31 s. Bellandur only reaches "closing"; in
 the demo its road closes because the coordinator verifies the report.
+
+## Measured performance
+
+Measured on 2026-12-04 on a Windows 11 laptop on mains power, browser and backend on the same
+machine, scripted demo at 30x.
+
+| Target | Measured |
+| --- | --- |
+| Startup under 5 s | 3.4 s to load the twin |
+| Compute per tick under 15 ms | mean 2 to 7 ms; about 1 to 3% of ticks go over; worst 31 ms live, while a plan is being built on another thread |
+| Message under 20 KB | ticks: mean 1.4 KB, worst 8.8 KB. Full snapshot (on connect): 24 KB of JSON at the start and 63 KB at the end, sent with permessage-deflate, about 5 KB and 13 KB compressed |
+| Map at 60 fps | 71 to 72 fps with GPU rendering; much slower with software rendering |
+
+On battery with the processor throttled, everything ran 4 to 5 times slower (startup 19 s, plan
+build about 1 s) and the browser test timed out. Plug in for a demo.
+
+The scripted demo hands over a finished plan a fixed 25 ticks after asking for it, so the run is
+the same each time. If planning takes longer than that, the twin waits.
 
