@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 18 feat/integration-e2e)
+- Current feature: none (last merged: 19 feat/demo-scenario)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 18 feat/integration-e2e (PR #19)
-- **Next step: feature 19 feat/demo-scenario: ASK THE USER which event to replay (Sept 2022 ORR/Bellandur or May 2025 Silk Board; default Sept 2022) and about approval timing, then build**
+- Last completed step: merged 19 feat/demo-scenario (PR #20)
+- **Next step: feature 20 perf/demo-polish: profile, bring worst ticks under 15 ms, first snapshot under 20 KB or documented, final visual review with before/after screenshots**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -28,7 +28,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 16 feat/prealert-drafts (PR #17)
 - [x] 17 feat/live-weather (PR #18)
 - [x] 18 feat/integration-e2e (PR #19)
-- [ ] 19 feat/demo-scenario
+- [x] 19 feat/demo-scenario (PR #20)
 - [ ] 20 perf/demo-polish
 - [ ] 21 feat/er-zoom
 - [ ] 22 docs/final
@@ -81,6 +81,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 19 feat/demo-scenario (PR #20)
 - 2026-12-04: merged 18 feat/integration-e2e (PR #19)
 - 2026-12-04: merged 17 feat/live-weather (PR #18)
 - 2026-12-04: merged 16 feat/prealert-drafts (PR #17)
