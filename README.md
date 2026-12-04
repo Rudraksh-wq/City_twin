@@ -33,5 +33,5 @@ npm run lint
 
 ## Data
 
-Data files and their sources will be listed in `data/SOURCES.md`.
+Sources, licences and the Real / Estimated / Simulated labels are listed in [data/SOURCES.md](data/SOURCES.md).
 Map data (c) OpenStreetMap contributors, ODbL.

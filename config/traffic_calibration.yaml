@@ -1,0 +1,21 @@
+# City-wide averages (Real).
+tomtom_2025:
+  rush_hour_kmh: 13.9
+  evening_rush_kmh: 13.2
+  source: https://www.tomtom.com/traffic-index/city/bengaluru
+astram:
+  peak_kmh: 18.2
+  source: https://www.deccanherald.com/india/karnataka/bengaluru/slow-traffic-bengaluru-cops-counter-tomtom-traffic-index-survey-numbers-3902490
+# Free-flow speeds by OSM highway class, used where maxspeed is missing (Estimated, our assumption).
+free_flow_kmh:
+  motorway: 60
+  trunk: 50
+  primary: 40
+  secondary: 35
+  tertiary: 30
+  residential: 20
+  unclassified: 20
+  living_street: 15
+  default: 20
+# Peak speeds are free-flow speeds scaled so the length-weighted mean equals this target.
+peak_mean_target_kmh: 18.2

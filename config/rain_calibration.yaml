@@ -1,0 +1,21 @@
+# Reported totals (Real, news reports citing IMD and KSNDMC).
+# Method (Estimated): each hourly series is multiplied by
+#   reported total / largest 24 hour sum in the Open-Meteo reanalysis.
+# A point with its own station figure uses it; otherwise the city figure is used.
+events:
+  sept_2022:
+    label: "5 Sept 2022"
+    city_total_mm: 131.6
+    city_agency: IMD
+    station_totals_mm: {bellandur: 67.5, varthur: 83.5}
+    station_agency: KSNDMC
+    sources:
+      - https://www.thenewsminute.com/article/videos-bengaluru-citizens-push-buses-taxis-out-inundated-roads-167564
+  may_2025:
+    label: "19 May 2025"
+    city_total_mm: 105.5
+    city_agency: IMD
+    station_totals_mm: {}
+    station_agency: KSNDMC
+    sources:
+      - https://www.siasat.com/heavy-downpour-sinks-bengaluru-oppn-tears-into-govt-on-city-infra-3222850/amp/

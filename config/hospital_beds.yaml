@@ -1,0 +1,128 @@
+# Curated draft behind data/raw/hospitals_beds.csv. After confirming, edit the CSV, not this file.
+# "Real" is used only where the hospital's own site states the figure.
+estimates:
+  icu_share: 0.10 # assumption
+  large: {total_beds: 250} # assumption
+  medium: {total_beds: 100} # assumption
+  small: {total_beds: 40} # assumption
+hospitals:
+  - name: St. John's Medical College Hospital
+    osm_id: 17069662
+    size: large
+    total_beds: 1350
+    status: Real
+    bed_source: https://stjohns.in/hospital/overview.php
+    notes: Other listings say 1200
+  - name: Manipal Hospital, Old Airport Road
+    osm_id: 133061664
+    size: large
+    total_beds: 600
+    bed_source: https://www.vaidam.com/hospitals/manipal-hospital-bangalore
+    icu_beds: 143
+    icu_source: https://www.vaidam.com/hospitals/manipal-hospital-bangalore
+    notes: Third-party listing; another says 650 beds and 19 ICU
+  - name: Manipal Hospital, Sarjapur Road
+    osm_id: 611385979
+    size: large
+    total_beds: 206
+    status: Real
+    bed_source: https://www.manipalhospitalsglobal.com/hospitals/sarjapurroad
+  - name: Sakra World Hospital
+    osm_id: 631580848
+    size: large
+    total_beds: 350
+    bed_source: https://www.bajajfinservhealth.in/hospitals/bengaluru/sakra-world-hospital-bellandur
+    icu_beds: 80
+    icu_source: https://sakraworldhospital.com/quality-safety
+    icu_status: Real
+    notes: Listings range from 300 to 350 beds
+  - name: Narayana Multispeciality Hospital, HSR Layout
+    osm_id: 1099665412
+    size: medium
+    total_beds: 130
+    bed_source: https://www.credihealth.com/hospital-group/narayana-hospitals-india
+    icu_beds: 20
+    icu_source: https://www.narayanahealth.org/hospitals/bangalore/narayana-multispeciality-hospital-hsr-layout
+    notes: Official page says 20+ ICU and emergency beds combined
+  - name: Apollo Hospitals, Bannerghatta Road
+    osm_id: 44091445
+    size: large
+    total_beds: 250
+    status: Real
+    bed_source: https://apollohospitals.com/hospitals/apollo-hospitals-bannerghatta-road
+  - name: Fortis Hospital, Bannerghatta Road
+    osm_id: 44091443
+    size: large
+    total_beds: 284
+    status: Real
+    bed_source: https://www.fortishealthcare.com/specialities/location/hospital/liver-transplant-4-0/bangalore/fortis-hospital-bg-road-bangalore
+    notes: Another Fortis page says 400+
+  - name: Sri Jayadeva Institute of Cardiovascular Sciences
+    osm_id: 40678727
+    size: large
+    category: cardiac
+    total_beds: 650
+    bed_source: https://medicaldialogues.in/news/health/hospital-diagnostics/jayadeva-hospital-to-add-200-new-beds-to-meet-growing-demand-168614
+    notes: Other reports say 600, or about 1000 with the newer Infosys block
+  - name: Sanjay Gandhi Institute of Trauma and Orthopaedics
+    osm_id: 334493050
+    size: large
+    category: trauma
+    total_beds: 240
+    status: Real
+    bed_source: https://sgito.org/Orthopaedics.php
+    icu_beds: 14
+    icu_source: https://sgito.org/statistics.php
+    icu_status: Real
+    notes: Its statistics page says 180 total beds
+  - name: NIMHANS (neuro emergency)
+    osm_id: 9365463
+    size: large
+    category: neuro
+    total_beds: 888
+    bed_source: https://www.deccanherald.com/content/426235/nimhans-wants-bigger-budget-manpower.html
+    notes: Old report; others say 800 to 932. Mostly psychiatry and neurology
+  - name: Sagar Hospitals, Jayanagar
+    osm_id: 442048030
+    size: large
+    total_beds: 250
+    bed_source: https://credihealth.com/hospital/sagar-hospitals-jayanagar
+    notes: Listings say 200 to 250
+  - name: Jayanagar General Hospital
+    osm_id: 40631131
+    size: medium
+    notes: No public bed count found; emergency not tagged in OSM
+  - name: Apollo Hospital (Bellandur side)
+    osm_id: 307401529
+    size: small
+    notes: Untagged OSM point; please check it is an inpatient hospital
+  - name: Greenview Medical Center
+    osm_id: 2387173532
+    size: small
+  - name: Phoenix Hospital
+    osm_id: 1089884368
+    size: small
+  - name: Prashanth Hospital
+    osm_id: 4447972412
+    size: small
+  - name: Blossoms Hospital
+    osm_id: 2447846664
+    size: small
+  - name: Gangothri Hospital
+    osm_id: 1474323515
+    size: small
+  - name: Karanth Speciality Hospital
+    osm_id: 1474317196
+    size: small
+  - name: Stanford Speciality Hospital
+    osm_id: 4440829279
+    size: small
+  - name: Life Care Hospital
+    osm_id: 1442330288
+    size: small
+  - name: Rainbow Children's Hospital, Marathahalli side
+    osm_id: 1290198690
+    size: medium
+    category: children
+    include: "no"
+    notes: Children only; set include to yes to route to it
