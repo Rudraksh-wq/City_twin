@@ -1,0 +1,147 @@
+import "maplibre-gl/dist/maplibre-gl.css";
+
+import type { PickingInfo } from "@deck.gl/core";
+import { MapboxOverlay } from "@deck.gl/mapbox";
+import type { FeatureCollection } from "geojson";
+import maplibregl, { type StyleSpecification } from "maplibre-gl";
+import { useEffect, useRef, useState } from "react";
+
+import { getJson } from "../api";
+import { perf } from "../live/perf";
+import type { LiveStore } from "../live/store";
+import { buildLayers, type Backdrop, type RoadLine } from "./layers";
+import { palette } from "./palette";
+
+const TILE_STYLE = "https://tiles.openfreemap.org/styles/dark";
+const STYLE_TIMEOUT_MS = 6000;
+const TILE_ERROR_LIMIT = 4;
+const FRAME_MS = 12;
+
+function blankStyle(): StyleSpecification {
+  const background = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  return {
+    version: 8,
+    sources: {},
+    layers: [{ id: "background", type: "background", paint: { "background-color": background } }],
+  };
+}
+
+function boundsOf(wards: FeatureCollection): maplibregl.LngLatBounds {
+  const bounds = new maplibregl.LngLatBounds();
+  const visit = (value: unknown) => {
+    const list = value as unknown[];
+    if (typeof list[0] === "number") bounds.extend(list as [number, number]);
+    else list.forEach(visit);
+  };
+  for (const feature of wards.features) {
+    if ("coordinates" in feature.geometry) visit(feature.geometry.coordinates);
+  }
+  return bounds;
+}
+
+function tooltip({ object, layer }: PickingInfo) {
+  if (!object || !layer) return null;
+  let text: string | null = null;
+  if (layer.id === "hospitals") text = object.name;
+  if (layer.id === "flood-points") text = `${object.name}: ${object.status}`;
+  if (layer.id === "ambulances") {
+    text = `${object.view.id}: ${String(object.view.status).replaceAll("_", " ")}`;
+  }
+  return text ? { text, className: "map-tip", style: {} } : null;
+}
+
+export function MapView({ store }: { store: LiveStore }) {
+  const container = useRef<HTMLDivElement>(null);
+  const [offline, setOffline] = useState(false);
+
+  useEffect(() => {
+    const forced = new URLSearchParams(window.location.search).get("basemap") === "offline";
+    const map = new maplibregl.Map({
+      container: container.current!,
+      style: forced ? blankStyle() : TILE_STYLE,
+      center: [77.645, 12.925],
+      zoom: 12.4,
+      attributionControl: { compact: true, customAttribution: "Roads © OpenStreetMap" },
+    });
+    const overlay = new MapboxOverlay({ layers: [], getTooltip: tooltip });
+    map.addControl(overlay);
+    const backdrop: Backdrop = { wards: null, roads: null };
+    const colours = palette();
+    let frame = 0;
+    let disposed = false;
+    let fallen = false;
+    let loaded = false;
+    let tileErrors = 0;
+
+    const fallBack = () => {
+      if (fallen || disposed) return;
+      fallen = true;
+      setOffline(true);
+      if (!forced) map.setStyle(blankStyle());
+      getJson<{ lines: RoadLine[] }>("/api/roads")
+        .then((data) => (backdrop.roads = data.lines))
+        .catch(() => (fallen = false));
+    };
+    const timer = setTimeout(() => !loaded && fallBack(), STYLE_TIMEOUT_MS);
+    map.once("load", () => {
+      loaded = true;
+      clearTimeout(timer);
+    });
+    map.on("error", () => {
+      if (!loaded || ++tileErrors >= TILE_ERROR_LIMIT) fallBack();
+    });
+    if (forced) fallBack();
+
+    getJson<FeatureCollection>("/api/wards")
+      .then((wards) => {
+        if (disposed) return;
+        backdrop.wards = wards;
+        map.fitBounds(boundsOf(wards), { padding: 16, duration: 0 });
+      })
+      .catch(() => undefined);
+
+    let drawn = 0;
+    const draw = (now: number) => {
+      // Redraw at most about 60 times a second, whatever the display refresh rate.
+      if (now - drawn >= FRAME_MS) {
+        drawn = now;
+        perf.frame(now);
+        overlay.setProps({ layers: buildLayers(store, backdrop, colours, now) });
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+
+    return () => {
+      disposed = true;
+      clearTimeout(timer);
+      cancelAnimationFrame(frame);
+      map.remove();
+    };
+  }, [store]);
+
+  return (
+    <section className="map" aria-label="Map of South-East Bengaluru">
+      <div ref={container} className="map-canvas" />
+      <ul className="legend">
+        <li>
+          <span className="key key-ambulance" />
+          Ambulance
+        </li>
+        <li>
+          <span className="key key-hospital" />
+          Hospital, ring shows occupancy
+        </li>
+        <li>
+          <span className="key key-water" />
+          Flooded road or point
+        </li>
+        <li>
+          <span className="key key-ward" />
+          Ward beyond timely access
+        </li>
+      </ul>
+      {offline && <p className="map-note">Offline basemap drawn from cached roads</p>}
+    </section>
+  );
+}

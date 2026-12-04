@@ -35,3 +35,10 @@ npm run lint
 
 Sources, licences and the Real / Estimated / Simulated labels are listed in [data/SOURCES.md](data/SOURCES.md).
 Map data (c) OpenStreetMap contributors, ODbL.
+
+## Dashboard
+
+`make dev` starts the API on port 8000 and the dashboard on http://localhost:5173. Add
+`?basemap=offline` to draw the map from cached roads only.
+
+![Dashboard during the replay](docs/screenshots/dashboard.png)

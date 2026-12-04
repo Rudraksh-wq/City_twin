@@ -602,6 +602,30 @@
         "title": "OutlookView",
         "type": "object"
       },
+      "Perf": {
+        "additionalProperties": false,
+        "properties": {
+          "max_ms": {
+            "title": "Max Ms",
+            "type": "number"
+          },
+          "mean_ms": {
+            "title": "Mean Ms",
+            "type": "number"
+          },
+          "ticks": {
+            "title": "Ticks",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ticks",
+          "mean_ms",
+          "max_ms"
+        ],
+        "title": "Perf",
+        "type": "object"
+      },
       "PlanSummary": {
         "properties": {
           "covered_percent_after": {
@@ -796,6 +820,10 @@
             "title": "Rain",
             "type": "object"
           },
+          "start_hour": {
+            "title": "Start Hour",
+            "type": "number"
+          },
           "what_if_mm_per_hour": {
             "title": "What If Mm Per Hour",
             "type": "number"
@@ -806,6 +834,7 @@
           "label",
           "duration_s",
           "hours",
+          "start_hour",
           "rain",
           "what_if_mm_per_hour"
         ],
@@ -1230,6 +1259,25 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/api/perf": {
+      "get": {
+        "description": "Recent tick timings for the development overlay.",
+        "operationId": "perf_api_perf_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Perf"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Perf"
       }
     },
     "/api/recommendations/{recommendation_id}/approve": {

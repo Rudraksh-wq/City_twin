@@ -55,6 +55,11 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
             status=status, version=__version__, llm_provider=settings.llm_provider
         )
 
+    @app.get("/api/perf", response_model=schemas.Perf)
+    async def perf() -> dict:
+        """Recent tick timings for the development overlay."""
+        return service.perf()
+
     @app.get("/api/state", response_model=schemas.Snapshot)
     async def state() -> dict:
         return service.snapshot()

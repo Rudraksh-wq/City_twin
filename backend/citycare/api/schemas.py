@@ -21,6 +21,12 @@ class Health(Strict):
     llm_provider: str
 
 
+class Perf(Strict):
+    ticks: int
+    mean_ms: float
+    max_ms: float
+
+
 class HospitalView(Strict):
     id: str
     name: str
@@ -105,6 +111,7 @@ class ScenarioView(Strict):
     label: str
     duration_s: float | None
     hours: list[str]
+    start_hour: float
     rain: dict[str, list[float]]
     what_if_mm_per_hour: float
 

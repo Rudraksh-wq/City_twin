@@ -19,8 +19,9 @@ Labels: **Real** is published data used as is. **Estimated** is derived from rea
 | D11 | Hourly rainfall, 4-5 Sept 2022 and 18-19 May 2025 | https://open-meteo.com/en/docs/historical-weather-api | `cache/rain_2022_09.json`, `cache/rain_2025_05.json` (Bellandur); `raw/rain_*_silk_board.json`, `raw/rain_*_varthur.json`; `cache/rainfall.json` | 2026-12-01 and 2026-12-04 | CC BY 4.0 | Real (reanalysis, about 10 km) |
 | D12 | Reported storm totals | news reports citing IMD and KSNDMC: https://www.thenewsminute.com/article/videos-bengaluru-citizens-push-buses-taxis-out-inundated-roads-167564 and https://www.siasat.com/heavy-downpour-sinks-bengaluru-oppn-tears-into-govt-on-city-infra-3222850/amp/ | `../config/rain_calibration.yaml` | 2026-12-04 | facts cited | Real |
 | D13 | City traffic speeds | https://www.tomtom.com/traffic-index/city/bengaluru and https://www.deccanherald.com/india/karnataka/bengaluru/slow-traffic-bengaluru-cops-counter-tomtom-traffic-index-survey-numbers-3902490 | `../config/traffic_calibration.yaml` | 2026-12-04 | facts cited | Real (city averages) |
-| D15 | Sample advisories (written for the demo, not issued by any agency) | this repository | `advisories/*.md` | 2026-12-04 | own text | Simulated |
 | D14 | Ambulance fleet and response benchmarks | https://ambulancestories.iudx.org.in/bengaluru/ , https://citizenmatters.in/plenty-ambulances-in-city-but-not-enough-for-needy/ , https://cag.gov.in/webroot/uploads/download_audit_report/2020/5.Chapter%20II-05fd1cdd9ce5711.66448512.pdf | `../config/ambulance_calibration.yaml` | 2026-12-04 | facts cited | Real |
+| D15 | Sample advisories (written for the demo, not issued by any agency) | this repository | `advisories/*.md` | 2026-12-04 | own text | Simulated |
+| D16 | Basemap tiles and style (roads drawn from cached OSM data if unreachable) | https://openfreemap.org (OpenMapTiles schema, OpenStreetMap data) | not stored | 2026-12-04 | free public service, attribution shown on the map | Real |
 
 D12 to D14 figures are taken from the project specification with the links above; the linked pages
 have not been re-read by the build.
