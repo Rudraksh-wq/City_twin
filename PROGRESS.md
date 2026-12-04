@@ -3,18 +3,18 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: 5 feat/access-redundancy (done on its branch)
-- Branch state: stacked and pushed, none merged: chore/scaffold <- feat/data-ingestion <- feat/twin-state <- feat/knowledge-graph <- feat/flood-simulation <- feat/access-redundancy. No pull requests (gh installed, not logged in)
-- Last completed step: features 0 to 5 implemented; 53 backend tests, 2 frontend tests and ruff pass
-- **Next step: if `gh auth status` succeeds, merge the stack in order (PR for chore/scaffold, merge; `git rebase --onto main <previous branch> <next branch>`, push --force-with-lease, PR, merge; and so on). Then start feature 6 feat/load-forecaster (synthetic generator with fixed seed, XGBoost, saved model, docs/MODEL.md stating the data is synthetic).**
+- Current feature: 6 feat/load-forecaster
+- Branch state: merged work is on main; GitHub CLI logged in (call "C:\Program Files\GitHub CLI\gh.exe" if not on PATH)
+- Last completed step: merged features 0 to 5 (PRs #1 to #6); hospital list confirmed by the user
+- **Next step: build feature 6 on feat/load-forecaster, merge it, then features 7 and 8**
 
 ## Feature checklist
-- [ ] 0 chore/scaffold
-- [ ] 1 feat/data-ingestion
-- [ ] 2 feat/twin-state
-- [ ] 3 feat/knowledge-graph
-- [ ] 4 feat/flood-simulation
-- [ ] 5 feat/access-redundancy
+- [x] 0 chore/scaffold (PR #1)
+- [x] 1 feat/data-ingestion (PR #2)
+- [x] 2 feat/twin-state (PR #3)
+- [x] 3 feat/knowledge-graph (PR #4)
+- [x] 4 feat/flood-simulation (PR #5)
+- [x] 5 feat/access-redundancy (PR #6)
 - [ ] 6 feat/load-forecaster
 - [ ] 7 feat/hidden-surge-detector
 - [ ] 8 feat/ambulance-optimizer
@@ -34,12 +34,11 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [ ] 22 docs/final
 
 ## Waiting on me
-- Run `gh auth login` (checked 2026-12-04: still not logged in).
-- Confirm or edit data/raw/hospitals_beds.csv (needed before feature 2 seeding). 22 rows; see notes column for conflicting sources.
 - Later (feature 19): which event to replay (default Sept 2022).
 
 ## Decisions and notes
-- Features were stacked while GitHub login was missing, a deviation from the one-branch-at-a-time workflow.
+- Features 0 to 5 were stacked while GitHub login was missing, then merged in order. Normal one-branch workflow from feature 6.
+- 2026-12-04: user confirmed data/raw/hospitals_beds.csv unchanged.
 - Flood thresholds in config/flood.yaml are our assumptions. With calibrated rain, 47 of 53 study-area points close at the Sept 2022 peak (41 for May 2025); about 16,000 residents (2011) lose 14.5 minute access in 2022.
 - Access scores count edge-disjoint routes from beyond 1.5 km. St. John's and Manipal Old Airport Road score 1, which may reflect snapping to a single campus road; check on the map in feature 14.
 - Seeding refuses to run until hospital_list_confirmed is true in config/simulation.yaml.
@@ -73,12 +72,12 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Data files in use: listed in config/datasets.yaml; rebuild with `uv run python -m citycare.data.build`
 
 ## Known issues and TODOs
-- CI has not run yet.
 - Ward GeoJSON licence is unspecified (noted in data/SOURCES.md).
 - D12 to D14 figures come from the spec; their linked pages were not re-read.
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged features 0 to 5 (PRs #1 to #6); hospital list confirmed by the user
 - 2026-12-04: feature 5 built.
 - 2026-12-04: features 2, 3 and 4 built on stacked branches.
 - 2026-12-04: feature 1 built on a stacked branch; fetched Silk Board and Varthur rain.
