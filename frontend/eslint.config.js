@@ -7,6 +7,7 @@ export default tseslint.config(
   { ignores: ["dist", "src/contract/schema.d.ts"] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
+  { files: ["bench/**/*.mjs"], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   {
     files: ["**/*.{ts,tsx}"],
     languageOptions: { globals: globals.browser },

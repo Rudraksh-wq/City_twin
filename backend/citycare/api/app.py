@@ -36,6 +36,7 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        service.ticks.watch_gc()
         tasks = [asyncio.create_task(service.load())]
         if tick:
             tasks.append(asyncio.create_task(service.loop()))
@@ -46,6 +47,7 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
             with contextlib.suppress(asyncio.CancelledError):
                 await task
         service.runner.close()
+        service.ticks.close()
 
     app = FastAPI(title="CityCare Twin BLR", version=__version__, lifespan=lifespan)
     app.state.service = service
@@ -80,6 +82,11 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
     async def perf() -> dict:
         """Recent tick timings for the development overlay."""
         return service.perf()
+
+    @app.get("/api/perf/ticks")
+    async def perf_ticks(after: int = 0) -> dict:
+        """Raw tick timings, read by scripts/bench_tick.py."""
+        return {"ticks": service.ticks.after(after)}
 
     @app.get("/api/state", response_model=schemas.State)
     async def state() -> dict:

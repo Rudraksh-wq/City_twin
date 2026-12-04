@@ -59,6 +59,10 @@ class AgentRunner:
         self._last: tuple[float, int] | None = None
         self.plans: dict[str, Plan] = {}
 
+    @property
+    def busy(self) -> bool:
+        return bool(self._future and not self._future.done())
+
     def observe(self, engine: Engine, events: list[dict]) -> None:
         """Remember meaningful events and start a run when one is due."""
         trigger = watch(events)

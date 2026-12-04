@@ -2338,6 +2338,49 @@
         "summary": "Perf"
       }
     },
+    "/api/perf/ticks": {
+      "get": {
+        "description": "Raw tick timings, read by scripts/bench_tick.py.",
+        "operationId": "perf_ticks_api_perf_ticks_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "after",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "title": "After",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Perf Ticks Api Perf Ticks Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Perf Ticks"
+      }
+    },
     "/api/recommendations/{recommendation_id}/approve": {
       "post": {
         "operationId": "approve_api_recommendations__recommendation_id__approve_post",

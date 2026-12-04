@@ -9,6 +9,7 @@ from collections import deque
 
 from citycare.agents.models import Recommendation
 from citycare.agents.runner import AgentRunner
+from citycare.api.timing import TickLog
 from citycare.data.paths import load_config
 from citycare.demo.director import Director
 from citycare.drafts.build import build_drafts, signature
@@ -80,6 +81,7 @@ class SimulationService:
         self.seq = 0
         self.failed = False
         self.tick_ms: deque[float] = deque(maxlen=100)
+        self.ticks = TickLog()
         self.last_snapshot = self.last_tick = ""
         self.clients: set[asyncio.Queue] = set()
         self.provider = get_provider()
@@ -234,17 +236,22 @@ class SimulationService:
         if engine is None:
             return
         if not self.running or engine.finished:
+            self.ticks.idle()
             self.collect()
             return
+        self.ticks.begin()
+        planning = self.runner.busy
         started = time.perf_counter()
         diff = engine.step(self.speed / engine.config["ticks_per_second"])
-        self.tick_ms.append((time.perf_counter() - started) * 1000)
+        step_ms = (time.perf_counter() - started) * 1000
+        self.tick_ms.append(step_ms)
         self.publish(diff)
         if self.director:
             self.director.step(self)
         if engine.finished:
             self.running = False
             self.acknowledge("finished")
+        self.ticks.end(step_ms, planning or self.runner.busy)
 
     async def loop(self) -> None:
         clock = asyncio.get_running_loop()
