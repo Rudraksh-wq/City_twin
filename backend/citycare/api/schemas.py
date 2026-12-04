@@ -112,6 +112,7 @@ class OutlookView(Strict):
 class ScenarioView(Strict):
     key: str
     label: str
+    caption: str
     duration_s: float | None
     hours: list[str]
     start_hour: float
@@ -124,6 +125,7 @@ class SimStatus(Strict):
     speed: Speed
     finished: bool
     plan_approved: bool
+    scripted: bool  # a demo script is acting as the coordinator
 
 
 class Snapshot(Strict):
@@ -271,3 +273,4 @@ class VerifyRequest(Strict):
 
 class RunRequest(Strict):
     scenario: Literal["sept_2022", "may_2025"] = "sept_2022"
+    scripted: bool = False

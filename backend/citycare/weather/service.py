@@ -80,6 +80,7 @@ class WeatherService:
         return Scenario(
             key="live",
             label="Live weather",
+            caption="Live weather",
             # A value reported at an hour fell during the hour before it.
             rain={p.key: p.precipitation_mm[1:] for p in self.data.points},
             hours=hours,

@@ -97,7 +97,7 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
 
     @app.post("/api/sim/run", response_model=schemas.Ack)
     async def run(request: schemas.RunRequest) -> dict:
-        return await service.reset(request.scenario, run=True)
+        return await service.reset(request.scenario, run=True, scripted=request.scripted)
 
     @app.post("/api/recommendations/{recommendation_id}/approve", response_model=schemas.Ack)
     async def approve(recommendation_id: str) -> dict:

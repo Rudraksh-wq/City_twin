@@ -908,6 +908,11 @@ export interface components {
              * @enum {string}
              */
             scenario: "sept_2022" | "may_2025";
+            /**
+             * Scripted
+             * @default false
+             */
+            scripted: boolean;
         };
         /** SampleReport */
         SampleReport: {
@@ -925,6 +930,8 @@ export interface components {
         };
         /** ScenarioView */
         ScenarioView: {
+            /** Caption */
+            caption: string;
             /** Duration S */
             duration_s: number | null;
             /** Hours */
@@ -950,6 +957,8 @@ export interface components {
             plan_approved: boolean;
             /** Running */
             running: boolean;
+            /** Scripted */
+            scripted: boolean;
             /**
              * Speed
              * @enum {integer}

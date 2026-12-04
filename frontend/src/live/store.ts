@@ -70,7 +70,7 @@ export const PUBLISH_MS = 200;
 export class LiveStore {
   connection: Connection = "connecting";
   scenario: Scenario | null = null;
-  status: SimStatus = { running: false, speed: 30, finished: false, plan_approved: false };
+  status: SimStatus = { running: false, speed: 30, finished: false, plan_approved: false, scripted: false };
   timeS = 0;
   clock = "";
   rainHour = 0;
@@ -141,6 +141,8 @@ export class LiveStore {
         return this.publish(false);
       case "event": {
         const event = message.payload;
+        // A snapshot may already hold an event that is also sent on its own.
+        if (this.events.some((e) => e.id === event.id)) return;
         this.events = [event, ...this.events].slice(0, EVENT_LIMIT);
         const id = event.data["ambulance"];
         const old = typeof id === "string" ? this.replaced.get(id) : undefined;

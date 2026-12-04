@@ -9,6 +9,7 @@ from collections import deque
 from citycare.agents.models import Recommendation
 from citycare.agents.runner import AgentRunner
 from citycare.data.paths import load_config
+from citycare.demo.director import Director
 from citycare.drafts.build import build_drafts, signature
 from citycare.drafts.models import Drafts
 from citycare.llm.provider import get_provider
@@ -47,6 +48,7 @@ class SimulationService:
         self.weather = weather or WeatherService()
         self.mode: Mode = "replay"
         self.what_if: str | None = None
+        self.director: Director | None = None
         self.scenario = scenario
         self.world: World | None = None
         self.engine: Engine | None = None
@@ -70,6 +72,7 @@ class SimulationService:
         scenario = self.weather.scenario() if self.mode == "live" else replay(self.scenario)
         engine = Engine(self.world, scenario)
         self.what_if = None
+        self.director = None
         self.gazetteer = self.gazetteer or build_gazetteer(
             self.world, engine.flood_points, engine.blocked
         )
@@ -108,6 +111,7 @@ class SimulationService:
             "speed": self.speed,
             "finished": bool(engine and engine.finished),
             "plan_approved": bool(engine and engine.plan),
+            "scripted": self.director is not None,
         }
 
     def message(self, kind: str, payload: dict) -> str:
@@ -167,7 +171,8 @@ class SimulationService:
             self.broadcast("drafts", self.drafts.model_dump(mode="json"))
 
     def collect(self) -> None:
-        if recommendation := self.runner.poll():
+        tick = self.engine.ticks if self.running and not self.engine.finished else None
+        if recommendation := self.runner.poll(tick):
             self.recommendation = recommendation
             self.broadcast("recommendation", recommendation.model_dump())
 
@@ -183,6 +188,8 @@ class SimulationService:
         diff = engine.step(self.speed / engine.config["ticks_per_second"])
         self.tick_ms.append((time.perf_counter() - started) * 1000)
         self.publish(diff)
+        if self.director:
+            self.director.step(self)
         if engine.finished:
             self.running = False
             self.acknowledge("finished")
@@ -223,7 +230,9 @@ class SimulationService:
         self.speed = 1 if self.mode == "live" else speed
         return self.acknowledge("speed")
 
-    async def reset(self, scenario: str | None = None, run: bool = False) -> dict:
+    async def reset(
+        self, scenario: str | None = None, run: bool = False, scripted: bool = False
+    ) -> dict:
         self.ready()
         self.running = False
         if scenario:
@@ -231,6 +240,9 @@ class SimulationService:
         if self.mode == "live":
             self.speed = 1
         await asyncio.to_thread(self.build)
+        if scripted:
+            self.director, self.speed = Director(), DEFAULT_SPEED
+            self.engine.log("demo", "Scripted demo: a script is acting as the coordinator")
         self.running = run
         self.broadcast("snapshot", self.snapshot())
         return self.acknowledge("run" if run else "reset")
@@ -249,7 +261,7 @@ class SimulationService:
 
     # Citizen reports
 
-    def _publish_report(self, view: ReportView) -> ReportView:
+    def publish_report(self, view: ReportView) -> ReportView:
         diff = self.ready().diff()
         self.broadcast("report", view.model_dump(mode="json"))
         self.publish(diff)
@@ -258,17 +270,17 @@ class SimulationService:
     async def submit_report(self, text: str) -> ReportView:
         engine = self.ready()
         found = await asyncio.to_thread(self.desk.read, text)
-        return self._publish_report(self.desk.file(engine, found))
+        return self.publish_report(self.desk.file(engine, found))
 
     def locate_report(self, report_id: str, lon: float, lat: float) -> ReportView:
-        return self._publish_report(self.desk.locate(self.ready(), report_id, lon, lat))
+        return self.publish_report(self.desk.locate(self.ready(), report_id, lon, lat))
 
     def verify_report(self, report_id: str, candidate_id: str, effect: str) -> ReportView:
         engine = self.ready()
-        return self._publish_report(self.desk.verify(engine, report_id, candidate_id, effect))
+        return self.publish_report(self.desk.verify(engine, report_id, candidate_id, effect))
 
     def reject_report(self, report_id: str) -> ReportView:
-        return self._publish_report(self.desk.reject(self.ready(), report_id))
+        return self.publish_report(self.desk.reject(self.ready(), report_id))
 
     # Weather
 

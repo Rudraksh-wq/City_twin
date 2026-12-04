@@ -12,8 +12,13 @@ export function Header({ view }: { view: View }) {
     <header className="topbar">
       <h1>CityCare Twin BLR</h1>
       <span className="caption">
-        {view.weather?.mode === "live" ? "Live now" : `Replaying ${view.scenario?.label}`}
+        {view.weather?.mode === "live" ? "Live now" : `Replaying ${view.scenario?.caption}`}
       </span>
+      {view.status.scripted && (
+        <span className="meta" data-testid="scripted">
+          Scripted demo: a script is acting as coordinator
+        </span>
+      )}
       {view.weather?.what_if && (
         <span className="what-if" role="status">
           Simulated what-if: {view.weather.what_if}

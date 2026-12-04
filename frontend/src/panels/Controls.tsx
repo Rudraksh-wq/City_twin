@@ -15,6 +15,7 @@ export function Controls({ view, perform }: { view: View; perform: (a: Promise<u
       <button className="primary" onClick={() => perform(actions.run())}>
         Run flood scenario
       </button>
+      <button onClick={() => perform(actions.demo())}>Run scripted demo</button>
       <button
         onClick={() => perform(status.running ? actions.pause() : actions.start())}
         disabled={status.finished}

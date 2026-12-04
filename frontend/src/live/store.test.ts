@@ -21,13 +21,14 @@ const snapshot = {
   scenario: {
     key: "k",
     label: "L",
+    caption: "L",
     duration_s: 10,
     hours: [],
     start_hour: 0,
     rain: {},
     what_if_mm_per_hour: 0,
   },
-  status: { running: true, speed: 30, finished: false, plan_approved: false },
+  status: { running: true, speed: 30, finished: false, plan_approved: false, scripted: false },
   time_s: 0,
   clock: "2022-09-04T15:00",
   rain_hour: 0,
@@ -83,6 +84,16 @@ test("ambulances are interpolated between ticks", () => {
 
   expect(store.positionOf("A1", 1050)[0]).toBeCloseTo(2);
   expect(store.positionOf("A1", 5000)[0]).toBeCloseTo(4);
+});
+
+test("an event already in the snapshot is not listed twice", () => {
+  const store = new LiveStore();
+  const event = { id: 1, sim_time: "", kind: "demo", severity: "info", message: "m", data: {} };
+  store.apply(message("snapshot", { ...snapshot, events: [event] }), 0);
+
+  store.apply(message("event", event), 1);
+
+  expect(store.events).toHaveLength(1);
 });
 
 test("the socket reconnects with growing delays and replaces state from a snapshot", () => {
