@@ -37,6 +37,9 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Later (feature 19): which event to replay (default Sept 2022).
 
 ## Decisions and notes
+- Feature 9: demand assumptions were changed to make a few-hour storm visible (24 h stay, 75% typical occupancy, 0.7 rain uplift, 6 min gravity, 1.1 calls per 100k per hour). Sept 2022 replay now starts at 15:00 and covers 8 rain hours. Told the user.
+- Plan benefit over 20 seeds (docs/SIMULATION.md): approved at first closure saves 4.3 min on average (worse in 3 runs); approved at first hidden surge 0.8 min. Feature 19 must choose the timing and never fake the figure.
+- Engine API for features 12 and 13: step(seconds), snapshot(), propose_plan(), apply_plan(), close_road(), set_what_if(), impact().
 - Features 0 to 5 were stacked while GitHub login was missing, then merged in order. Normal one-branch workflow from feature 6.
 - 2026-12-04: user confirmed data/raw/hospitals_beds.csv unchanged.
 - Flood thresholds in config/flood.yaml are our assumptions. With calibrated rain, 47 of 53 study-area points close at the Sept 2022 peak (41 for May 2025); about 16,000 residents (2011) lose 14.5 minute access in 2022.
