@@ -37,6 +37,12 @@ Bellandur, verifies it, then approves again after the hidden-surge warning. Add 
 `uv run python scripts/demo_report.py` prints the same run as text. Plug a laptop in first: on
 battery the demo can run several times slower. Measured figures are in `docs/SIMULATION.md`.
 
+## Emergency room view
+
+Click a hospital in the list or on the map to simulate its emergency room for the next four hours,
+compared with a dry day. It uses published Indian figures for that kind of hospital, not
+measurements of the hospital itself. Details in `docs/SIMULATION.md`.
+
 ## Tests
 
 ```sh

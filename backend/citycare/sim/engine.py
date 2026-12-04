@@ -516,6 +516,22 @@ class Engine:
             elif value < FULL_AT - 0.05:
                 self._full.discard(key)
 
+    def er_inputs(self, hospital_id: str) -> dict:
+        """What the emergency room view needs from the twin right now. Raises KeyError."""
+        demand = self.settings["demand"]
+        index = list(self.hospitals).index(self.hospitals[hospital_id].id)
+        ratios = np.clip(self.ratios, 0, self.settings["surge"]["maximum_ratio"])
+        now = self._redirected(arrivals_per_hour(self.beds, ratios, self.mean_rain(), demand))
+        dry = arrivals_per_hour(self.beds, 1.0, 0.0, demand)
+        hospital = self.hospitals[hospital_id]
+        return {
+            "hospital_id": hospital_id,
+            "total_beds": hospital.total_beds,
+            "multiplier": float(now[index] / dry[index]),
+            "free_inpatient_beds": hospital.free(False),
+            "discharges_per_hour": hospital.occupied_beds / demand["average_stay_hours"],
+        }
+
     # Analysis
 
     def _continue_analysis(self) -> None:

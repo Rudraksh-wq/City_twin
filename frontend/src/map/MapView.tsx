@@ -4,7 +4,7 @@ import type { PickingInfo } from "@deck.gl/core";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { FeatureCollection } from "geojson";
 import maplibregl, { type StyleSpecification } from "maplibre-gl";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { actions, getJson } from "../api";
 import type { FloodRoads } from "../contract/types";
@@ -53,7 +53,12 @@ function tooltip({ object, layer }: PickingInfo) {
   return text ? { text, className: "map-tip", style: {} } : null;
 }
 
-export function MapView({ store }: { store: LiveStore }) {
+export function MapView(props: {
+  store: LiveStore;
+  onHospital: (id: string) => void; // must be stable, or the map is rebuilt
+  children?: ReactNode;
+}) {
+  const { store, onHospital, children } = props;
   const container = useRef<HTMLDivElement>(null);
   const [offline, setOffline] = useState(false);
 
@@ -66,7 +71,13 @@ export function MapView({ store }: { store: LiveStore }) {
       zoom: 12.4,
       attributionControl: { compact: true, customAttribution: "Roads © OpenStreetMap" },
     });
-    const overlay = new MapboxOverlay({ layers: [], getTooltip: tooltip });
+    const overlay = new MapboxOverlay({
+      layers: [],
+      getTooltip: tooltip,
+      onClick: ({ object, layer }: PickingInfo) => {
+        if (!store.picking && layer?.id === "hospitals") onHospital(object.id);
+      },
+    });
     map.addControl(overlay);
     map.on("click", (event) => {
       const report = store.picking;
@@ -143,7 +154,7 @@ export function MapView({ store }: { store: LiveStore }) {
       cancelAnimationFrame(frame);
       map.remove();
     };
-  }, [store]);
+  }, [store, onHospital]);
 
   return (
     <section className="map" aria-label="Map of South-East Bengaluru">
@@ -167,6 +178,7 @@ export function MapView({ store }: { store: LiveStore }) {
         </li>
       </ul>
       {offline && <p className="map-note">Offline basemap drawn from cached roads</p>}
+      {children}
     </section>
   );
 }

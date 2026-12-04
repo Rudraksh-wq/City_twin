@@ -4,7 +4,8 @@ import type { Hospital } from "../contract/types";
 import { occupancy, occupancyLevel, percent } from "./format";
 import { Panel } from "./Panel";
 
-export function Hospitals({ hospitals }: { hospitals: Hospital[] }) {
+export function Hospitals(props: { hospitals: Hospital[]; onOpen: (id: string) => void }) {
+  const { hospitals, onOpen } = props;
   const ordered = [...hospitals].sort((a, b) => occupancy(b) - occupancy(a));
   return (
     <Panel
@@ -17,10 +18,16 @@ export function Hospitals({ hospitals }: { hospitals: Hospital[] }) {
       <ul className="scroll">
         {ordered.map((h) => (
           <li key={h.id} className="hospital" data-testid="hospital" title={h.capacity_source}>
-            <div className="hospital-name">
-              <HospitalIcon size={14} aria-hidden />
-              <span>{h.name}</span>
-            </div>
+            <button
+              className="hospital-open"
+              onClick={() => onOpen(h.id)}
+              aria-label={`Open emergency room of ${h.name}`}
+            >
+              <span className="hospital-name">
+                <HospitalIcon size={14} aria-hidden />
+                <span>{h.name}</span>
+              </span>
+            </button>
             <div
               className="bar"
               role="meter"

@@ -64,6 +64,15 @@ test("flood replay, citizen report, approval, drafts and live weather", async ({
     await expect(page.getByTestId("draft-police").first()).toContainText("corridor request");
   });
 
+  await test.step("a hospital opens its emergency room", async () => {
+    await page.getByRole("button", { name: "Hospitals", exact: true }).click();
+    await page.getByRole("button", { name: "Open emergency room of St. John's" }).click();
+    await expect(page.getByTestId("er-bed")).toHaveCount(54);
+    await expect(page.getByTestId("er-waiting")).toContainText("Waiting:");
+    await page.getByRole("button", { name: "Close emergency room" }).click();
+    await expect(page.getByTestId("er-bed")).toHaveCount(0);
+  });
+
   await test.step("live mode and labelled what-if rain", async () => {
     await page.getByRole("button", { name: "Weather", exact: true }).click();
     await page.getByRole("button", { name: "Live now" }).click();

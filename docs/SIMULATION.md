@@ -65,3 +65,19 @@ build about 1 s) and the browser test timed out. Plug in for a demo.
 The scripted demo hands over a finished plan a fixed 25 ticks after asking for it, so the run is
 the same each time. If planning takes longer than that, the twin waits.
 
+## Emergency room view
+
+Click a hospital. Code in `backend/citycare/er/model.py`, figures in `config/er.yaml` (sources D20
+and D21). Each patient is an agent: triage, wait for an emergency bed (red first), nurse, doctor,
+tests, then home or ward. Arrivals are the category's published daily patients scaled by bed count,
+multiplied by how much the twin's demand for that hospital has risen (rain and rerouting). Ward beds
+free now come from the twin. No language model is involved.
+
+Assumptions of ours: stage times are log-normal around the published mean and spread; the sickest
+are admitted first up to the published admitted share; ward beds that come free go to whoever is
+waiting in the emergency room; four hours ahead after a one-day warm-up; 20 runs averaged.
+
+Limits: staff are not modelled; bed and patient medians come from many hospitals and timings from
+one; specialist hospitals use general figures. For government hospitals under 300 beds the figures
+overfill the room on a dry day, so no numbers are shown.
+

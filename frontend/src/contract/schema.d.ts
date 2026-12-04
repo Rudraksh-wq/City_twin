@@ -61,6 +61,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/hospitals/{hospital_id}/er": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Emergency Room
+         * @description The next few hours inside one emergency room, from the twin's current state.
+         */
+        get: operations["emergency_room_api_hospitals__hospital_id__er_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/perf": {
         parameters: {
             query?: never;
@@ -546,6 +566,70 @@ export interface components {
              * @constant
              */
             v: 1;
+        };
+        /** ErFigures */
+        ErFigures: {
+            /** Arrivals */
+            arrivals: number;
+            /** Boarding At End */
+            boarding_at_end: number;
+            /** Full Share */
+            full_share: number;
+            /** Longest Queue */
+            longest_queue: number;
+            /** Mean Queue */
+            mean_queue: number;
+        };
+        /** ErFrame */
+        ErFrame: {
+            /** Beds */
+            beds: (components["schemas"]["ErSlot"] | null)[];
+            /** Minute */
+            minute: number;
+            /** Waiting */
+            waiting: {
+                [key: string]: number;
+            };
+        };
+        /** ErSlot */
+        ErSlot: {
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "nursing" | "doctor" | "investigation" | "shifting" | "boarding";
+            /**
+             * Triage
+             * @enum {string}
+             */
+            triage: "red" | "yellow" | "green";
+        };
+        /** ErView */
+        ErView: {
+            /** Arrival Multiplier */
+            arrival_multiplier: number;
+            /** Category */
+            category: string;
+            /** Clock */
+            clock: string;
+            dry_day: components["schemas"]["ErFigures"] | null;
+            /** Dry Day Load */
+            dry_day_load: number;
+            /** Ed Beds */
+            ed_beds: number;
+            /** Frames */
+            frames: components["schemas"]["ErFrame"][];
+            /** Free Inpatient Beds */
+            free_inpatient_beds: number;
+            /** Horizon Hours */
+            horizon_hours: number;
+            /** Hospital Id */
+            hospital_id: string;
+            /** Name */
+            name: string;
+            now: components["schemas"]["ErFigures"] | null;
+            /** Runs */
+            runs: number;
         };
         /** EventMessage */
         EventMessage: {
@@ -1268,6 +1352,37 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    emergency_room_api_hospitals__hospital_id__er_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                hospital_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

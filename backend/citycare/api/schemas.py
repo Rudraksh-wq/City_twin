@@ -47,6 +47,41 @@ class HospitalView(Strict):
     turned_away: int
 
 
+class ErSlot(Strict):
+    triage: Literal["red", "yellow", "green"]
+    stage: Literal["nursing", "doctor", "investigation", "shifting", "boarding"]
+
+
+class ErFrame(Strict):
+    minute: int
+    beds: list[ErSlot | None]
+    waiting: dict[str, int]
+
+
+class ErFigures(Strict):
+    arrivals: float
+    mean_queue: float
+    longest_queue: float
+    full_share: float
+    boarding_at_end: float
+
+
+class ErView(Strict):
+    hospital_id: str
+    name: str
+    clock: str
+    category: str
+    ed_beds: int
+    arrival_multiplier: float
+    free_inpatient_beds: int
+    horizon_hours: int
+    runs: int
+    dry_day_load: float
+    now: ErFigures | None
+    dry_day: ErFigures | None
+    frames: list[ErFrame]
+
+
 class HospitalTick(Strict):
     id: str
     occupied_beds: int

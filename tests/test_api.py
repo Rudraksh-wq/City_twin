@@ -121,6 +121,9 @@ def test_static_layers(client):
     assert len(client.get("/api/wards").json()["features"]) == 39
     assert len(client.get("/api/roads").json()["lines"]) > 15_000
     assert len(client.get("/api/flood-roads").json()["points"]) == 53
+    room = client.get("/api/hospitals/H01/er").json()
+    assert room["ed_beds"] == 54 and len(room["frames"]) == 49
+    assert client.get("/api/hospitals/H99/er").status_code == 404
     assert "OpenStreetMap" in client.get("/api/sources").text
 
 

@@ -37,6 +37,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Nothing.
 
 ## Decisions and notes
+- Feature 21: the ER view is agent-based code, no language model (PROJECT.md says "LLM agents"; numbers must come from code). Figures are published ones (D20 AIIMS/NITI Aayog by hospital category, D21 Dehradun study); no staffing is modelled; government hospitals under 300 beds show no figures because the published medians overfill them on a dry day.
 - 2026-12-04: user chose the 5 Sept 2022 replay and allowed the demo script to approve twice.
 - Feature 20: timings are 4 to 5 times worse on battery; measure on mains power. Tick mean 2 to 7 ms, rare ticks up to about 31 ms while a plan builds. Full snapshot exceeds 20 KB as JSON but not once compressed (docs/SIMULATION.md). Drafts moved to a left-hand tab. Demo now reports 5.2 minutes saved (plan delivery moved to 25 ticks).
 - Feature 15: reports are placed by code (reports/gazetteer.py) using flood points, OSM road and landmark names including name:kn, hospitals and wards. Offline translation exists only for the samples. OSM name:kn tags contain some errors.
