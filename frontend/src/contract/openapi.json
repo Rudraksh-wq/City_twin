@@ -123,6 +123,93 @@
         "title": "AmbulanceView",
         "type": "object"
       },
+      "Candidate": {
+        "properties": {
+          "confidence": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confidence"
+          },
+          "context": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Context",
+            "type": "array"
+          },
+          "edges": {
+            "items": {
+              "type": "integer"
+            },
+            "title": "Edges",
+            "type": "array"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lines": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "place": {
+            "title": "Place",
+            "type": "string"
+          },
+          "road": {
+            "title": "Road",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "place",
+          "kind",
+          "confidence",
+          "lon",
+          "lat",
+          "road",
+          "edges",
+          "lines",
+          "context"
+        ],
+        "title": "Candidate",
+        "type": "object"
+      },
       "EventMessage": {
         "additionalProperties": false,
         "properties": {
@@ -558,6 +645,25 @@
         "title": "Intervention",
         "type": "object"
       },
+      "LocateRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lon",
+          "lat"
+        ],
+        "title": "LocateRequest",
+        "type": "object"
+      },
       "OutlookView": {
         "additionalProperties": false,
         "properties": {
@@ -765,6 +871,187 @@
         "title": "RecommendationMessage",
         "type": "object"
       },
+      "ReportMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/ReportView"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "report",
+            "default": "report",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "ReportMessage",
+        "type": "object"
+      },
+      "ReportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "channel": {
+            "const": "app",
+            "default": "app",
+            "title": "Channel",
+            "type": "string"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "ReportRequest",
+        "type": "object"
+      },
+      "ReportView": {
+        "properties": {
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/Candidate"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "channel": {
+            "const": "app",
+            "title": "Channel",
+            "type": "string"
+          },
+          "effect": {
+            "anyOf": [
+              {
+                "enum": [
+                  "close",
+                  "slow"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect"
+          },
+          "english": {
+            "title": "English",
+            "type": "string"
+          },
+          "extracted_by": {
+            "title": "Extracted By",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "issue": {
+            "enum": [
+              "waterlogging",
+              "road_blocked",
+              "vehicle_stuck",
+              "other"
+            ],
+            "title": "Issue",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "kn"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "original": {
+            "title": "Original",
+            "type": "string"
+          },
+          "places": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Places",
+            "type": "array"
+          },
+          "received_clock": {
+            "title": "Received Clock",
+            "type": "string"
+          },
+          "severity_words": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Severity Words",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "verified",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "verified_candidate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verified Candidate"
+          }
+        },
+        "required": [
+          "id",
+          "channel",
+          "status",
+          "received_clock",
+          "label",
+          "original",
+          "language",
+          "english",
+          "issue",
+          "severity_words",
+          "places",
+          "extracted_by",
+          "candidates"
+        ],
+        "title": "ReportView",
+        "type": "object"
+      },
       "RunRequest": {
         "additionalProperties": false,
         "properties": {
@@ -779,6 +1066,39 @@
           }
         },
         "title": "RunRequest",
+        "type": "object"
+      },
+      "SampleReport": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "kn"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "language",
+          "text"
+        ],
+        "title": "SampleReport",
         "type": "object"
       },
       "ScenarioView": {
@@ -939,6 +1259,13 @@
               }
             ]
           },
+          "reports": {
+            "items": {
+              "$ref": "#/components/schemas/ReportView"
+            },
+            "title": "Reports",
+            "type": "array"
+          },
           "routes": {
             "additionalProperties": {
               "items": {
@@ -992,7 +1319,8 @@
           "outlooks",
           "events",
           "impact",
-          "recommendation"
+          "recommendation",
+          "reports"
         ],
         "title": "Snapshot",
         "type": "object"
@@ -1234,6 +1562,29 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "VerifyRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "candidate_id": {
+            "title": "Candidate Id",
+            "type": "string"
+          },
+          "effect": {
+            "default": "close",
+            "enum": [
+              "close",
+              "slow"
+            ],
+            "title": "Effect",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidate_id"
+        ],
+        "title": "VerifyRequest",
+        "type": "object"
       }
     }
   },
@@ -1317,6 +1668,223 @@
           }
         },
         "summary": "Approve"
+      }
+    },
+    "/api/reports": {
+      "get": {
+        "operationId": "reports_api_reports_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReportView"
+                  },
+                  "title": "Response Reports Api Reports Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reports"
+      },
+      "post": {
+        "operationId": "submit_report_api_reports_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Submit Report"
+      }
+    },
+    "/api/reports/samples": {
+      "get": {
+        "operationId": "report_samples_api_reports_samples_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SampleReport"
+                  },
+                  "title": "Response Report Samples Api Reports Samples Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Report Samples"
+      }
+    },
+    "/api/reports/{report_id}/locate": {
+      "post": {
+        "operationId": "locate_report_api_reports__report_id__locate_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LocateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Locate Report"
+      }
+    },
+    "/api/reports/{report_id}/reject": {
+      "post": {
+        "operationId": "reject_report_api_reports__report_id__reject_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reject Report"
+      }
+    },
+    "/api/reports/{report_id}/verify": {
+      "post": {
+        "operationId": "verify_report_api_reports__report_id__verify_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "report_id",
+            "required": true,
+            "schema": {
+              "title": "Report Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Verify Report"
       }
     },
     "/api/roads": {

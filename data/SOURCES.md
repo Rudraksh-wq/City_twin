@@ -21,6 +21,8 @@ Labels: **Real** is published data used as is. **Estimated** is derived from rea
 | D13 | City traffic speeds | https://www.tomtom.com/traffic-index/city/bengaluru and https://www.deccanherald.com/india/karnataka/bengaluru/slow-traffic-bengaluru-cops-counter-tomtom-traffic-index-survey-numbers-3902490 | `../config/traffic_calibration.yaml` | 2026-12-04 | facts cited | Real (city averages) |
 | D14 | Ambulance fleet and response benchmarks | https://ambulancestories.iudx.org.in/bengaluru/ , https://citizenmatters.in/plenty-ambulances-in-city-but-not-enough-for-needy/ , https://cag.gov.in/webroot/uploads/download_audit_report/2020/5.Chapter%20II-05fd1cdd9ce5711.66448512.pdf | `../config/ambulance_calibration.yaml` | 2026-12-04 | facts cited | Real |
 | D15 | Sample advisories (written for the demo, not issued by any agency) | this repository | `advisories/*.md` | 2026-12-04 | own text | Simulated |
+| D17 | Kannada and English place names (name, name:kn) for placing reports | OpenStreetMap via Overpass (osmnx), `scripts/fetch/osm_names.py` | `cache/osm_place_names.json` | 2026-12-04 | ODbL | Real |
+| D18 | Sample citizen reports (written for the demo, no real people) | this repository | `sim/citizen_reports.json` | 2026-12-04 | own text | Simulated |
 | D16 | Basemap tiles and style (roads drawn from cached OSM data if unreachable) | https://openfreemap.org (OpenMapTiles schema, OpenStreetMap data) | not stored | 2026-12-04 | free public service, attribution shown on the map | Real |
 
 D12 to D14 figures are taken from the project specification with the links above; the linked pages

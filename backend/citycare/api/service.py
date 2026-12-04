@@ -8,6 +8,10 @@ from collections import deque
 
 from citycare.agents.models import Recommendation
 from citycare.agents.runner import AgentRunner
+from citycare.llm.provider import get_provider
+from citycare.reports.desk import ReportDesk
+from citycare.reports.gazetteer import Gazetteer, build_gazetteer
+from citycare.reports.models import ReportView
 from citycare.sim.engine import Engine
 from citycare.sim.scenario import replay
 from citycare.twin.world import World, load_world
@@ -39,12 +43,20 @@ class SimulationService:
         self.failed = False
         self.tick_ms: deque[float] = deque(maxlen=100)
         self.clients: set[asyncio.Queue] = set()
+        self.provider = get_provider()
+        self.gazetteer: Gazetteer | None = None
+        self.desk: ReportDesk | None = None
 
     # Loading
 
     def build(self) -> None:
         self.world = self.world or load_world()
-        self.engine = Engine(self.world, replay(self.scenario))
+        engine = Engine(self.world, replay(self.scenario))
+        self.gazetteer = self.gazetteer or build_gazetteer(
+            self.world, engine.flood_points, engine.blocked
+        )
+        self.desk = ReportDesk(self.gazetteer, self.provider)
+        self.engine = engine
         self.runner.reset()
         self.recommendation = None
 
@@ -91,6 +103,7 @@ class SimulationService:
             **self.ready().snapshot(),
             "status": self.status(),
             "recommendation": recommendation.model_dump() if recommendation else None,
+            "reports": [r.model_dump() for r in self.desk.listing()],
         }
 
     def broadcast(self, kind: str, payload: dict) -> None:
@@ -200,3 +213,26 @@ class SimulationService:
         payload = self.acknowledge("approve")
         self.publish(diff)
         return payload
+
+    # Citizen reports
+
+    def _publish_report(self, view: ReportView) -> ReportView:
+        diff = self.ready().diff()
+        self.broadcast("report", view.model_dump(mode="json"))
+        self.publish(diff)
+        return view
+
+    async def submit_report(self, text: str) -> ReportView:
+        engine = self.ready()
+        found = await asyncio.to_thread(self.desk.read, text)
+        return self._publish_report(self.desk.file(engine, found))
+
+    def locate_report(self, report_id: str, lon: float, lat: float) -> ReportView:
+        return self._publish_report(self.desk.locate(self.ready(), report_id, lon, lat))
+
+    def verify_report(self, report_id: str, candidate_id: str, effect: str) -> ReportView:
+        engine = self.ready()
+        return self._publish_report(self.desk.verify(engine, report_id, candidate_id, effect))
+
+    def reject_report(self, report_id: str) -> ReportView:
+        return self._publish_report(self.desk.reject(self.ready(), report_id))

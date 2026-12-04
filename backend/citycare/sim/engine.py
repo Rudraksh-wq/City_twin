@@ -100,6 +100,7 @@ class Engine:
         self.rain_mm = dict.fromkeys(self.flood_points, 0.0)
         self.what_if_mm_per_hour = 0.0
         self.reported: dict[int, str] = {}
+        self.slowed: dict[int, str] = {}
         self.factors: dict[int, float] = {}
 
     def _init_analysis(self) -> None:
@@ -205,6 +206,8 @@ class Engine:
 
     def _apply_roads(self) -> None:
         factors = flood.edge_factors(self.status, self.blocked, self.flood_config)
+        for edge in self.slowed:
+            factors[edge] = min(factors.get(edge, 1.0), self.config["verified_slow_factor"])
         factors.update(dict.fromkeys(self.reported, 0.0))
         if factors == self.factors:
             return
@@ -230,6 +233,11 @@ class Engine:
         """A closure that did not come from the rain model, such as a verified report."""
         self.reported.update(dict.fromkeys(edges, source))
         self.log("road_closed", f"{name} closed: {source}", "critical", edges=edges, name=name)
+        self._apply_roads()
+
+    def slow_road(self, edges: list[int], source: str, name: str) -> None:
+        self.slowed.update(dict.fromkeys(edges, source))
+        self.log("road_slowed", f"{name} slowed: {source}", "warning", edges=edges, name=name)
         self._apply_roads()
 
     def set_what_if(self, mm_per_hour: float) -> None:

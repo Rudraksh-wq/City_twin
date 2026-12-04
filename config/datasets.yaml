@@ -11,6 +11,7 @@ raw:
 cache:
   roads: data/cache/se_blr_drive.graphml
   hospitals_osm: data/cache/hospitals_osm.geojson
+  place_names: data/cache/osm_place_names.json
   flood_points: data/cache/flood_points.geojson
   low_lying: data/cache/low_lying.geojson
   wards: data/cache/wards_198.geojson

@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from citycare.agents.models import Recommendation
+from citycare.reports.models import ReportView
 
 CONTRACT_VERSION = 1
 Speed = Literal[1, 10, 30, 60]
@@ -139,6 +140,7 @@ class Snapshot(Strict):
     events: list[EventView]
     impact: Impact
     recommendation: Recommendation | None
+    reports: list[ReportView]
 
 
 class Tick(Strict):
@@ -191,15 +193,54 @@ class AckMessage(_Message):
     payload: Ack
 
 
-MESSAGES = (SnapshotMessage, TickMessage, EventMessage, RecommendationMessage, AckMessage)
+class ReportMessage(_Message):
+    type: Literal["report"] = "report"
+    payload: ReportView
+
+
+MESSAGES = (
+    SnapshotMessage,
+    TickMessage,
+    EventMessage,
+    RecommendationMessage,
+    AckMessage,
+    ReportMessage,
+)
 ServerMessage = Annotated[
-    SnapshotMessage | TickMessage | EventMessage | RecommendationMessage | AckMessage,
+    SnapshotMessage
+    | TickMessage
+    | EventMessage
+    | RecommendationMessage
+    | AckMessage
+    | ReportMessage,
     Field(discriminator="type"),
 ]
 
 
 class SpeedRequest(Strict):
     speed: Speed
+
+
+class ReportRequest(Strict):
+    text: str = Field(min_length=1, max_length=500)
+    channel: Literal["app"] = "app"
+
+
+class SampleReport(Strict):
+    id: str
+    label: str
+    language: Literal["en", "kn"]
+    text: str
+
+
+class LocateRequest(Strict):
+    lon: float
+    lat: float
+
+
+class VerifyRequest(Strict):
+    candidate_id: str
+    effect: Literal["close", "slow"] = "close"
 
 
 class RunRequest(Strict):
