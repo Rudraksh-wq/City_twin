@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 8 feat/ambulance-optimizer)
+- Current feature: none (last merged: 9 feat/live-simulation-engine)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 8 feat/ambulance-optimizer (PR #9)
-- **Next step: build feature 9 on feat/live-simulation-engine (sim/engine.py)**
+- Last completed step: merged 9 feat/live-simulation-engine (PR #10)
+- **Next step: build feature 10 feat/llm-normalizer (provider interface OpenAI/Gemini/mock; ask the user for a key only when needed; mock first)**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -18,7 +18,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 6 feat/load-forecaster (PR #7)
 - [x] 7 feat/hidden-surge-detector (PR #8)
 - [x] 8 feat/ambulance-optimizer (PR #9)
-- [ ] 9 feat/live-simulation-engine
+- [x] 9 feat/live-simulation-engine (PR #10)
 - [ ] 10 feat/llm-normalizer
 - [ ] 11 feat/advisory-rag
 - [ ] 12 feat/agents
@@ -77,6 +77,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 9 feat/live-simulation-engine (PR #10)
 - 2026-12-04: merged 8 feat/ambulance-optimizer (PR #9)
 - 2026-12-04: merged 7 feat/hidden-surge-detector (PR #8)
 - 2026-12-04: merged 6 feat/load-forecaster (PR #7)
