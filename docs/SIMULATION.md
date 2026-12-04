@@ -55,7 +55,7 @@ machine, scripted demo at 30x.
 | Target | Measured |
 | --- | --- |
 | Startup under 5 s | 3.4 s to load the twin |
-| Compute per tick under 15 ms | mean 2 to 7 ms; about 1 to 3% of ticks go over; worst 31 ms live, while a plan is being built on another thread |
+| Compute per tick under 15 ms at p99, browser running | 9.7 ms at p99, largest 20.0 ms (see tick timing) |
 | Message under 20 KB on the wire | see below |
 | Map at 60 fps | 71 to 72 fps with GPU rendering; much slower with software rendering |
 
@@ -64,6 +64,42 @@ build about 1 s) and the browser test timed out. Plug in for a demo.
 
 The scripted demo hands over a finished plan a fixed 25 ticks after asking for it, so the run is
 the same each time. If planning takes longer than that, the twin waits.
+
+## Tick timing with the browser running
+
+`uv run python scripts/bench_tick.py --minutes 5`: real servers, a visible Chromium window on the
+RTX 3050 replaying the scripted demo about four times over, mains power, 2026-12-04. Compute is the
+whole tick on the server loop (simulation step, messages, drafts). The gap is wall-clock time from
+one tick to the next, target 100 ms.
+
+| ms | p50 | p95 | p99 | max | ticks over 15 ms |
+| --- | --- | --- | --- | --- | --- |
+| Compute, before | 1.99 | 8.75 | 14.51 | 37.79 | 28 of 2827 |
+| Compute, after | 1.75 | 6.24 | 9.65 | 19.95 | 4 of 2836 |
+| Gap, before | 94.6 | 110.4 | 122.2 | 138.9 | |
+| Gap, after | 100.0 | 100.5 | 100.7 | 117.8 | |
+
+Causes found by timing each part of the tick, and the fixes:
+
+- Preparing a plan rebuilt a fixed list of ambulance waiting sites on the tick loop (about 14 ms).
+  It is now built once.
+- The catchment calculation allocated an extra matrix, and the forecaster used worker threads for a
+  few dozen rows. Both are gone.
+- Draft texts are rebuilt on the next quiet tick when the current one is busy (at most five ticks
+  later). Drafts feed nothing back into the simulation, and the demo's figures did not change.
+- asyncio's timer follows the 15.6 ms Windows clock. The loop now waits with a high-resolution
+  timer and corrects drift.
+- Python garbage collection and message serialisation were measured and were not causes.
+
+The four remaining ticks over 15 ms (largest 20.0 ms): two rebuilt drafts (about 11 ms) after a
+step of 7 to 8 ms, just under the level at which drafts wait; two fell while the planner thread was
+running, with the step itself at 17 ms and almost no processor time of its own, which means it was
+waiting for Python's interpreter lock. Both appear at the same point of every other replay. A
+separate planner process would remove the second kind and was not judged worth its complexity.
+
+In the same runs the browser drew at 142 to 143 frames a second (median frame 6.9 ms). The
+longest frame was 41.7 ms before and 76.5 ms after, one frame over 50 ms in the second run; its
+cause was not investigated here.
 
 ## Socket message sizes
 
