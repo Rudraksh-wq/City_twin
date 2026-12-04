@@ -4,9 +4,9 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
 - Current feature: 0 chore/scaffold
-- Branch state: scaffold committed on chore/scaffold; no pull request yet (GitHub CLI not installed)
+- Branch state: chore/scaffold pushed; no pull request yet (gh installed, not logged in)
 - Last completed step: scaffold built; backend and frontend tests, lint and build pass locally; dev servers verified through the Vite proxy
-- **Next step: once `gh` is installed and logged in, run `gh pr create --base main` from chore/scaffold, wait for CI to pass (it has never run yet), `gh pr merge --squash --delete-branch`, tick feature 0. Then start feature 1, which needs the ward boundary file listed under Waiting on me.**
+- **Next step: once `gh` is logged in, run `gh pr create --base main` from chore/scaffold, wait for CI to pass (it has never run yet), `gh pr merge --squash --delete-branch`, tick feature 0. Then start feature 1 (all raw files are present).**
 
 ## Feature checklist
 - [ ] 0 chore/scaffold
@@ -34,9 +34,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [ ] 22 docs/final
 
 ## Waiting on me
-- Asked 2026-12-04: install the GitHub CLI (`winget install --id GitHub.cli`) and run `gh auth login`. May the agent install it?
-- Asked 2026-12-04: `make` is not installed (`winget install --id ezwinports.make`). May the agent install it? `npm run dev` works without it.
-- Asked 2026-12-04: the 198-ward boundary map (D8) is missing from data/raw/. Save the KML from https://data.opencity.in/dataset/bengaluru-bbmp-ward-details into data/raw/, or allow the agent to download it.
+- Run `gh auth login` (GitHub CLI is installed but not logged in).
 - Later (feature 2): confirm data/raw/hospitals_beds.csv.
 - Later (feature 19): which event to replay (default Sept 2022).
 
@@ -48,6 +46,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - All data files are under 15 MB each and committed byte for byte (.gitattributes).
 
 ## Data inspection (2026-12-04)
+- BBMPwards.geojson: ward boundaries (D8), 198 wards, CRS84. OpenCity answered scripts with a 403 bot check, so this is the spec's fallback: https://raw.githubusercontent.com/suvajit/opendata/master/BBMP/data/JSON/BBMPwards.geojson (fetched 2026-12-04, repo licence unspecified, sha256 d09f7a8b4922...). WARD_NO, WARD_NAME and POP_TOTAL match 821a58f6...csv for all 198 wards.
 - 6b3c63b0...kml: flood_vulnerable_locations, 200 points (39 in study box).
 - 00fb1229...kml: flood_prone_locations, 70 points (14 in box).
 - 8e87a2fc...kml: lowlying_locations, 129 points (17 in box). Points, not polygons.
@@ -60,16 +59,18 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - rain_2022_09.json: 48 h, total 27.5 mm (reported: Bellandur 67.5, city 131.6). rain_2025_05.json: 48 h, total 33.3 mm (reported city 105.5). Reanalysis underestimates; calibration scaling must be shown and labelled Estimated.
 
 ## Environment
-- How to run: `npm install`, `npm run setup`, `npm run dev` (or `make dev` where make exists). `make demo` not built yet.
+- How to run: `npm install`, `npm run setup`, `npm run dev` (or `make dev`; make installed via winget (ezwinports.make)). `make demo` not built yet.
 - Tests: `npm run test`; lint: `npm run lint`; frontend build: `npm --prefix frontend run build`
 - Env variables: no .env file yet; LLM_PROVIDER, OPENAI_API_KEY, GEMINI_API_KEY, DATA_GOV_IN_API_KEY, WEATHER_PROVIDER, WEATHER_API_KEY, FRONTEND_ORIGIN, VITE_API_URL, VITE_WS_URL are all unset (defaults apply)
 - Data files in use: none loaded yet; see Data inspection
 
 ## Known issues and TODOs
 - CI has not run yet.
+- Record the unspecified licence of the ward GeoJSON in data/SOURCES.md.
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 - data/SOURCES.md and scripts/fetch/ come in feature 1.
 
 ## Log (newest first)
+- 2026-12-04: installed gh and make with the user's approval; added ward boundaries; make test and make lint pass.
 - 2026-12-04: scaffold implemented and committed; data inspected.
 - 2026-12-04: fresh start; no PROGRESS.md found, remote repository empty.
