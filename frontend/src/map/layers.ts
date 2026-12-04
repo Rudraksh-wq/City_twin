@@ -2,7 +2,7 @@ import type { Layer } from "@deck.gl/core";
 import { GeoJsonLayer, PathLayer, ScatterplotLayer, TextLayer } from "@deck.gl/layers";
 import type { FeatureCollection } from "geojson";
 
-import type { FloodPoint, Hospital } from "../contract/types";
+import type { Candidate, FloodPoint, Hospital, Report } from "../contract/types";
 import { remaining, type LonLat } from "../live/geometry";
 import { GHOST_MS, type Ghost, type LiveStore, type Unit } from "../live/store";
 import { occupancy, occupancyLevel } from "../panels/format";
@@ -192,5 +192,48 @@ export function buildLayers(
       updateTriggers: { getPosition: now, getRadius: now },
     }),
   );
-  return layers;
+  return [...layers, ...reportLayers(store, colours, pulse, now)];
+}
+
+function chosen(store: LiveStore, report: Report): Candidate | undefined {
+  const selected = store.selection?.report === report.id ? store.selection.candidate : null;
+  const id = report.verified_candidate ?? selected;
+  return report.candidates.find((c) => c.id === id) ?? report.candidates[0];
+}
+
+function reportLayers(store: LiveStore, colours: Palette, pulse: number, now: number): Layer[] {
+  const live = store.reports.filter((r) => r.status !== "rejected" && r.candidates.length > 0);
+  const marks = live.map((report) => ({ report, place: chosen(store, report)! }));
+  type Mark = (typeof marks)[number];
+  const shown = marks.filter(
+    (m) => m.report.status === "verified" || m.report.id === store.selection?.report,
+  );
+  const lines = shown.flatMap((m) =>
+    m.place.lines.map((path) => ({ path: path as LonLat[], done: m.report.status === "verified" })),
+  );
+  return [
+    new PathLayer<(typeof lines)[number]>({
+      id: "report-roads",
+      data: lines,
+      getPath: (d) => d.path,
+      getColor: (d) => (d.done ? colours.critical : colours.warning),
+      getWidth: 6,
+      widthUnits: "pixels",
+      capRounded: true,
+    }),
+    new ScatterplotLayer<Mark>({
+      id: "report-marks",
+      data: marks,
+      getPosition: (m) => [m.place.lon, m.place.lat],
+      radiusUnits: "pixels",
+      stroked: true,
+      filled: false,
+      getRadius: (m) => (m.report.status === "pending" ? 12 + 4 * pulse : 12),
+      getLineColor: (m) => (m.report.status === "pending" ? colours.warning : colours.critical),
+      getLineWidth: 2.5,
+      lineWidthUnits: "pixels",
+      pickable: true,
+      updateTriggers: { getRadius: now },
+    }),
+  ];
 }

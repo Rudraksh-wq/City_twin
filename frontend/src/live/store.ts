@@ -9,6 +9,7 @@ import type {
   Hospital,
   Impact,
   Recommendation,
+  Report,
   Scenario,
   ServerMessage,
   SimStatus,
@@ -46,6 +47,14 @@ export interface View {
   events: EventItem[];
   impact: Impact | null;
   recommendation: Recommendation | null;
+  reports: Report[];
+  selection: Selection | null;
+  picking: string | null;
+}
+
+export interface Selection {
+  report: string;
+  candidate: string | null;
 }
 
 const EVENT_LIMIT = 80;
@@ -71,6 +80,9 @@ export class LiveStore {
   events: EventItem[] = [];
   impact: Impact | null = null;
   recommendation: Recommendation | null = null;
+  reports: Report[] = [];
+  selection: Selection | null = null;
+  picking: string | null = null; // report waiting for a click on the map
   tickAt = 0;
   lastBytes = 0;
   /** Bumped when the matching map layer needs new colours or shapes. */
@@ -90,6 +102,25 @@ export class LiveStore {
 
   setConnection(connection: Connection) {
     this.connection = connection;
+    this.publish(true);
+  }
+
+  select(report: string, candidate?: string) {
+    const first = this.reports.find((r) => r.id === report)?.candidates[0]?.id ?? null;
+    this.selection = { report, candidate: candidate ?? first };
+    this.publish(true);
+  }
+
+  pick(report: string | null) {
+    this.picking = report;
+    this.publish(true);
+  }
+
+  upsert(report: Report) {
+    const known = this.reports.some((r) => r.id === report.id);
+    this.reports = known
+      ? this.reports.map((r) => (r.id === report.id ? report : r))
+      : [report, ...this.reports];
     this.publish(true);
   }
 
@@ -113,6 +144,8 @@ export class LiveStore {
       case "recommendation":
         this.recommendation = message.payload;
         return this.publish(true);
+      case "report":
+        return this.upsert(message.payload);
       case "ack":
         this.status = message.payload.status;
         if (message.payload.action === "approve") this.recommendation = null;
@@ -149,6 +182,9 @@ export class LiveStore {
     this.events = [...snapshot.events].reverse();
     this.impact = snapshot.impact;
     this.recommendation = snapshot.recommendation;
+    this.reports = snapshot.reports;
+    if (!this.reports.some((r) => r.id === this.selection?.report)) this.selection = null;
+    this.picking = null;
     this.ghosts = [];
     this.replaced.clear();
     this.tickAt = now;
@@ -217,6 +253,9 @@ export class LiveStore {
       events: this.events,
       impact: this.impact,
       recommendation: this.recommendation,
+      reports: this.reports,
+      selection: this.selection,
+      picking: this.picking,
     };
   }
 

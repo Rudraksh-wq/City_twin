@@ -58,6 +58,92 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reports */
+        get: operations["reports_api_reports_get"];
+        put?: never;
+        /** Submit Report */
+        post: operations["submit_report_api_reports_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/samples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Report Samples */
+        get: operations["report_samples_api_reports_samples_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/{report_id}/locate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Locate Report */
+        post: operations["locate_report_api_reports__report_id__locate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/{report_id}/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Reject Report */
+        post: operations["reject_report_api_reports__report_id__reject_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/reports/{report_id}/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Verify Report */
+        post: operations["verify_report_api_reports__report_id__verify_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/roads": {
         parameters: {
             query?: never;
@@ -271,6 +357,32 @@ export interface components {
             /** Status */
             status: string;
         };
+        /** Candidate */
+        Candidate: {
+            /** Confidence */
+            confidence: number | null;
+            /** Context */
+            context: string[];
+            /** Edges */
+            edges: number[];
+            /** Id */
+            id: string;
+            /** Kind */
+            kind: string;
+            /** Lat */
+            lat: number;
+            /** Lines */
+            lines: [
+                number,
+                number
+            ][][];
+            /** Lon */
+            lon: number;
+            /** Place */
+            place: string;
+            /** Road */
+            road: string;
+        };
         /** EventMessage */
         EventMessage: {
             payload: components["schemas"]["EventView"];
@@ -446,6 +558,13 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** LocateRequest */
+        LocateRequest: {
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
         /** OutlookView */
         OutlookView: {
             /** Catchment Ratio */
@@ -530,6 +649,82 @@ export interface components {
              */
             v: 1;
         };
+        /** ReportMessage */
+        ReportMessage: {
+            payload: components["schemas"]["ReportView"];
+            /** Seq */
+            seq: number;
+            /** Simtime */
+            simTime: string;
+            /**
+             * Type
+             * @default report
+             * @constant
+             */
+            type: "report";
+            /**
+             * V
+             * @default 1
+             * @constant
+             */
+            v: 1;
+        };
+        /** ReportRequest */
+        ReportRequest: {
+            /**
+             * Channel
+             * @default app
+             * @constant
+             */
+            channel: "app";
+            /** Text */
+            text: string;
+        };
+        /** ReportView */
+        ReportView: {
+            /** Candidates */
+            candidates: components["schemas"]["Candidate"][];
+            /**
+             * Channel
+             * @constant
+             */
+            channel: "app";
+            /** Effect */
+            effect?: ("close" | "slow") | null;
+            /** English */
+            english: string;
+            /** Extracted By */
+            extracted_by: string;
+            /** Id */
+            id: string;
+            /**
+             * Issue
+             * @enum {string}
+             */
+            issue: "waterlogging" | "road_blocked" | "vehicle_stuck" | "other";
+            /** Label */
+            label: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "kn";
+            /** Original */
+            original: string;
+            /** Places */
+            places: string[];
+            /** Received Clock */
+            received_clock: string;
+            /** Severity Words */
+            severity_words: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "verified" | "rejected";
+            /** Verified Candidate */
+            verified_candidate?: string | null;
+        };
         /** RunRequest */
         RunRequest: {
             /**
@@ -538,6 +733,20 @@ export interface components {
              * @enum {string}
              */
             scenario: "sept_2022" | "may_2025";
+        };
+        /** SampleReport */
+        SampleReport: {
+            /** Id */
+            id: string;
+            /** Label */
+            label: string;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "kn";
+            /** Text */
+            text: string;
         };
         /** ScenarioView */
         ScenarioView: {
@@ -592,6 +801,8 @@ export interface components {
             /** Rain Mm */
             rain_mm: number;
             recommendation: components["schemas"]["Recommendation"] | null;
+            /** Reports */
+            reports: components["schemas"]["ReportView"][];
             /** Routes */
             routes: {
                 [key: string]: [
@@ -706,6 +917,17 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** VerifyRequest */
+        VerifyRequest: {
+            /** Candidate Id */
+            candidate_id: string;
+            /**
+             * Effect
+             * @default close
+             * @enum {string}
+             */
+            effect: "close" | "slow";
+        };
     };
     responses: never;
     parameters: never;
@@ -773,6 +995,180 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ack"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reports_api_reports_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"][];
+                };
+            };
+        };
+    };
+    submit_report_api_reports_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    report_samples_api_reports_samples_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SampleReport"][];
+                };
+            };
+        };
+    };
+    locate_report_api_reports__report_id__locate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LocateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reject_report_api_reports__report_id__reject_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    verify_report_api_reports__report_id__verify_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                report_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReportView"];
                 };
             };
             /** @description Validation Error */

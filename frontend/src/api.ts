@@ -1,4 +1,4 @@
-import type { Ack, Health, Speed } from "./contract/types";
+import type { Ack, Health, Report, Speed } from "./contract/types";
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? "";
 
@@ -26,7 +26,7 @@ export async function getJson<T>(path: string): Promise<T> {
   return (await response.json()) as T;
 }
 
-async function post(path: string, body?: unknown): Promise<Ack> {
+async function post<T = Ack>(path: string, body?: unknown): Promise<T> {
   const response = await fetch(`${API_URL}${path}`, {
     method: "POST",
     headers: body ? { "Content-Type": "application/json" } : undefined,
@@ -36,7 +36,7 @@ async function post(path: string, body?: unknown): Promise<Ack> {
     const detail = (await response.json().catch(() => null)) as { detail?: string } | null;
     throw new Error(detail?.detail ?? `Request failed (${response.status})`);
   }
-  return (await response.json()) as Ack;
+  return (await response.json()) as T;
 }
 
 export const actions = {
@@ -46,4 +46,10 @@ export const actions = {
   reset: () => post("/api/sim/reset"),
   speed: (speed: Speed) => post("/api/sim/speed", { speed }),
   approve: (id: string) => post(`/api/recommendations/${id}/approve`),
+  report: (text: string) => post<Report>("/api/reports", { text, channel: "app" }),
+  locate: (id: string, lon: number, lat: number) =>
+    post<Report>(`/api/reports/${id}/locate`, { lon, lat }),
+  verify: (id: string, candidate: string, effect: "close" | "slow") =>
+    post<Report>(`/api/reports/${id}/verify`, { candidate_id: candidate, effect }),
+  reject: (id: string) => post<Report>(`/api/reports/${id}/reject`),
 };
