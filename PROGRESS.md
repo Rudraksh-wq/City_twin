@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 24 perf/tick-latency)
+- Current feature: none (last merged: 24 perf/tick-latency; 25 skipped by the user)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
 - Last completed step: merged 24 perf/tick-latency (PR #25)
-- **Next step: feature 25 perf/gpu-rendering**
+- **Next step: feature 26 feat/gemini-kannada**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -34,7 +34,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 22 docs/final (PR #23)
 - [x] 23 fix/snapshot-size (PR #24)
 - [x] 24 perf/tick-latency (PR #25)
-- [ ] 25 perf/gpu-rendering
+- [ ] 25 perf/gpu-rendering (SKIPPED at the user's request, 2026-12-04)
 - [ ] 26 feat/gemini-kannada
 - [ ] 27 test/live-llm-providers
 - [ ] 28 test/real-offline
@@ -53,6 +53,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - A first snapshot about 52 KB (before feature 20 it was 53 KB; feature 20 reduced it to 24 KB of JSON, 5 KB compressed). B ticks up to about 45 ms with the browser. C fps and no software-rendering fallback. D Kannada translation only for samples. E Gemini never run live. F offline only forced.
 
 ## Decisions and notes
+- 2026-12-04: user said "skip feature 25". Not done: software-rendering warning, Low-power mode, renderer name in the overlay. Problem C is only partly closed: 142 fps measured on the RTX 3050 (feature 24 benchmark), nothing added for machines without GPU acceleration. State this in README and docs/VERIFICATION.md (feature 31); the runbook (29) must not mention a Low-power mode.
 - Feature 22: checked from a fresh clone on 2026-12-04: setup, make dev and make demo all work with no key, and the demo ends with the same figures. Fixed two dashboard tab-switching bugs found while taking screenshots.
 - Not verified: real OpenAI and Gemini calls (no key was needed or given); offline basemap fallback only by forcing it; make demo's automatic browser launch (redirected during checks).
 - Feature 21: the ER view is agent-based code, no language model (PROJECT.md says "LLM agents"; numbers must come from code). Figures are published ones (D20 AIIMS/NITI Aayog by hospital category, D21 Dehradun study); no staffing is modelled; government hospitals under 300 beds show no figures because the published medians overfill them on a dry day.
