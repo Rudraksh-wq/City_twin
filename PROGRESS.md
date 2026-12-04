@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 12 feat/agents)
+- Current feature: none (last merged: 13 feat/api)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 12 feat/agents (PR #13)
-- **Next step: build feature 13 feat/api (FastAPI REST and WebSocket, shared contract, generated TS types)**
+- Last completed step: merged 13 feat/api (PR #14)
+- **Next step: build feature 14 feat/dashboard (MapLibre + deck.gl, offline fallback basemap, panels per section 3; screenshot review before merge)**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -22,7 +22,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 10 feat/llm-normalizer (PR #11)
 - [x] 11 feat/advisory-rag (PR #12)
 - [x] 12 feat/agents (PR #13)
-- [ ] 13 feat/api
+- [x] 13 feat/api (PR #14)
 - [ ] 14 feat/dashboard
 - [ ] 15 feat/citizen-reports
 - [ ] 16 feat/prealert-drafts
@@ -80,6 +80,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 13 feat/api (PR #14)
 - 2026-12-04: merged 12 feat/agents (PR #13)
 - 2026-12-04: merged 11 feat/advisory-rag (PR #12)
 - 2026-12-04: merged 10 feat/llm-normalizer (PR #11)
