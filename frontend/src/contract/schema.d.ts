@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/perf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Perf
+         * @description Recent tick timings for the development overlay.
+         */
+        get: operations["perf_api_perf_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/recommendations/{recommendation_id}/approve": {
         parameters: {
             query?: never;
@@ -443,6 +463,15 @@ export interface components {
             /** Predicted Without Rerouting */
             predicted_without_rerouting: number;
         };
+        /** Perf */
+        Perf: {
+            /** Max Ms */
+            max_ms: number;
+            /** Mean Ms */
+            mean_ms: number;
+            /** Ticks */
+            ticks: number;
+        };
         /** PlanSummary */
         PlanSummary: {
             /** Covered Percent After */
@@ -524,6 +553,8 @@ export interface components {
             rain: {
                 [key: string]: number[];
             };
+            /** Start Hour */
+            start_hour: number;
             /** What If Mm Per Hour */
             what_if_mm_per_hour: number;
         };
@@ -700,6 +731,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Health"];
+                };
+            };
+        };
+    };
+    perf_api_perf_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Perf"];
                 };
             };
         };

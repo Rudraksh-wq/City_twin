@@ -791,6 +791,7 @@ class Engine:
                 "label": self.scenario.label,
                 "duration_s": self.scenario.duration_seconds,
                 "hours": self.scenario.hours,
+                "start_hour": self.scenario.start_index,
                 "rain": self.scenario.rain,
                 "what_if_mm_per_hour": self.what_if_mm_per_hour,
             },

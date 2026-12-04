@@ -3,6 +3,8 @@
 import asyncio
 import json
 import logging
+import time
+from collections import deque
 
 from citycare.agents.models import Recommendation
 from citycare.agents.runner import AgentRunner
@@ -35,6 +37,7 @@ class SimulationService:
         self.speed = DEFAULT_SPEED
         self.seq = 0
         self.failed = False
+        self.tick_ms: deque[float] = deque(maxlen=100)
         self.clients: set[asyncio.Queue] = set()
 
     # Loading
@@ -56,6 +59,14 @@ class SimulationService:
         if self.engine is None:
             raise NotReady
         return self.engine
+
+    def perf(self) -> dict:
+        recent = list(self.tick_ms) or [0.0]
+        return {
+            "ticks": len(self.tick_ms),
+            "mean_ms": round(sum(recent) / len(recent), 2),
+            "max_ms": round(max(recent), 2),
+        }
 
     # Messages
 
@@ -126,7 +137,10 @@ class SimulationService:
         if not self.running or engine.finished:
             self.collect()
             return
-        self.publish(engine.step(self.speed / engine.config["ticks_per_second"]))
+        started = time.perf_counter()
+        diff = engine.step(self.speed / engine.config["ticks_per_second"])
+        self.tick_ms.append((time.perf_counter() - started) * 1000)
+        self.publish(diff)
         if engine.finished:
             self.running = False
             self.acknowledge("finished")
