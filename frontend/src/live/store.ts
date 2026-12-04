@@ -16,6 +16,7 @@ import type {
   SimStatus,
   Snapshot,
   Tick,
+  Weather,
 } from "../contract/types";
 import { along, type LonLat } from "./geometry";
 
@@ -50,6 +51,7 @@ export interface View {
   recommendation: Recommendation | null;
   reports: Report[];
   drafts: Drafts | null;
+  weather: Weather | null;
   selection: Selection | null;
   picking: string | null;
 }
@@ -84,6 +86,7 @@ export class LiveStore {
   recommendation: Recommendation | null = null;
   reports: Report[] = [];
   drafts: Drafts | null = null;
+  weather: Weather | null = null;
   selection: Selection | null = null;
   picking: string | null = null; // report waiting for a click on the map
   tickAt = 0;
@@ -152,6 +155,9 @@ export class LiveStore {
       case "drafts":
         this.drafts = message.payload;
         return this.publish(true);
+      case "weather":
+        this.weather = message.payload;
+        return this.publish(true);
       case "ack":
         this.status = message.payload.status;
         if (message.payload.action === "approve") this.recommendation = null;
@@ -190,6 +196,7 @@ export class LiveStore {
     this.recommendation = snapshot.recommendation;
     this.reports = snapshot.reports;
     this.drafts = snapshot.drafts;
+    this.weather = snapshot.weather;
     if (!this.reports.some((r) => r.id === this.selection?.report)) this.selection = null;
     this.picking = null;
     this.ghosts = [];
@@ -262,6 +269,7 @@ export class LiveStore {
       recommendation: this.recommendation,
       reports: this.reports,
       drafts: this.drafts,
+      weather: this.weather,
       selection: this.selection,
       picking: this.picking,
     };

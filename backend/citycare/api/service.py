@@ -8,6 +8,7 @@ from collections import deque
 
 from citycare.agents.models import Recommendation
 from citycare.agents.runner import AgentRunner
+from citycare.data.paths import load_config
 from citycare.drafts.build import build_drafts, signature
 from citycare.drafts.models import Drafts
 from citycare.llm.provider import get_provider
@@ -17,6 +18,9 @@ from citycare.reports.models import ReportView
 from citycare.sim.engine import Engine
 from citycare.sim.scenario import replay
 from citycare.twin.world import World, load_world
+from citycare.weather.models import Mode, Preset, WeatherView
+from citycare.weather.provider import WeatherError
+from citycare.weather.service import WeatherService
 
 log = logging.getLogger(__name__)
 
@@ -33,8 +37,16 @@ class UnknownRecommendation(KeyError):
 
 
 class SimulationService:
-    def __init__(self, runner: AgentRunner | None = None, scenario: str = "sept_2022") -> None:
+    def __init__(
+        self,
+        runner: AgentRunner | None = None,
+        scenario: str = "sept_2022",
+        weather: WeatherService | None = None,
+    ) -> None:
         self.runner = runner or AgentRunner()
+        self.weather = weather or WeatherService()
+        self.mode: Mode = "replay"
+        self.what_if: str | None = None
         self.scenario = scenario
         self.world: World | None = None
         self.engine: Engine | None = None
@@ -55,7 +67,9 @@ class SimulationService:
 
     def build(self) -> None:
         self.world = self.world or load_world()
-        engine = Engine(self.world, replay(self.scenario))
+        scenario = self.weather.scenario() if self.mode == "live" else replay(self.scenario)
+        engine = Engine(self.world, scenario)
+        self.what_if = None
         self.gazetteer = self.gazetteer or build_gazetteer(
             self.world, engine.flood_points, engine.blocked
         )
@@ -110,6 +124,7 @@ class SimulationService:
             "recommendation": recommendation.model_dump() if recommendation else None,
             "reports": [r.model_dump() for r in self.desk.listing()],
             "drafts": self.drafts.model_dump(),
+            "weather": self.weather_view().model_dump(),
         }
 
     def broadcast(self, kind: str, payload: dict) -> None:
@@ -204,13 +219,17 @@ class SimulationService:
 
     def set_speed(self, speed: int) -> dict:
         self.ready()
-        self.speed = speed
+        # Live mode follows real time.
+        self.speed = 1 if self.mode == "live" else speed
         return self.acknowledge("speed")
 
     async def reset(self, scenario: str | None = None, run: bool = False) -> dict:
         self.ready()
         self.running = False
-        self.scenario = scenario or self.scenario
+        if scenario:
+            self.scenario, self.mode = scenario, "replay"
+        if self.mode == "live":
+            self.speed = 1
         await asyncio.to_thread(self.build)
         self.running = run
         self.broadcast("snapshot", self.snapshot())
@@ -250,3 +269,62 @@ class SimulationService:
 
     def reject_report(self, report_id: str) -> ReportView:
         return self._publish_report(self.desk.reject(self.ready(), report_id))
+
+    # Weather
+
+    def weather_view(self) -> WeatherView:
+        return self.weather.view(self.mode, self.what_if)
+
+    def publish_weather(self) -> WeatherView:
+        view = self.weather_view()
+        if self.engine:
+            self.broadcast("weather", view.model_dump(mode="json"))
+        return view
+
+    def apply_weather(self) -> None:
+        """Feed a new fetch into a live run."""
+        if self.engine and self.mode == "live" and self.weather.data:
+            self.engine.update_rain(self.weather.scenario(self.engine.time_s))
+            self.publish(self.engine.diff())
+            # Ticks do not carry the rain series, so send the new one in a snapshot.
+            self.broadcast("snapshot", self.snapshot())
+        self.publish_weather()
+
+    async def weather_loop(self) -> None:
+        while True:
+            try:
+                await asyncio.to_thread(self.weather.refresh)
+                self.apply_weather()
+            except Exception:
+                log.exception("weather refresh failed")
+            await asyncio.sleep(self.weather.config["refresh_seconds"])
+
+    async def set_mode(self, mode: Mode) -> WeatherView:
+        self.ready()
+        if mode == "live":
+            if self.weather.data is None:
+                await asyncio.to_thread(self.weather.refresh)
+            if self.weather.data is None:
+                raise WeatherError("No weather data yet. Check the connection and try again.")
+        previous, self.mode = self.mode, mode
+        if previous == "live" and mode == "replay":
+            self.speed = DEFAULT_SPEED
+        await self.reset(run=mode == "live")
+        return self.publish_weather()
+
+    def set_what_if(self, preset: Preset | None) -> WeatherView:
+        engine = self.ready()
+        if preset is None:
+            self.what_if = None
+            engine.set_what_if(0.0)
+        elif preset == "storm_2022":
+            self.what_if = "The wettest hours of the 2022 storm added to current conditions"
+            stations = engine.scenario.points or load_config("datasets")["rain_points"]
+            window = engine.flood_config["window_hours"]
+            engine.set_what_if(0.0, self.weather.storm_extra(stations, window), self.what_if)
+        else:
+            rate = self.weather.preset_mm(preset)
+            self.what_if = f"{preset.capitalize()} rain, {rate:g} mm/h added"
+            engine.set_what_if(rate, described=self.what_if)
+        self.publish(engine.diff())
+        return self.publish_weather()

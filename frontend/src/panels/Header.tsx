@@ -11,7 +11,14 @@ export function Header({ view }: { view: View }) {
   return (
     <header className="topbar">
       <h1>CityCare Twin BLR</h1>
-      <span className="caption">Replaying {view.scenario?.label}</span>
+      <span className="caption">
+        {view.weather?.mode === "live" ? "Live now" : `Replaying ${view.scenario?.label}`}
+      </span>
+      {view.weather?.what_if && (
+        <span className="what-if" role="status">
+          Simulated what-if: {view.weather.what_if}
+        </span>
+      )}
       <span className="water" data-testid="closed-points">
         <Droplets size={14} aria-hidden />
         {count(closed)} flood points closed

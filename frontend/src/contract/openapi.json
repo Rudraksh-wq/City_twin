@@ -767,6 +767,24 @@
         "title": "LocateRequest",
         "type": "object"
       },
+      "ModeRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "replay",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "ModeRequest",
+        "type": "object"
+      },
       "OutlookView": {
         "additionalProperties": false,
         "properties": {
@@ -1466,6 +1484,9 @@
             },
             "title": "Wards",
             "type": "object"
+          },
+          "weather": {
+            "$ref": "#/components/schemas/WeatherView"
           }
         },
         "required": [
@@ -1485,7 +1506,8 @@
           "impact",
           "recommendation",
           "reports",
-          "drafts"
+          "drafts",
+          "weather"
         ],
         "title": "Snapshot",
         "type": "object"
@@ -1749,6 +1771,218 @@
           "candidate_id"
         ],
         "title": "VerifyRequest",
+        "type": "object"
+      },
+      "WeatherMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/WeatherView"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "weather",
+            "default": "weather",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "WeatherMessage",
+        "type": "object"
+      },
+      "WeatherView": {
+        "properties": {
+          "available": {
+            "title": "Available",
+            "type": "boolean"
+          },
+          "condition": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Condition"
+          },
+          "humidity_percent": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Humidity Percent"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "last_24h_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last 24H Mm"
+          },
+          "mode": {
+            "enum": [
+              "replay",
+              "live"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "next_24h_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next 24H Mm"
+          },
+          "next_6h_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next 6H Mm"
+          },
+          "rain_rate_mm": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rain Rate Mm"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "temperature_c": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Temperature C"
+          },
+          "updated": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Updated"
+          },
+          "what_if": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "What If"
+          },
+          "wind_kmh": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Wind Kmh"
+          }
+        },
+        "required": [
+          "mode",
+          "available",
+          "stale",
+          "updated",
+          "source",
+          "label",
+          "condition",
+          "temperature_c",
+          "rain_rate_mm",
+          "humidity_percent",
+          "wind_kmh",
+          "last_24h_mm",
+          "next_6h_mm",
+          "next_24h_mm",
+          "what_if"
+        ],
+        "title": "WeatherView",
+        "type": "object"
+      },
+      "WhatIfRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "preset": {
+            "enum": [
+              "light",
+              "heavy",
+              "extreme",
+              "storm_2022"
+            ],
+            "title": "Preset",
+            "type": "string"
+          }
+        },
+        "required": [
+          "preset"
+        ],
+        "title": "WhatIfRequest",
         "type": "object"
       }
     }
@@ -2277,6 +2511,118 @@
           }
         },
         "summary": "Wards"
+      }
+    },
+    "/api/weather": {
+      "get": {
+        "operationId": "weather_api_weather_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Weather"
+      }
+    },
+    "/api/weather/mode": {
+      "post": {
+        "operationId": "weather_mode_api_weather_mode_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Weather Mode"
+      }
+    },
+    "/api/weather/what-if": {
+      "post": {
+        "operationId": "what_if_api_weather_what_if_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/WhatIfRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "What If"
+      }
+    },
+    "/api/weather/what-if/reset": {
+      "post": {
+        "operationId": "what_if_reset_api_weather_what_if_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeatherView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "What If Reset"
       }
     }
   }

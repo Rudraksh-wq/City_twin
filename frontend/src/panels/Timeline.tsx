@@ -11,18 +11,24 @@ export function meanRain(rain: Scenario["rain"]): number[] {
   return series[0]?.map((_, i) => series.reduce((sum, s) => sum + s[i], 0) / series.length) ?? [];
 }
 
-export function Timeline(props: { scenario: Scenario; rainHour: number; startHour: number }) {
+export function Timeline(props: {
+  scenario: Scenario;
+  rainHour: number;
+  startHour: number;
+  label: string;
+}) {
   const rain = meanRain(props.scenario.rain);
   const first = Math.max(Math.floor(props.startHour) - BEFORE, 0);
   const shown = rain.slice(first, Math.floor(props.startHour) + AFTER);
-  const peak = Math.max(...shown, 1);
+  const wettest = Math.max(...shown, 0);
+  const peak = Math.max(wettest, 1); // scale; a dry series draws no bars
   const cursor = Math.min(Math.max(props.rainHour - first, 0), shown.length);
   return (
     <figure className="timeline">
       <figcaption>
         <span>Rain, mm per hour</span>
-        <span className="tag">Estimated</span>
-        <span className="meta">peak {peak.toFixed(0)} mm/h in view</span>
+        <span className="tag">{props.label}</span>
+        <span className="meta">peak {wettest.toFixed(wettest < 10 ? 1 : 0)} mm/h in view</span>
       </figcaption>
       <svg
         viewBox={`0 0 ${shown.length} ${HEIGHT}`}

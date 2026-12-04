@@ -15,6 +15,7 @@ class Scenario:
     start_index: float  # rain hour shown at simulated time zero
     rain_hours_per_sim_hour: float
     duration_seconds: float | None  # None runs without an end (live mode)
+    points: dict[str, dict] | None = None  # rain point locations, if not the replay ones
 
     def rain_hour(self, sim_seconds: float) -> float:
         return self.start_index + sim_seconds / 3600 * self.rain_hours_per_sim_hour

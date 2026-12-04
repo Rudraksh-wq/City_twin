@@ -1,0 +1,13 @@
+# Live weather. Open-Meteo needs no key. Values are weather-model estimates for each point.
+url: https://api.open-meteo.com/v1/forecast
+source: Open-Meteo forecast API (open-meteo.com), CC BY 4.0
+refresh_seconds: 600
+timeout_seconds: 20
+points:
+  silk_board: {lat: 12.9177, lon: 77.6238, name: Silk Board}
+  koramangala: {lat: 12.9352, lon: 77.6245, name: Koramangala}
+  hsr_layout: {lat: 12.9116, lon: 77.6474, name: HSR Layout}
+  bellandur: {lat: 12.9300, lon: 77.6784, name: Bellandur}
+  centre: {lat: 12.9230, lon: 77.6500, name: Study area centre}
+# What-if rain added to every point, in mm per hour of the flood window. Assumptions.
+what_if_mm_per_hour: {light: 2.5, heavy: 12, extreme: 25}

@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from citycare.agents.models import Recommendation
 from citycare.drafts.models import Drafts
 from citycare.reports.models import ReportView
+from citycare.weather.models import Mode, Preset, WeatherView
 
 CONTRACT_VERSION = 1
 Speed = Literal[1, 10, 30, 60]
@@ -143,6 +144,7 @@ class Snapshot(Strict):
     recommendation: Recommendation | None
     reports: list[ReportView]
     drafts: Drafts
+    weather: WeatherView
 
 
 class Tick(Strict):
@@ -205,6 +207,19 @@ class DraftsMessage(_Message):
     payload: Drafts
 
 
+class WeatherMessage(_Message):
+    type: Literal["weather"] = "weather"
+    payload: WeatherView
+
+
+class ModeRequest(Strict):
+    mode: Mode
+
+
+class WhatIfRequest(Strict):
+    preset: Preset
+
+
 MESSAGES = (
     SnapshotMessage,
     TickMessage,
@@ -213,6 +228,7 @@ MESSAGES = (
     AckMessage,
     ReportMessage,
     DraftsMessage,
+    WeatherMessage,
 )
 ServerMessage = Annotated[
     SnapshotMessage
@@ -221,7 +237,8 @@ ServerMessage = Annotated[
     | RecommendationMessage
     | AckMessage
     | ReportMessage
-    | DraftsMessage,
+    | DraftsMessage
+    | WeatherMessage,
     Field(discriminator="type"),
 ]
 
