@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: 23 fix/snapshot-size (phase 2: features 23 to 31)
-- Branch state: main is clean and pushed, no open pull requests, 136 backend and 7 frontend tests pass; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: phase 2 progress check on 2026-12-04
-- **Next step: feature 23: measure the snapshot field by field, then move static data out of it**
+- Current feature: none (last merged: 23 fix/snapshot-size)
+- Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
+- Last completed step: merged 23 fix/snapshot-size (PR #24)
+- **Next step: feature 24 perf/tick-latency**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -32,7 +32,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 20 perf/demo-polish (PR #21)
 - [x] 21 feat/er-zoom (PR #22)
 - [x] 22 docs/final (PR #23)
-- [ ] 23 fix/snapshot-size
+- [x] 23 fix/snapshot-size (PR #24)
 - [ ] 24 perf/tick-latency
 - [ ] 25 perf/gpu-rendering
 - [ ] 26 feat/gemini-kannada
@@ -102,6 +102,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 23 fix/snapshot-size (PR #24)
 - 2026-12-04: merged 22 docs/final (PR #23)
 - 2026-12-04: merged 21 feat/er-zoom (PR #22)
 - 2026-12-04: merged 20 perf/demo-polish (PR #21)
