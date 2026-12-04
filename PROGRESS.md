@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 15 feat/citizen-reports)
+- Current feature: none (last merged: 16 feat/prealert-drafts)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 15 feat/citizen-reports (PR #16)
-- **Next step: build feature 16 feat/prealert-drafts (spec section 6B)**
+- Last completed step: merged 16 feat/prealert-drafts (PR #17)
+- **Next step: build feature 17 feat/live-weather (spec section 6C: Open-Meteo, cache, replay/live modes, what-if)**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -25,7 +25,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 13 feat/api (PR #14)
 - [x] 14 feat/dashboard (PR #15)
 - [x] 15 feat/citizen-reports (PR #16)
-- [ ] 16 feat/prealert-drafts
+- [x] 16 feat/prealert-drafts (PR #17)
 - [ ] 17 feat/live-weather
 - [ ] 18 feat/integration-e2e
 - [ ] 19 feat/demo-scenario
@@ -81,6 +81,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 16 feat/prealert-drafts (PR #17)
 - 2026-12-04: merged 15 feat/citizen-reports (PR #16)
 - 2026-12-04: merged 14 feat/dashboard (PR #15)
 - 2026-12-04: merged 13 feat/api (PR #14)
