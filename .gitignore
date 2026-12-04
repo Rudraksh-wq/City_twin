@@ -1,0 +1,38 @@
+# Secrets
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+data/raw/*secret*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/coverage/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# OSMnx HTTP cache at the repo root (data/cache/ is committed on purpose)
+/cache/
+
+# Local tools and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+*.sqlite
+*.sqlite3
+*.db

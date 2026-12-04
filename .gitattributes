@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Downloaded data is kept byte for byte
+data/raw/** -text
+data/cache/** -text

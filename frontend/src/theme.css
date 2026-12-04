@@ -1,0 +1,47 @@
+:root {
+  --bg: #0f1419;
+  --panel: #161c23;
+  --border: #2a323c;
+  --text: #e6e8eb;
+  --text-secondary: #8b949e;
+  --normal: #2ea043;
+  --warning: #d29922;
+  --critical: #da3633;
+  --water: #1f6feb;
+  --ambulance: #f0f6fc;
+  --radius: 4px;
+  --space: 8px;
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  margin: calc(var(--space) * 2);
+  padding: var(--space) calc(var(--space) * 2);
+  max-width: 480px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.status h1 {
+  margin: 0 0 var(--space);
+  font-size: 16px;
+}
+
+.status p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.status p[role="alert"] {
+  color: var(--critical);
+}
