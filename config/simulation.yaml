@@ -1,0 +1,8 @@
+# Assumptions behind every Simulated value.
+seed: 20220905
+# Set to true once data/raw/hospitals_beds.csv has been confirmed.
+hospital_list_confirmed: false
+occupancy:
+  general_start: 0.70   # assumption: typical share of general beds in use
+  icu_start: 0.75       # assumption: typical share of ICU beds in use
+  spread: 0.08          # each hospital starts within +/- this of the typical share
