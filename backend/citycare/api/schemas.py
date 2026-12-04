@@ -1,0 +1,199 @@
+"""The shared contract. TypeScript types are generated from these through OpenAPI."""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from citycare.agents.models import Recommendation
+
+CONTRACT_VERSION = 1
+Speed = Literal[1, 10, 30, 60]
+LonLat = tuple[float, float]
+
+
+class Strict(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+
+class Health(Strict):
+    status: Literal["ok", "loading", "error"]
+    version: str
+    llm_provider: str
+
+
+class HospitalView(Strict):
+    id: str
+    name: str
+    lat: float
+    lon: float
+    category: str
+    total_beds: int
+    icu_beds: int
+    occupied_beds: int
+    occupied_icu: int
+    capacity_label: str
+    capacity_source: str
+    access_routes: int
+    capacity_updated_s: float
+    turned_away: int
+
+
+class HospitalTick(Strict):
+    id: str
+    occupied_beds: int
+    occupied_icu: int
+    capacity_updated_s: float
+
+
+class AmbulanceView(Strict):
+    id: str
+    lon: float
+    lat: float
+    progress: float
+    status: str
+    destination_id: str | None
+
+
+class FloodTick(Strict):
+    id: str
+    status: Literal["normal", "watch", "closing", "closed"]
+    rain_mm: float
+    mm_to_close: float
+
+
+class FloodPointView(FloodTick):
+    name: str
+    lat: float
+    lon: float
+    layer: str
+    threshold_mm: float
+    roads: list[list[LonLat]]
+
+
+class EventView(Strict):
+    id: int
+    sim_time: str
+    kind: str
+    severity: Literal["info", "warning", "critical"]
+    message: str
+    data: dict
+
+
+class Impact(Strict):
+    wards_losing_access: int
+    residents_losing_access: int
+    ambulance_minutes_saved: float
+    hospitals_kept_below_capacity: int
+    calls: int
+    calls_waiting: int
+    patients_delivered: int
+    mean_response_minutes: float | None
+
+
+class OutlookView(Strict):
+    hospital_id: str
+    name: str
+    catchment_ratio: float
+    predicted: float
+    predicted_without_rerouting: float
+    dry: bool
+    hidden_surge: bool
+
+
+class ScenarioView(Strict):
+    key: str
+    label: str
+    duration_s: float | None
+    hours: list[str]
+    rain: dict[str, list[float]]
+    what_if_mm_per_hour: float
+
+
+class SimStatus(Strict):
+    running: bool
+    speed: Speed
+    finished: bool
+    plan_approved: bool
+
+
+class Snapshot(Strict):
+    scenario: ScenarioView
+    status: SimStatus
+    time_s: float
+    clock: str
+    rain_hour: float
+    rain_mm: float
+    hospitals: list[HospitalView]
+    ambulances: list[AmbulanceView]
+    routes: dict[str, list[LonLat]]
+    flood: list[FloodPointView]
+    wards: dict[str, int]
+    outlooks: list[OutlookView]
+    events: list[EventView]
+    impact: Impact
+    recommendation: Recommendation | None
+
+
+class Tick(Strict):
+    time_s: float
+    clock: str
+    rain_hour: float
+    rain_mm: float
+    ambulances: list[AmbulanceView]
+    routes: dict[str, list[LonLat]]
+    hospitals: list[HospitalTick]
+    flood: list[FloodTick]
+    impact: Impact
+    wards: dict[str, int] | None = None
+    outlooks: list[OutlookView] | None = None
+
+
+class Ack(Strict):
+    action: str
+    status: SimStatus
+
+
+class _Message(Strict):
+    v: Literal[1] = CONTRACT_VERSION
+    seq: int
+    simTime: str
+
+
+class SnapshotMessage(_Message):
+    type: Literal["snapshot"] = "snapshot"
+    payload: Snapshot
+
+
+class TickMessage(_Message):
+    type: Literal["tick"] = "tick"
+    payload: Tick
+
+
+class EventMessage(_Message):
+    type: Literal["event"] = "event"
+    payload: EventView
+
+
+class RecommendationMessage(_Message):
+    type: Literal["recommendation"] = "recommendation"
+    payload: Recommendation
+
+
+class AckMessage(_Message):
+    type: Literal["ack"] = "ack"
+    payload: Ack
+
+
+MESSAGES = (SnapshotMessage, TickMessage, EventMessage, RecommendationMessage, AckMessage)
+ServerMessage = Annotated[
+    SnapshotMessage | TickMessage | EventMessage | RecommendationMessage | AckMessage,
+    Field(discriminator="type"),
+]
+
+
+class SpeedRequest(Strict):
+    speed: Speed
+
+
+class RunRequest(Strict):
+    scenario: Literal["sept_2022", "may_2025"] = "sept_2022"

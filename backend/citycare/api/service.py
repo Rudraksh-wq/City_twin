@@ -1,0 +1,188 @@
+"""Owns the running simulation: the clock, the clients and the pending recommendation."""
+
+import asyncio
+import json
+import logging
+
+from citycare.agents.models import Recommendation
+from citycare.agents.runner import AgentRunner
+from citycare.sim.engine import Engine
+from citycare.sim.scenario import replay
+from citycare.twin.world import World, load_world
+
+log = logging.getLogger(__name__)
+
+DEFAULT_SPEED = 30
+QUEUE_LIMIT = 100
+
+
+class NotReady(RuntimeError):
+    pass
+
+
+class UnknownRecommendation(KeyError):
+    pass
+
+
+class SimulationService:
+    def __init__(self, runner: AgentRunner | None = None, scenario: str = "sept_2022") -> None:
+        self.runner = runner or AgentRunner()
+        self.scenario = scenario
+        self.world: World | None = None
+        self.engine: Engine | None = None
+        self.recommendation: Recommendation | None = None
+        self.running = False
+        self.speed = DEFAULT_SPEED
+        self.seq = 0
+        self.failed = False
+        self.clients: set[asyncio.Queue] = set()
+
+    # Loading
+
+    def build(self) -> None:
+        self.world = self.world or load_world()
+        self.engine = Engine(self.world, replay(self.scenario))
+        self.runner.reset()
+        self.recommendation = None
+
+    async def load(self) -> None:
+        try:
+            await asyncio.to_thread(self.build)
+        except Exception:
+            self.failed = True
+            log.exception("the twin could not be loaded")
+
+    def ready(self) -> Engine:
+        if self.engine is None:
+            raise NotReady
+        return self.engine
+
+    # Messages
+
+    def status(self) -> dict:
+        engine = self.engine
+        return {
+            "running": self.running,
+            "speed": self.speed,
+            "finished": bool(engine and engine.finished),
+            "plan_approved": bool(engine and engine.plan),
+        }
+
+    def message(self, kind: str, payload: dict) -> str:
+        self.seq += 1
+        body = {"v": 1, "type": kind, "seq": self.seq, "simTime": self.ready().clock,
+                "payload": payload}  # fmt: skip
+        return json.dumps(body, separators=(",", ":"))
+
+    def snapshot(self) -> dict:
+        recommendation = self.recommendation
+        return {
+            **self.ready().snapshot(),
+            "status": self.status(),
+            "recommendation": recommendation.model_dump() if recommendation else None,
+        }
+
+    def broadcast(self, kind: str, payload: dict) -> None:
+        if not self.clients:
+            return
+        text = self.message(kind, payload)
+        for queue in list(self.clients):
+            if queue.full():
+                # A client that fell behind gets a fresh snapshot instead of a backlog.
+                while not queue.empty():
+                    queue.get_nowait()
+                queue.put_nowait(self.message("snapshot", self.snapshot()))
+            else:
+                queue.put_nowait(text)
+
+    def subscribe(self) -> asyncio.Queue:
+        queue: asyncio.Queue = asyncio.Queue(QUEUE_LIMIT)
+        queue.put_nowait(self.message("snapshot", self.snapshot()))
+        self.clients.add(queue)
+        return queue
+
+    # Ticking
+
+    def publish(self, diff: dict) -> None:
+        """Send what one engine step or action changed, then let the agents look at it."""
+        events = diff.pop("events")
+        self.broadcast("tick", diff)
+        for event in events:
+            self.broadcast("event", event)
+        engine = self.ready()
+        self.runner.observe(engine, events)
+        self.collect()
+
+    def collect(self) -> None:
+        if recommendation := self.runner.poll():
+            self.recommendation = recommendation
+            self.broadcast("recommendation", recommendation.model_dump())
+
+    def advance(self) -> None:
+        """One real-time tick."""
+        engine = self.engine
+        if engine is None:
+            return
+        if not self.running or engine.finished:
+            self.collect()
+            return
+        self.publish(engine.step(self.speed / engine.config["ticks_per_second"]))
+        if engine.finished:
+            self.running = False
+            self.acknowledge("finished")
+
+    async def loop(self) -> None:
+        clock = asyncio.get_running_loop()
+        due = clock.time()
+        while True:
+            try:
+                self.advance()
+            except Exception:
+                self.running = False
+                log.exception("simulation tick failed")
+            rate = self.engine.config["ticks_per_second"] if self.engine else 10
+            due = max(due + 1 / rate, clock.time())
+            await asyncio.sleep(due - clock.time())
+
+    # Actions
+
+    def acknowledge(self, action: str) -> dict:
+        payload = {"action": action, "status": self.status()}
+        self.broadcast("ack", payload)
+        return payload
+
+    def start(self) -> dict:
+        self.ready()
+        self.running = True
+        return self.acknowledge("start")
+
+    def pause(self) -> dict:
+        self.ready()
+        self.running = False
+        return self.acknowledge("pause")
+
+    def set_speed(self, speed: int) -> dict:
+        self.ready()
+        self.speed = speed
+        return self.acknowledge("speed")
+
+    async def reset(self, scenario: str | None = None, run: bool = False) -> dict:
+        self.ready()
+        self.running = False
+        self.scenario = scenario or self.scenario
+        await asyncio.to_thread(self.build)
+        self.running = run
+        self.broadcast("snapshot", self.snapshot())
+        return self.acknowledge("run" if run else "reset")
+
+    def approve(self, recommendation_id: str) -> dict:
+        engine = self.ready()
+        current = self.recommendation
+        if current is None or current.id != recommendation_id:
+            raise UnknownRecommendation(recommendation_id)
+        engine.apply_plan(self.runner.plans[current.plan.id])
+        self.recommendation = None
+        diff = engine.diff()
+        payload = self.acknowledge("approve")
+        self.publish(diff)
+        return payload

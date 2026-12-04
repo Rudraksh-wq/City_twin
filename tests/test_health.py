@@ -1,18 +1,19 @@
 from fastapi.testclient import TestClient
 
-from citycare.api.app import app
+from citycare.api.app import create_app
 from citycare.config import Settings
 
 
-def test_health_reports_ok():
-    response = TestClient(app).get("/api/health")
+def test_health_reports_loading_before_the_twin_exists():
+    response = TestClient(create_app()).get("/api/health")
 
     assert response.status_code == 200
-    assert response.json()["status"] == "ok"
+    assert response.json()["status"] == "loading"
+    assert TestClient(create_app()).get("/api/state").status_code == 503
 
 
 def test_health_never_returns_keys():
-    body = TestClient(app).get("/api/health").text.lower()
+    body = TestClient(create_app()).get("/api/health").text.lower()
 
     assert "key" not in body
 

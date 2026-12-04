@@ -1,0 +1,86 @@
+import time
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+from pydantic import TypeAdapter
+
+from citycare.agents.runner import AgentRunner
+from citycare.api import schemas
+from citycare.api.app import app, create_app
+from citycare.api.service import SimulationService
+from citycare.llm.provider import MockProvider
+
+MESSAGE = TypeAdapter(schemas.ServerMessage)
+
+
+@pytest.fixture(scope="module")
+def client():
+    """The app with the real twin; the test advances the clock itself."""
+    service = SimulationService(AgentRunner(MockProvider(), background=False))
+    with TestClient(create_app(service, tick=False)) as client:
+        deadline = time.time() + 60
+        while client.get("/api/health").json()["status"] != "ok":
+            assert time.time() < deadline
+            time.sleep(0.2)
+        client.service = service
+        yield client
+
+
+def _until_recommendation(service):
+    while service.recommendation is None:
+        assert not service.engine.finished
+        service.advance()
+
+
+def test_state_matches_the_contract(client):
+    snapshot = schemas.Snapshot.model_validate(client.get("/api/state").json())
+
+    assert len(snapshot.hospitals) == 21 and snapshot.status.running is False
+
+
+def test_controls(client):
+    assert client.post("/api/sim/speed", json={"speed": 60}).json()["status"]["speed"] == 60
+    assert client.post("/api/sim/speed", json={"speed": 7}).status_code == 422
+    assert client.post("/api/sim/start").json()["status"]["running"] is True
+    assert client.post("/api/sim/pause").json()["status"]["running"] is False
+
+
+def test_socket_sends_snapshot_ticks_and_a_recommendation_then_approves(client):
+    client.post("/api/sim/run", json={"scenario": "sept_2022"})
+    service = client.service
+    with client.websocket_connect("/ws") as socket:
+        first = MESSAGE.validate_json(socket.receive_text())
+        service.advance()
+        second = MESSAGE.validate_json(socket.receive_text())
+
+        assert (first.type, second.type) == ("snapshot", "tick")
+        assert second.seq > first.seq
+        assert len(second.model_dump_json()) < 20 * 1024
+
+    _until_recommendation(service)
+    recommendation = client.get("/api/state").json()["recommendation"]
+    with client.websocket_connect("/ws") as socket:
+        MESSAGE.validate_json(socket.receive_text())
+        response = client.post(f"/api/recommendations/{recommendation['id']}/approve")
+        kinds = [MESSAGE.validate_json(socket.receive_text()).type for _ in range(3)]
+
+    assert response.json()["status"]["plan_approved"] is True
+    assert kinds[0] == "ack" and "tick" in kinds
+    assert client.post(f"/api/recommendations/{recommendation['id']}/approve").status_code == 404
+
+
+def test_static_layers(client):
+    assert len(client.get("/api/wards").json()["features"]) == 39
+    assert len(client.get("/api/roads").json()["lines"]) > 15_000
+    assert "OpenStreetMap" in client.get("/api/sources").text
+
+
+def test_committed_contract_is_current():
+    import json
+
+    committed = Path(__file__).parents[1] / "frontend" / "src" / "contract" / "openapi.json"
+
+    assert json.loads(committed.read_text(encoding="utf-8")) == json.loads(
+        json.dumps(app.openapi())
+    )
