@@ -16,6 +16,8 @@ class Settings(BaseSettings):
     llm_provider: Literal["mock", "openai", "gemini"] = "mock"
     openai_api_key: SecretStr | None = None
     gemini_api_key: SecretStr | None = None
+    openai_model: str = "gpt-4o-mini"
+    gemini_model: str = "gemini-2.0-flash"
     data_gov_in_api_key: SecretStr | None = None
     weather_provider: str = "open-meteo"
     weather_api_key: SecretStr | None = None
