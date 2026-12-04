@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: 1 feat/data-ingestion (stacked on chore/scaffold, which is not merged yet)
-- Branch state: feat/data-ingestion pushed; no pull requests (gh installed, not logged in)
-- Last completed step: loaders, processed data, calibration files, fetch scripts, data/SOURCES.md and tests done
-- **Next step: once `gh auth status` succeeds, open and merge the PR for chore/scaffold, then `git rebase --onto main chore/scaffold feat/data-ingestion`, open and merge its PR (do the same for any later stacked branch). Then continue with the next feature.**
+- Current feature: 4 feat/flood-simulation (done on its branch)
+- Branch state: stacked and pushed, none merged: chore/scaffold <- feat/data-ingestion <- feat/twin-state <- feat/knowledge-graph <- feat/flood-simulation. No pull requests (gh installed, not logged in)
+- Last completed step: features 0 to 4 implemented; 49 backend tests and ruff pass on feat/flood-simulation
+- **Next step: if `gh auth status` succeeds, merge the stack in order (PR for chore/scaffold, merge; `git rebase --onto main <previous branch> <next branch>`, push --force-with-lease, PR, merge; and so on). Then start feature 5 feat/access-redundancy (per-hospital edge-disjoint access routes and critical edges, using twin/world.py and sim/travel.py).**
 
 ## Feature checklist
 - [ ] 0 chore/scaffold
@@ -39,6 +39,11 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Later (feature 19): which event to replay (default Sept 2022).
 
 ## Decisions and notes
+- Features were stacked while GitHub login was missing, a deviation from the one-branch-at-a-time workflow.
+- Flood thresholds in config/flood.yaml are our assumptions. With calibrated rain, 47 of 53 study-area points close at the Sept 2022 peak (41 for May 2025); about 16,000 residents (2011) lose 14.5 minute access in 2022.
+- Seeding refuses to run until hospital_list_confirmed is true in config/simulation.yaml.
+- Zone fleet works out to 6 ambulances (45 public x 14% population share).
+- World load takes about 4.7 s against a 5 s startup target; cache it if it grows.
 - Repository: https://github.com/Rudraksh-wq/City_twin.git (given by the user; used instead of creating Asmita-Banerjee/citycare-twin-blr).
 - data/raw/hospitals_beds.csv is generated once from config/hospital_beds.yaml and never overwritten; edit the CSV.
 - Rain calibration scales each series so its largest 24 h sum equals the reported total; Silk Board uses the city total.
@@ -73,6 +78,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: features 2, 3 and 4 built on stacked branches.
 - 2026-12-04: feature 1 built on a stacked branch; fetched Silk Board and Varthur rain.
 - 2026-12-04: installed gh and make with the user's approval; added ward boundaries; make test and make lint pass.
 - 2026-12-04: scaffold implemented and committed; data inspected.
