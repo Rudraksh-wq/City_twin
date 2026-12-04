@@ -80,6 +80,17 @@
       "AmbulanceView": {
         "additionalProperties": false,
         "properties": {
+          "crew": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Crew"
+          },
           "destination_id": {
             "anyOf": [
               {
@@ -210,6 +221,51 @@
         "title": "Candidate",
         "type": "object"
       },
+      "ChangeRequest": {
+        "additionalProperties": false,
+        "description": "A driver asking the dispatcher for another hospital. Nothing changes until approved.",
+        "properties": {
+          "clock": {
+            "title": "Clock",
+            "type": "string"
+          },
+          "hospital_id": {
+            "title": "Hospital Id",
+            "type": "string"
+          },
+          "hospital_name": {
+            "title": "Hospital Name",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "open",
+              "approved",
+              "declined"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "unit",
+          "hospital_id",
+          "hospital_name",
+          "clock",
+          "status"
+        ],
+        "title": "ChangeRequest",
+        "type": "object"
+      },
       "CorridorRequest": {
         "properties": {
           "ambulance_id": {
@@ -244,6 +300,65 @@
           "text"
         ],
         "title": "CorridorRequest",
+        "type": "object"
+      },
+      "CrewStatusRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "available",
+              "to_patient",
+              "patient_on_board",
+              "to_hospital",
+              "arrived",
+              "handed_over"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "CrewStatusRequest",
+        "type": "object"
+      },
+      "Destination": {
+        "additionalProperties": false,
+        "properties": {
+          "hospital_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Id"
+          },
+          "kind": {
+            "enum": [
+              "patient",
+              "hospital",
+              "waiting_point",
+              "none"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name",
+          "hospital_id"
+        ],
+        "title": "Destination",
         "type": "object"
       },
       "Drafts": {
@@ -311,6 +426,483 @@
           "payload"
         ],
         "title": "DraftsMessage",
+        "type": "object"
+      },
+      "DriveMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/DriveState"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "drive",
+            "default": "drive",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "DriveMessage",
+        "type": "object"
+      },
+      "DriveState": {
+        "additionalProperties": false,
+        "description": "Sent every tick.",
+        "properties": {
+          "along_m": {
+            "title": "Along M",
+            "type": "integer"
+          },
+          "arrival_clock": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Arrival Clock"
+          },
+          "banner": {
+            "title": "Banner",
+            "type": "string"
+          },
+          "eta_s": {
+            "title": "Eta S",
+            "type": "integer"
+          },
+          "heading": {
+            "title": "Heading",
+            "type": "number"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "next_distance_m": {
+            "title": "Next Distance M",
+            "type": "integer"
+          },
+          "next_index": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Index"
+          },
+          "remaining_m": {
+            "title": "Remaining M",
+            "type": "integer"
+          },
+          "road": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road"
+          },
+          "speed_kmh": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Speed Kmh"
+          },
+          "speed_label": {
+            "title": "Speed Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lon",
+          "lat",
+          "heading",
+          "along_m",
+          "remaining_m",
+          "eta_s",
+          "arrival_clock",
+          "next_index",
+          "next_distance_m",
+          "banner",
+          "road",
+          "speed_kmh",
+          "speed_label"
+        ],
+        "title": "DriveState",
+        "type": "object"
+      },
+      "DriverAlert": {
+        "additionalProperties": false,
+        "properties": {
+          "extra_minutes": {
+            "title": "Extra Minutes",
+            "type": "number"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "extra_minutes"
+        ],
+        "title": "DriverAlert",
+        "type": "object"
+      },
+      "DriverCard": {
+        "additionalProperties": false,
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "detail"
+        ],
+        "title": "DriverCard",
+        "type": "object"
+      },
+      "DriverHospital": {
+        "additionalProperties": false,
+        "properties": {
+          "distance_m": {
+            "title": "Distance M",
+            "type": "integer"
+          },
+          "eta_s": {
+            "title": "Eta S",
+            "type": "integer"
+          },
+          "flags": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Flags",
+            "type": "array"
+          },
+          "icu_occupancy": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Icu Occupancy"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "level": {
+            "enum": [
+              "normal",
+              "warning",
+              "critical"
+            ],
+            "title": "Level",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "occupancy": {
+            "title": "Occupancy",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "eta_s",
+          "distance_m",
+          "occupancy",
+          "icu_occupancy",
+          "level",
+          "flags"
+        ],
+        "title": "DriverHospital",
+        "type": "object"
+      },
+      "DriverMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/DriverPlan"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "driver",
+            "default": "driver",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "DriverMessage",
+        "type": "object"
+      },
+      "DriverPlan": {
+        "additionalProperties": false,
+        "properties": {
+          "alert": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DriverAlert"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "allowed": {
+            "items": {
+              "enum": [
+                "available",
+                "to_patient",
+                "patient_on_board",
+                "to_hospital",
+                "arrived",
+                "handed_over"
+              ],
+              "type": "string"
+            },
+            "title": "Allowed",
+            "type": "array"
+          },
+          "card": {
+            "$ref": "#/components/schemas/DriverCard"
+          },
+          "closed": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Closed",
+            "type": "array"
+          },
+          "closing": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Closing",
+            "type": "array"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Destination"
+          },
+          "hazards": {
+            "items": {
+              "$ref": "#/components/schemas/Hazard"
+            },
+            "title": "Hazards",
+            "type": "array"
+          },
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/DriverHospital"
+            },
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "instructions": {
+            "items": {
+              "$ref": "#/components/schemas/Instruction"
+            },
+            "title": "Instructions",
+            "type": "array"
+          },
+          "needs_hospital": {
+            "title": "Needs Hospital",
+            "type": "boolean"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "recommended_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Recommended Id"
+          },
+          "reported": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reported"
+          },
+          "reported_lines": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Reported Lines",
+            "type": "array"
+          },
+          "request": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ChangeRequest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "route": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "title": "Route",
+            "type": "array"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "total_m": {
+            "title": "Total M",
+            "type": "integer"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "unit",
+          "status",
+          "reported",
+          "allowed",
+          "card",
+          "destination",
+          "route",
+          "instructions",
+          "total_m",
+          "hazards",
+          "hospitals",
+          "recommended_id",
+          "reason",
+          "needs_hospital",
+          "alert",
+          "request",
+          "closed",
+          "closing",
+          "reported_lines"
+        ],
+        "title": "DriverPlan",
+        "type": "object"
+      },
+      "DriverUnit": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "title": "DriverUnit",
         "type": "object"
       },
       "ErFigures": {
@@ -666,6 +1258,35 @@
         "title": "HTTPValidationError",
         "type": "object"
       },
+      "Hazard": {
+        "additionalProperties": false,
+        "properties": {
+          "at_m": {
+            "title": "At M",
+            "type": "number"
+          },
+          "kind": {
+            "enum": [
+              "slow",
+              "closing",
+              "watch"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "at_m"
+        ],
+        "title": "Hazard",
+        "type": "object"
+      },
       "Health": {
         "additionalProperties": false,
         "properties": {
@@ -693,6 +1314,20 @@
           "llm_provider"
         ],
         "title": "Health",
+        "type": "object"
+      },
+      "HospitalChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "hospital_id": {
+            "title": "Hospital Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "hospital_id"
+        ],
+        "title": "HospitalChoice",
         "type": "object"
       },
       "HospitalState": {
@@ -834,6 +1469,52 @@
         "title": "Impact",
         "type": "object"
       },
+      "Instruction": {
+        "additionalProperties": false,
+        "properties": {
+          "at_m": {
+            "title": "At M",
+            "type": "number"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "road": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Road"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "road",
+          "at_m",
+          "lon",
+          "lat",
+          "text"
+        ],
+        "title": "Instruction",
+        "type": "object"
+      },
       "Intervention": {
         "properties": {
           "detail": {
@@ -865,6 +1546,88 @@
           "detail"
         ],
         "title": "Intervention",
+        "type": "object"
+      },
+      "LiveRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "hospital_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hospital Id"
+          },
+          "lat": {
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Lon",
+            "type": "number"
+          }
+        },
+        "required": [
+          "lon",
+          "lat"
+        ],
+        "title": "LiveRequest",
+        "type": "object"
+      },
+      "LiveRoute": {
+        "additionalProperties": false,
+        "properties": {
+          "covered": {
+            "title": "Covered",
+            "type": "boolean"
+          },
+          "drive": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DriveState"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "plan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DriverPlan"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "covered",
+          "message",
+          "plan",
+          "drive"
+        ],
+        "title": "LiveRoute",
         "type": "object"
       },
       "LocateRequest": {
@@ -1338,6 +2101,93 @@
         "title": "ReportView",
         "type": "object"
       },
+      "RequestDecision": {
+        "additionalProperties": false,
+        "properties": {
+          "approve": {
+            "title": "Approve",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "approve"
+        ],
+        "title": "RequestDecision",
+        "type": "object"
+      },
+      "RequestList": {
+        "additionalProperties": false,
+        "properties": {
+          "flooded": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Flooded",
+            "type": "array"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeRequest"
+            },
+            "title": "Requests",
+            "type": "array"
+          }
+        },
+        "required": [
+          "requests",
+          "flooded"
+        ],
+        "title": "RequestList",
+        "type": "object"
+      },
+      "RequestsMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/RequestList"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "requests",
+            "default": "requests",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "RequestsMessage",
+        "type": "object"
+      },
       "RunRequest": {
         "additionalProperties": false,
         "properties": {
@@ -1519,6 +2369,26 @@
             "title": "Flood",
             "type": "array"
           },
+          "flooded": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Flooded",
+            "type": "array"
+          },
           "hospitals": {
             "items": {
               "$ref": "#/components/schemas/HospitalState"
@@ -1546,6 +2416,13 @@
                 "type": "null"
               }
             ]
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeRequest"
+            },
+            "title": "Requests",
+            "type": "array"
           },
           "routes": {
             "additionalProperties": {
@@ -1695,6 +2572,26 @@
             "title": "Flood",
             "type": "array"
           },
+          "flooded": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Flooded",
+            "type": "array"
+          },
           "hospitals": {
             "items": {
               "$ref": "#/components/schemas/HospitalState"
@@ -1728,6 +2625,13 @@
               "$ref": "#/components/schemas/ReportView"
             },
             "title": "Reports",
+            "type": "array"
+          },
+          "requests": {
+            "items": {
+              "$ref": "#/components/schemas/ChangeRequest"
+            },
+            "title": "Requests",
             "type": "array"
           },
           "routes": {
@@ -2271,6 +3175,342 @@
           }
         },
         "summary": "Drafts"
+      }
+    },
+    "/api/driver-live": {
+      "post": {
+        "description": "A route from a real GPS position. The position is used for this answer only.",
+        "operationId": "driver_live_api_driver_live_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LiveRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LiveRoute"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Driver Live"
+      }
+    },
+    "/api/driver/requests/{request_id}": {
+      "post": {
+        "operationId": "decide_request_api_driver_requests__request_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "request_id",
+            "required": true,
+            "schema": {
+              "title": "Request Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RequestDecision"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Decide Request"
+      }
+    },
+    "/api/driver/units": {
+      "get": {
+        "operationId": "driver_units_api_driver_units_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DriverUnit"
+                  },
+                  "title": "Response Driver Units Api Driver Units Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Driver Units"
+      }
+    },
+    "/api/driver/{unit}": {
+      "get": {
+        "operationId": "driver_plan_api_driver__unit__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "title": "Unit",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Driver Plan"
+      }
+    },
+    "/api/driver/{unit}/accept": {
+      "post": {
+        "operationId": "crew_accept_api_driver__unit__accept_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "title": "Unit",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HospitalChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Crew Accept"
+      }
+    },
+    "/api/driver/{unit}/flood-ahead": {
+      "post": {
+        "description": "A simulated what-if for the demonstration. It changes the shared twin.",
+        "operationId": "flood_ahead_api_driver__unit__flood_ahead_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "title": "Unit",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Flood Ahead"
+      }
+    },
+    "/api/driver/{unit}/request": {
+      "post": {
+        "operationId": "crew_request_api_driver__unit__request_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "title": "Unit",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HospitalChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChangeRequest"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Crew Request"
+      }
+    },
+    "/api/driver/{unit}/status": {
+      "post": {
+        "operationId": "crew_status_api_driver__unit__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "unit",
+            "required": true,
+            "schema": {
+              "title": "Unit",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CrewStatusRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DriverPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Crew Status"
       }
     },
     "/api/health": {

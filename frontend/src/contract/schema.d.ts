@@ -24,6 +24,148 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/driver-live": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Driver Live
+         * @description A route from a real GPS position. The position is used for this answer only.
+         */
+        post: operations["driver_live_api_driver_live_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/driver/requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Decide Request */
+        post: operations["decide_request_api_driver_requests__request_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/driver/units": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Driver Units */
+        get: operations["driver_units_api_driver_units_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/driver/{unit}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Driver Plan */
+        get: operations["driver_plan_api_driver__unit__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/driver/{unit}/accept": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crew Accept */
+        post: operations["crew_accept_api_driver__unit__accept_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/driver/{unit}/flood-ahead": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Flood Ahead
+         * @description A simulated what-if for the demonstration. It changes the shared twin.
+         */
+        post: operations["flood_ahead_api_driver__unit__flood_ahead_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/driver/{unit}/request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crew Request */
+        post: operations["crew_request_api_driver__unit__request_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/driver/{unit}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Crew Status */
+        post: operations["crew_status_api_driver__unit__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -492,6 +634,8 @@ export interface components {
         };
         /** AmbulanceView */
         AmbulanceView: {
+            /** Crew */
+            crew?: string | null;
             /** Destination Id */
             destination_id: string | null;
             /** Id */
@@ -531,6 +675,27 @@ export interface components {
             /** Road */
             road: string;
         };
+        /**
+         * ChangeRequest
+         * @description A driver asking the dispatcher for another hospital. Nothing changes until approved.
+         */
+        ChangeRequest: {
+            /** Clock */
+            clock: string;
+            /** Hospital Id */
+            hospital_id: string;
+            /** Hospital Name */
+            hospital_name: string;
+            /** Id */
+            id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "open" | "approved" | "declined";
+            /** Unit */
+            unit: string;
+        };
         /** CorridorRequest */
         CorridorRequest: {
             /** Ambulance Id */
@@ -543,6 +708,26 @@ export interface components {
             route: string[];
             /** Text */
             text: string;
+        };
+        /** CrewStatusRequest */
+        CrewStatusRequest: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "available" | "to_patient" | "patient_on_board" | "to_hospital" | "arrived" | "handed_over";
+        };
+        /** Destination */
+        Destination: {
+            /** Hospital Id */
+            hospital_id: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "patient" | "hospital" | "waiting_point" | "none";
+            /** Name */
+            name: string;
         };
         /** Drafts */
         Drafts: {
@@ -586,6 +771,164 @@ export interface components {
              * @constant
              */
             v: 1;
+        };
+        /** DriveMessage */
+        DriveMessage: {
+            payload: components["schemas"]["DriveState"];
+            /** Seq */
+            seq: number;
+            /** Simtime */
+            simTime: string;
+            /**
+             * Type
+             * @default drive
+             * @constant
+             */
+            type: "drive";
+            /**
+             * V
+             * @default 1
+             * @constant
+             */
+            v: 1;
+        };
+        /**
+         * DriveState
+         * @description Sent every tick.
+         */
+        DriveState: {
+            /** Along M */
+            along_m: number;
+            /** Arrival Clock */
+            arrival_clock: string | null;
+            /** Banner */
+            banner: string;
+            /** Eta S */
+            eta_s: number;
+            /** Heading */
+            heading: number;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Next Distance M */
+            next_distance_m: number;
+            /** Next Index */
+            next_index: number | null;
+            /** Remaining M */
+            remaining_m: number;
+            /** Road */
+            road: string | null;
+            /** Speed Kmh */
+            speed_kmh: number | null;
+            /** Speed Label */
+            speed_label: string;
+        };
+        /** DriverAlert */
+        DriverAlert: {
+            /** Extra Minutes */
+            extra_minutes: number;
+            /** Text */
+            text: string;
+        };
+        /** DriverCard */
+        DriverCard: {
+            /** Detail */
+            detail: string;
+            /** Title */
+            title: string;
+        };
+        /** DriverHospital */
+        DriverHospital: {
+            /** Distance M */
+            distance_m: number;
+            /** Eta S */
+            eta_s: number;
+            /** Flags */
+            flags: string[];
+            /** Icu Occupancy */
+            icu_occupancy: number | null;
+            /** Id */
+            id: string;
+            /**
+             * Level
+             * @enum {string}
+             */
+            level: "normal" | "warning" | "critical";
+            /** Name */
+            name: string;
+            /** Occupancy */
+            occupancy: number;
+        };
+        /** DriverMessage */
+        DriverMessage: {
+            payload: components["schemas"]["DriverPlan"];
+            /** Seq */
+            seq: number;
+            /** Simtime */
+            simTime: string;
+            /**
+             * Type
+             * @default driver
+             * @constant
+             */
+            type: "driver";
+            /**
+             * V
+             * @default 1
+             * @constant
+             */
+            v: 1;
+        };
+        /** DriverPlan */
+        DriverPlan: {
+            alert: components["schemas"]["DriverAlert"] | null;
+            /** Allowed */
+            allowed: ("available" | "to_patient" | "patient_on_board" | "to_hospital" | "arrived" | "handed_over")[];
+            card: components["schemas"]["DriverCard"];
+            /** Closed */
+            closed: string[];
+            /** Closing */
+            closing: string[];
+            destination: components["schemas"]["Destination"];
+            /** Hazards */
+            hazards: components["schemas"]["Hazard"][];
+            /** Hospitals */
+            hospitals: components["schemas"]["DriverHospital"][];
+            /** Instructions */
+            instructions: components["schemas"]["Instruction"][];
+            /** Needs Hospital */
+            needs_hospital: boolean;
+            /** Reason */
+            reason: string;
+            /** Recommended Id */
+            recommended_id: string | null;
+            /** Reported */
+            reported: string | null;
+            /** Reported Lines */
+            reported_lines: [
+                number,
+                number
+            ][][];
+            request: components["schemas"]["ChangeRequest"] | null;
+            /** Route */
+            route: [
+                number,
+                number
+            ][];
+            /** Status */
+            status: string;
+            /** Total M */
+            total_m: number;
+            /** Unit */
+            unit: string;
+        };
+        /** DriverUnit */
+        DriverUnit: {
+            /** Id */
+            id: string;
+            /** Status */
+            status: string;
         };
         /** ErFigures */
         ErFigures: {
@@ -723,6 +1066,18 @@ export interface components {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
+        /** Hazard */
+        Hazard: {
+            /** At M */
+            at_m: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "slow" | "closing" | "watch";
+            /** Name */
+            name: string;
+        };
         /** Health */
         Health: {
             /** Llm Provider */
@@ -734,6 +1089,11 @@ export interface components {
             status: "ok" | "loading" | "error";
             /** Version */
             version: string;
+        };
+        /** HospitalChoice */
+        HospitalChoice: {
+            /** Hospital Id */
+            hospital_id: string;
         };
         /** HospitalState */
         HospitalState: {
@@ -786,6 +1146,21 @@ export interface components {
             /** Wards Losing Access */
             wards_losing_access: number;
         };
+        /** Instruction */
+        Instruction: {
+            /** At M */
+            at_m: number;
+            /** Kind */
+            kind: string;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+            /** Road */
+            road: string | null;
+            /** Text */
+            text: string;
+        };
         /** Intervention */
         Intervention: {
             /** Detail */
@@ -799,6 +1174,24 @@ export interface components {
             rank: number;
             /** Title */
             title: string;
+        };
+        /** LiveRequest */
+        LiveRequest: {
+            /** Hospital Id */
+            hospital_id?: string | null;
+            /** Lat */
+            lat: number;
+            /** Lon */
+            lon: number;
+        };
+        /** LiveRoute */
+        LiveRoute: {
+            /** Covered */
+            covered: boolean;
+            drive: components["schemas"]["DriveState"] | null;
+            /** Message */
+            message: string | null;
+            plan: components["schemas"]["DriverPlan"] | null;
         };
         /** LocateRequest */
         LocateRequest: {
@@ -994,6 +1387,41 @@ export interface components {
             /** Verified Candidate */
             verified_candidate?: string | null;
         };
+        /** RequestDecision */
+        RequestDecision: {
+            /** Approve */
+            approve: boolean;
+        };
+        /** RequestList */
+        RequestList: {
+            /** Flooded */
+            flooded: [
+                number,
+                number
+            ][][];
+            /** Requests */
+            requests: components["schemas"]["ChangeRequest"][];
+        };
+        /** RequestsMessage */
+        RequestsMessage: {
+            payload: components["schemas"]["RequestList"];
+            /** Seq */
+            seq: number;
+            /** Simtime */
+            simTime: string;
+            /**
+             * Type
+             * @default requests
+             * @constant
+             */
+            type: "requests";
+            /**
+             * V
+             * @default 1
+             * @constant
+             */
+            v: 1;
+        };
         /** RunRequest */
         RunRequest: {
             /**
@@ -1067,6 +1495,11 @@ export interface components {
             events: components["schemas"]["EventView"][];
             /** Flood */
             flood: components["schemas"]["FloodState"][];
+            /** Flooded */
+            flooded?: [
+                number,
+                number
+            ][][];
             /** Hospitals */
             hospitals: components["schemas"]["HospitalState"][];
             impact: components["schemas"]["Impact"];
@@ -1075,6 +1508,8 @@ export interface components {
             /** Rain Mm */
             rain_mm: number;
             recommendation: components["schemas"]["Recommendation"] | null;
+            /** Requests */
+            requests?: components["schemas"]["ChangeRequest"][];
             /** Routes */
             routes: {
                 [key: string]: [
@@ -1134,6 +1569,11 @@ export interface components {
             events: components["schemas"]["EventView"][];
             /** Flood */
             flood: components["schemas"]["FloodState"][];
+            /** Flooded */
+            flooded?: [
+                number,
+                number
+            ][][];
             /** Hospitals */
             hospitals: components["schemas"]["HospitalState"][];
             impact: components["schemas"]["Impact"];
@@ -1144,6 +1584,8 @@ export interface components {
             recommendation: components["schemas"]["Recommendation"] | null;
             /** Reports */
             reports: components["schemas"]["ReportView"][];
+            /** Requests */
+            requests?: components["schemas"]["ChangeRequest"][];
             /** Routes */
             routes: {
                 [key: string]: [
@@ -1343,6 +1785,261 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Drafts"];
+                };
+            };
+        };
+    };
+    driver_live_api_driver_live_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LiveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LiveRoute"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    decide_request_api_driver_requests__request_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestDecision"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    driver_units_api_driver_units_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverUnit"][];
+                };
+            };
+        };
+    };
+    driver_plan_api_driver__unit__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crew_accept_api_driver__unit__accept_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HospitalChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    flood_ahead_api_driver__unit__flood_ahead_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crew_request_api_driver__unit__request_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HospitalChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeRequest"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crew_status_api_driver__unit__status_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                unit: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrewStatusRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DriverPlan"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

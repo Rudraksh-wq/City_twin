@@ -35,6 +35,7 @@ def load_road_graph(path: Path) -> nx.MultiDiGraph:
         data["highway"] = first(data.get("highway")) or "unclassified"
         data["maxspeed_kmh"] = parse_speed_kmh(data.get("maxspeed"))
         data["name"] = first(data.get("name"))
+        data["roundabout"] = first(data.get("junction")) == "roundabout"
         if "geometry" in data:
             data["coords"] = list(wkt.loads(data.pop("geometry")).coords)
         else:

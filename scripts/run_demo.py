@@ -10,6 +10,7 @@ import argparse
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -33,6 +34,16 @@ def reachable(url: str) -> bool:
     return url != API or json.loads(body).get("status") == "ok"
 
 
+def lan_address() -> str | None:
+    """This machine's address on the local network. Connecting a UDP socket sends nothing."""
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        try:
+            probe.connect(("10.255.255.255", 1))
+        except OSError:
+            return None
+        return probe.getsockname()[0]
+
+
 def stop(process: subprocess.Popen) -> None:
     if os.name == "nt":
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(process.pid)], capture_output=True)
@@ -44,6 +55,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--offline", action="store_true", help="use the cached-road basemap")
     parser.add_argument("--no-browser", action="store_true", help="print the address only")
+    parser.add_argument(
+        "--local-only", action="store_true", help="do not open the web server to the network"
+    )
     options = parser.parse_args()
 
     if reachable(API) or reachable(WEB):
@@ -57,6 +71,7 @@ def main() -> None:
         subprocess.Popen(
             command,
             cwd=ROOT,
+            env=os.environ if options.local_only else {**os.environ, "CITYCARE_LAN": "1"},
             start_new_session=os.name != "nt",
         )
         for command in (api, [npm, "run", "dev:web"])
@@ -68,7 +83,15 @@ def main() -> None:
                 raise SystemExit("The servers did not start. See the output above.")
             time.sleep(0.5)
         address = WEB + "?demo=1" + ("&basemap=offline" if options.offline else "")
-        print(f"\nDemo ready at {address}\nPress Ctrl+C to stop.\n")
+        print(f"\nDemo ready at {address}")
+        print(f"Driver view on this laptop: {WEB}driver?unit=A01")
+        network = None if options.local_only else lan_address()
+        if network:
+            print(
+                f"Driver view on a phone on the same Wi-Fi: http://{network}:5173/driver?unit=A01"
+            )
+            print("Anyone on that network can use the controls while the demo runs.")
+        print("Press Ctrl+C to stop.\n")
         if not options.no_browser:
             webbrowser.open(address)
         while all(s.poll() is None for s in servers):

@@ -15,6 +15,8 @@ from citycare.data.paths import load_config
 from citycare.demo.director import Director
 from citycare.drafts.build import build_drafts, signature
 from citycare.drafts.models import Drafts
+from citycare.driver import view as driving
+from citycare.driver.hub import DriverHub
 from citycare.llm.provider import get_provider
 from citycare.reports.desk import ReportDesk
 from citycare.reports.gazetteer import Gazetteer, build_gazetteer
@@ -88,6 +90,7 @@ class SimulationService:
         self.ticks = TickLog()
         self.last_snapshot = self.last_tick = ""
         self.clients: set[asyncio.Queue] = set()
+        self.drivers = DriverHub(self.message)
         self.provider = get_provider()
         self.gazetteer: Gazetteer | None = None
         self.desk: ReportDesk | None = None
@@ -105,6 +108,7 @@ class SimulationService:
         )
         self.desk = ReportDesk(self.gazetteer, self.provider)
         self.engine = engine
+        self.drivers.reset()
         self.runner.reset()
         self.recommendation = None
         self.drafts, self.drafts_key = Drafts(), ()
@@ -162,6 +166,7 @@ class SimulationService:
             "status": self.status(),
             "recommendation": recommendation.model_dump() if recommendation else None,
             "weather": self.weather_view().model_dump(),
+            **self.drivers.crew_state(),
         }
 
     def state(self) -> dict:
@@ -182,6 +187,8 @@ class SimulationService:
         ]
 
     def resync(self) -> None:
+        if self.engine:
+            self.drivers.resync(self.engine)
         if self.clients:
             texts = self.catch_up()
             for queue in list(self.clients):
@@ -224,6 +231,7 @@ class SimulationService:
             self.refresh_drafts()
         else:
             self.drafts_waited += 1
+        self.drivers.publish(engine)
 
     def refresh_drafts(self) -> None:
         engine = self.ready()
@@ -328,6 +336,41 @@ class SimulationService:
         payload = self.acknowledge("approve")
         self.publish(diff)
         return payload
+
+    # Driver views
+
+    def _after_crew(self) -> None:
+        self.publish(self.ready().diff())
+        self.broadcast("requests", self.drivers.crew_state())
+
+    def driver_plan(self, unit: str) -> dict:
+        plan, _ = driving.UnitTracker(unit).update(self.ready(), self.drivers.request_for(unit))
+        return plan
+
+    def crew_status(self, unit: str, step: str) -> dict:
+        driving.press(self.ready(), unit, step)
+        self._after_crew()
+        return self.driver_plan(unit)
+
+    def crew_accept(self, unit: str, hospital_id: str) -> dict:
+        driving.accept(self.ready(), unit, hospital_id)
+        self._after_crew()
+        return self.driver_plan(unit)
+
+    def crew_request(self, unit: str, hospital_id: str) -> dict:
+        request = self.drivers.ask(self.ready(), unit, hospital_id)
+        self._after_crew()
+        return request
+
+    def flood_ahead(self, unit: str) -> dict:
+        self.drivers.flooded += driving.flood_ahead(self.ready(), unit)
+        self._after_crew()
+        return self.driver_plan(unit)
+
+    def decide_request(self, request_id: str, approve: bool) -> dict:
+        request = self.drivers.decide(self.ready(), request_id, approve)
+        self._after_crew()
+        return request
 
     # Citizen reports
 

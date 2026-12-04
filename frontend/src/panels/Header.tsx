@@ -3,6 +3,7 @@ import { Droplets } from "lucide-react";
 import { sourcesUrl } from "../api";
 import type { View } from "../live/store";
 import { count } from "./format";
+import { Tabs } from "./Tabs";
 
 const CONNECTION = { live: "Connected", connecting: "Connecting", offline: "Reconnecting" };
 
@@ -11,6 +12,7 @@ export function Header({ view }: { view: View }) {
   return (
     <header className="topbar">
       <h1>CityCare Twin BLR</h1>
+      <Tabs current="dispatcher" />
       <span className="caption">
         {view.weather?.mode === "live" ? "Live now" : `Replaying ${view.scenario?.caption}`}
       </span>

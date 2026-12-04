@@ -221,6 +221,26 @@ function reportLayers(store: LiveStore, colours: Palette, pulse: number, now: nu
     m.place.lines.map((path) => ({ path: path as LonLat[], done: m.report.status === "verified" })),
   );
   return [
+    new PathLayer<LonLat[]>({
+      id: "what-if-roads",
+      data: store.flooded,
+      getPath: (d) => d,
+      getColor: colours.water,
+      getWidth: 8,
+      widthUnits: "pixels",
+      capRounded: true,
+    }),
+    new TextLayer<LonLat[]>({
+      id: "what-if-marks",
+      data: store.flooded,
+      getPosition: (d) => d[Math.floor(d.length / 2)],
+      getText: () => "Flooded (simulated)",
+      getSize: 12,
+      getColor: colours.text,
+      background: true,
+      getBackgroundColor: colours.water,
+      fontFamily: "IBM Plex Sans, sans-serif",
+    }),
     new PathLayer<(typeof lines)[number]>({
       id: "report-roads",
       data: lines,

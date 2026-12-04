@@ -18,6 +18,8 @@ from citycare.api import schemas
 from citycare.api.service import NotReady, SimulationService, UnknownRecommendation, refill
 from citycare.config import ROOT, get_settings
 from citycare.drafts.models import Drafts
+from citycare.driver.hub import UnknownRequest
+from citycare.driver.view import StepNotAllowed, live_route
 from citycare.er.model import run_view
 from citycare.reports.desk import ReportError
 from citycare.reports.extract import samples
@@ -70,6 +72,10 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
     @app.exception_handler(WeatherError)
     async def no_weather(_: Request, error: WeatherError) -> JSONResponse:
         return JSONResponse({"detail": str(error)}, status_code=503)
+
+    @app.exception_handler(StepNotAllowed)
+    async def step_not_allowed(_: Request, error: StepNotAllowed) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=409)
 
     @app.get("/api/health", response_model=schemas.Health)
     async def health() -> schemas.Health:
@@ -219,6 +225,55 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
         view = await asyncio.to_thread(run_view, **inputs)
         return {"hospital_id": hospital_id, **about, **view}
 
+    def unit_known(unit: str) -> str:
+        if unit not in service.ready().ambulances:
+            raise HTTPException(404, "Unknown ambulance")
+        return unit
+
+    def hospital_known(hospital_id: str) -> str:
+        if hospital_id not in service.ready().hospitals:
+            raise HTTPException(404, "Unknown hospital")
+        return hospital_id
+
+    @app.get("/api/driver/units", response_model=list[schemas.DriverUnit])
+    async def driver_units() -> list[dict]:
+        return [{"id": a.id, "status": a.status} for a in service.ready().ambulances.values()]
+
+    @app.get("/api/driver/{unit}", response_model=schemas.DriverPlan)
+    async def driver_plan(unit: str) -> dict:
+        return service.driver_plan(unit_known(unit))
+
+    @app.post("/api/driver/{unit}/status", response_model=schemas.DriverPlan)
+    async def crew_status(unit: str, request: schemas.CrewStatusRequest) -> dict:
+        return service.crew_status(unit_known(unit), request.status)
+
+    @app.post("/api/driver/{unit}/accept", response_model=schemas.DriverPlan)
+    async def crew_accept(unit: str, request: schemas.HospitalChoice) -> dict:
+        return service.crew_accept(unit_known(unit), hospital_known(request.hospital_id))
+
+    @app.post("/api/driver/{unit}/request", response_model=schemas.ChangeRequest)
+    async def crew_request(unit: str, request: schemas.HospitalChoice) -> dict:
+        return service.crew_request(unit_known(unit), hospital_known(request.hospital_id))
+
+    @app.post("/api/driver/{unit}/flood-ahead", response_model=schemas.DriverPlan)
+    async def flood_ahead(unit: str) -> dict:
+        """A simulated what-if for the demonstration. It changes the shared twin."""
+        return service.flood_ahead(unit_known(unit))
+
+    @app.post("/api/driver/requests/{request_id}", response_model=schemas.ChangeRequest)
+    async def decide_request(request_id: str, decision: schemas.RequestDecision) -> dict:
+        try:
+            return service.decide_request(request_id, decision.approve)
+        except UnknownRequest:
+            raise HTTPException(404, "That request is no longer open") from None
+
+    @app.post("/api/driver-live", response_model=schemas.LiveRoute)
+    async def driver_live(request: schemas.LiveRequest) -> dict:
+        """A route from a real GPS position. The position is used for this answer only."""
+        if request.hospital_id:
+            hospital_known(request.hospital_id)
+        return live_route(service.ready(), request.lon, request.lat, request.hospital_id)
+
     @app.get("/api/roads")
     async def roads(request: Request) -> Response:
         """Road lines for the offline basemap, one per pair of junctions."""
@@ -242,12 +297,16 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
         return (ROOT / "data" / "SOURCES.md").read_text(encoding="utf-8")
 
     @app.websocket("/ws")
-    async def stream(socket: WebSocket) -> None:
+    async def stream(socket: WebSocket, driver: str | None = None) -> None:
+        """The dashboard's channel, or with ?driver=<ambulance> one ambulance's channel."""
         await socket.accept()
         if service.engine is None:
             await socket.close(code=1013, reason="loading")
             return
-        queue = service.subscribe()
+        if driver is not None and driver not in service.engine.ambulances:
+            await socket.close(code=1008, reason="unknown ambulance")
+            return
+        queue = service.drivers.subscribe(service.engine, driver) if driver else service.subscribe()
 
         async def send() -> None:
             while True:
@@ -258,7 +317,11 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
                 text = await socket.receive_text()
                 with contextlib.suppress(json.JSONDecodeError, AttributeError):
                     if json.loads(text).get("type") == "resync":
-                        refill(queue, service.catch_up())
+                        texts = (
+                            service.drivers.full(service.engine, driver) if driver
+                            else service.catch_up()
+                        )  # fmt: skip
+                        refill(queue, texts)
 
         tasks = [asyncio.create_task(send()), asyncio.create_task(receive())]
         try:
@@ -267,7 +330,10 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
                 with contextlib.suppress(WebSocketDisconnect, RuntimeError, asyncio.QueueFull):
                     task.result()
         finally:
-            service.clients.discard(queue)
+            if driver:
+                service.drivers.unsubscribe(service.engine, driver, queue)
+            else:
+                service.clients.discard(queue)
             for task in tasks:
                 task.cancel()
 

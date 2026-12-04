@@ -814,3 +814,273 @@ textarea {
 .perf {
   max-width: 380px;
 }
+
+.role-tabs {
+  display: flex;
+  gap: 4px;
+}
+
+.role-tabs a {
+  padding: 4px var(--space);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.role-tabs a[aria-current="page"] {
+  border-color: var(--text);
+}
+
+.crews {
+  max-height: 24vh;
+}
+
+.crews li {
+  padding: var(--space);
+  border-top: 1px solid var(--border);
+}
+
+.driver {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  height: 100dvh;
+  padding: var(--space);
+}
+
+.driver h2 {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.picker {
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.picker ul {
+  display: grid;
+  gap: var(--space);
+}
+
+.big-button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 56px;
+  padding: var(--space) calc(var(--space) * 2);
+  font-size: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  text-decoration: none;
+}
+
+.driver-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space);
+}
+
+.driver-bar .connection {
+  margin-left: auto;
+}
+
+.turn {
+  display: flex;
+  gap: calc(var(--space) * 2);
+  align-items: center;
+  padding: calc(var(--space) * 2);
+  background: var(--panel);
+  border: 2px solid var(--text);
+  border-radius: var(--radius);
+}
+
+.turn svg {
+  flex: none;
+}
+
+.turn-text {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.turn-figures {
+  font: 16px var(--font-mono);
+}
+
+.reroute {
+  padding: var(--space) calc(var(--space) * 2);
+  font-size: 16px;
+  font-weight: 600;
+  background: var(--panel);
+  border: 2px solid var(--water);
+  border-radius: var(--radius);
+}
+
+.driver-body {
+  display: grid;
+  flex: 1;
+  grid-template-rows: minmax(220px, 44%) minmax(0, 1fr);
+  gap: var(--space);
+  min-height: 0;
+}
+
+.driver-view {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.driver-map {
+  position: relative;
+  flex: 1;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.driver-map .map-canvas {
+  position: absolute;
+  inset: 0;
+}
+
+.road-chip {
+  position: absolute;
+  z-index: 1;
+  top: var(--space);
+  left: var(--space);
+  max-width: calc(100% - 64px);
+  padding: 4px var(--space);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.road-chip span {
+  display: block;
+}
+
+.driver-panel {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--space) * 2);
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.now {
+  padding: calc(var(--space) * 2);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.now-title {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.ahead li {
+  padding: var(--space);
+  border-left: 4px solid var(--water);
+}
+
+.steps-grid,
+.driver-options {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space);
+}
+
+.what-if,
+.steps-grid button,
+.driver-options button,
+.choice button {
+  justify-content: center;
+  min-height: 48px;
+  font-size: 16px;
+}
+
+.steps-grid button[aria-current="true"] {
+  border: 2px solid var(--normal);
+}
+
+.driver-options button[aria-pressed="true"] {
+  border-color: var(--text);
+}
+
+.choices {
+  display: grid;
+  gap: var(--space);
+  margin-top: var(--space);
+}
+
+.choice {
+  display: grid;
+  gap: 4px;
+  padding: var(--space) calc(var(--space) * 2);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-left-width: 4px;
+  border-radius: var(--radius);
+}
+
+.choice.normal {
+  border-left-color: var(--normal);
+}
+
+.choice.warning {
+  border-left-color: var(--warning);
+}
+
+.choice.critical {
+  border-left-color: var(--critical);
+}
+
+.choice.recommended {
+  border-top-color: var(--text);
+  border-right-color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+.choice-name {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.choice-figures {
+  font: 14px var(--font-mono);
+}
+
+.flag {
+  color: var(--warning);
+}
+
+@media (min-width: 900px) {
+  .driver-body {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) 400px;
+  }
+}
+
+.driver-map .map-note {
+  top: auto;
+  right: var(--space);
+  bottom: 40px;
+  left: auto;
+}
+
+/* The development overlay must never sit on the next-turn banner. */
+.driver .perf {
+  top: auto;
+  right: var(--space);
+  bottom: var(--space);
+  left: auto;
+  max-width: 320px;
+}

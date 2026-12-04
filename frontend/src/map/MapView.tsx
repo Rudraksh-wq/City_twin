@@ -3,29 +3,18 @@ import "maplibre-gl/dist/maplibre-gl.css";
 import type { PickingInfo } from "@deck.gl/core";
 import { MapboxOverlay } from "@deck.gl/mapbox";
 import type { FeatureCollection } from "geojson";
-import maplibregl, { type StyleSpecification } from "maplibre-gl";
+import maplibregl from "maplibre-gl";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { actions, getJson } from "../api";
 import { perf } from "../live/perf";
 import type { LiveStore } from "../live/store";
+import { attachBasemap, initialStyle, offlineForced } from "./basemap";
 import { buildLayers, type Backdrop, type RoadLine } from "./layers";
 import { palette } from "./palette";
 
-const TILE_STYLE = "https://tiles.openfreemap.org/styles/dark";
-const STYLE_TIMEOUT_MS = 6000;
-const TILE_ERROR_LIMIT = 4;
 const FRAME_MS = 12;
 const SLOW_FRAME_MS = 50;
-
-function blankStyle(): StyleSpecification {
-  const background = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
-  return {
-    version: 8,
-    sources: {},
-    layers: [{ id: "background", type: "background", paint: { "background-color": background } }],
-  };
-}
 
 function boundsOf(wards: FeatureCollection): maplibregl.LngLatBounds {
   const bounds = new maplibregl.LngLatBounds();
@@ -48,6 +37,7 @@ function tooltip({ object, layer }: PickingInfo) {
   if (layer.id === "flood-points") text = `${object.name}: ${object.status}`;
   if (layer.id === "ambulances") {
     text = `${object.view.id}: ${String(object.view.status).replaceAll("_", " ")}`;
+    if (object.view.crew) text += `, crew says ${String(object.view.crew).replaceAll("_", " ")}`;
   }
   return text ? { text, className: "map-tip", style: {} } : null;
 }
@@ -62,10 +52,10 @@ export function MapView(props: {
   const [offline, setOffline] = useState(false);
 
   useEffect(() => {
-    const forced = new URLSearchParams(window.location.search).get("basemap") === "offline";
+    const forced = offlineForced();
     const map = new maplibregl.Map({
       container: container.current!,
-      style: forced ? blankStyle() : TILE_STYLE,
+      style: initialStyle(forced),
       center: [77.645, 12.925],
       zoom: 12.4,
       attributionControl: { compact: true, customAttribution: "Roads © OpenStreetMap" },
@@ -94,28 +84,12 @@ export function MapView(props: {
     const colours = palette();
     let frame = 0;
     let disposed = false;
-    let fallen = false;
-    let loaded = false;
-    let tileErrors = 0;
-
-    const fallBack = () => {
-      if (fallen || disposed) return;
-      fallen = true;
+    const detach = attachBasemap(map, forced, () => {
       setOffline(true);
-      if (!forced) map.setStyle(blankStyle());
-      getJson<{ lines: RoadLine[] }>("/api/roads")
-        .then((data) => (backdrop.roads = data.lines))
-        .catch(() => (fallen = false));
-    };
-    const timer = setTimeout(() => !loaded && fallBack(), STYLE_TIMEOUT_MS);
-    map.once("load", () => {
-      loaded = true;
-      clearTimeout(timer);
+      return getJson<{ lines: RoadLine[] }>("/api/roads").then((data) => {
+        backdrop.roads = data.lines;
+      });
     });
-    map.on("error", () => {
-      if (!loaded || ++tileErrors >= TILE_ERROR_LIMIT) fallBack();
-    });
-    if (forced) fallBack();
 
     getJson<FeatureCollection>("/api/wards")
       .then((wards) => {
@@ -145,7 +119,7 @@ export function MapView(props: {
 
     return () => {
       disposed = true;
-      clearTimeout(timer);
+      detach();
       cancelAnimationFrame(frame);
       map.remove();
     };

@@ -1,0 +1,11 @@
+# Driver view. All assumptions.
+icu_threshold: 0.85        # a recommended hospital has less of its ICU in use than this
+bed_threshold: 0.95        # and fewer of its beds
+fragile_routes: 2          # this many independent road approaches or fewer is flagged
+hospitals_shown: 5
+alert_seconds: 600         # simulated time a rerouting alert stays up
+hospital_refresh_ticks: 10 # how often the ranked list is rebuilt while the route is unchanged
+crew_hold_seconds: 900     # a crewed ambulance waits this long for a button before moving on
+flood_ahead_m: 250  # how far ahead the what-if button floods the road
+flood_ahead_tries: 6
+live_snap_m: 150           # a real GPS position further than this from a road is not routed

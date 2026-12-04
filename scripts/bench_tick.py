@@ -71,6 +71,7 @@ def summarise(rows: list[dict]) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--minutes", type=float, default=5)
+    parser.add_argument("--driver", help="also open the Driver view of this ambulance")
     parser.add_argument("--no-browser", action="store_true", help="servers only, for comparison")
     parser.add_argument("--json", type=Path, help="write the summary and raw rows here")
     options = parser.parse_args()
@@ -102,7 +103,12 @@ def main() -> None:
             start_demo()
         else:
             browser = subprocess.Popen(
-                [node, "bench/browser.mjs", str(seconds)],
+                [
+                    node,
+                    "bench/browser.mjs",
+                    str(seconds),
+                    *([options.driver] if options.driver else []),
+                ],
                 cwd=ROOT / "frontend",
                 stdout=subprocess.PIPE,
                 text=True,

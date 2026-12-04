@@ -136,3 +136,10 @@ Limits: staff are not modelled; bed and patient medians come from many hospitals
 one; specialist hospitals use general figures. For government hospitals under 300 beds the figures
 overfill the room on a dry day, so no numbers are shown.
 
+## Driver view
+
+`backend/citycare/driver/`: instructions from road names and bearing changes, ranking from
+`config/driver.yaml`, one tracker per watched ambulance. A route is rebuilt only when it changes.
+`/ws?driver=<unit>` sends a full view when something shown changes and a small position message each
+tick. With one Driver tab open (2026-12-04, 2 minutes) tick compute p99 was 16.03 ms against a
+15 ms target; see docs/VERIFICATION.md.

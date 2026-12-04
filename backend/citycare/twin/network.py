@@ -37,6 +37,7 @@ class RoadNetwork:
         self.length_m = np.array([d["length"] for _, _, d in edges], dtype=float)
         self.highway = [d.get("highway", "unclassified") for _, _, d in edges]
         self.name = [d.get("name") for _, _, d in edges]
+        self.roundabout = [bool(d.get("roundabout")) for _, _, d in edges]
         self.maxspeed_kmh = [d.get("maxspeed_kmh") for _, _, d in edges]
         self.coords = [d["coords"] for _, _, d in edges]
         self._lines = STRtree([LineString([self.project(*p) for p in c]) for c in self.coords])
