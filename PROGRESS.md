@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: 26 feat/gemini-kannada (Gemini wired in; 17 generated reports: 10/17 top-3 without a model, 13/17 with real Gemini)
+- Current feature: none (last merged: 26 feat/gemini-kannada)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 24 perf/tick-latency (PR #25)
-- **Next step: feature 26: replay tests, real end-to-end run, docs, ship. Then 27, then 29 (28 deferred, 25 skipped)**
+- Last completed step: merged 26 feat/gemini-kannada (PR #26)
+- **Next step: feature 27 test/live-llm-providers (then 29; 28 deferred and 25 skipped by the user)**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -35,7 +35,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 23 fix/snapshot-size (PR #24)
 - [x] 24 perf/tick-latency (PR #25)
 - [ ] 25 perf/gpu-rendering (SKIPPED at the user's request, 2026-12-04)
-- [ ] 26 feat/gemini-kannada
+- [x] 26 feat/gemini-kannada (PR #26)
 - [ ] 27 test/live-llm-providers
 - [ ] 28 test/real-offline (DEFERRED at the user's request, 2026-12-04: "skip the real offline test for now")
 - [ ] 29 chore/preflight-runbook
@@ -104,6 +104,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 26 feat/gemini-kannada (PR #26)
 - 2026-12-04: merged 24 perf/tick-latency (PR #25)
 - 2026-12-04: merged 23 fix/snapshot-size (PR #24)
 - 2026-12-04: merged 22 docs/final (PR #23)
