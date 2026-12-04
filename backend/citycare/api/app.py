@@ -167,6 +167,11 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
         features = [{**f, "id": f"ward:{f['properties']['ward_no']}"} for f in service.world.wards]
         return {"type": "FeatureCollection", "features": features}
 
+    @app.get("/api/flood-roads", response_model=schemas.FloodRoads)
+    async def flood_roads() -> dict:
+        """Static road geometry per flood point, fetched once by the map."""
+        return {"points": service.ready().flood_roads()}
+
     @app.get("/api/roads")
     async def roads() -> dict:
         """Road lines for the offline basemap, one per pair of junctions."""

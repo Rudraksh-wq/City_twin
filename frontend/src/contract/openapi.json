@@ -424,26 +424,6 @@
             "title": "Rain Mm",
             "type": "number"
           },
-          "roads": {
-            "items": {
-              "items": {
-                "maxItems": 2,
-                "minItems": 2,
-                "prefixItems": [
-                  {
-                    "type": "number"
-                  },
-                  {
-                    "type": "number"
-                  }
-                ],
-                "type": "array"
-              },
-              "type": "array"
-            },
-            "title": "Roads",
-            "type": "array"
-          },
           "status": {
             "enum": [
               "normal",
@@ -468,10 +448,42 @@
           "lat",
           "lon",
           "layer",
-          "threshold_mm",
-          "roads"
+          "threshold_mm"
         ],
         "title": "FloodPointView",
+        "type": "object"
+      },
+      "FloodRoads": {
+        "additionalProperties": false,
+        "properties": {
+          "points": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Points",
+            "type": "object"
+          }
+        },
+        "required": [
+          "points"
+        ],
+        "title": "FloodRoads",
         "type": "object"
       },
       "FloodTick": {
@@ -2025,6 +2037,25 @@
           }
         },
         "summary": "Drafts"
+      }
+    },
+    "/api/flood-roads": {
+      "get": {
+        "description": "Static road geometry per flood point, fetched once by the map.",
+        "operationId": "flood_roads_api_flood_roads_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FloodRoads"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Flood Roads"
       }
     },
     "/api/health": {

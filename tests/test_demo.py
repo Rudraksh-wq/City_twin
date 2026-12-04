@@ -57,7 +57,7 @@ def test_caption_names_the_source_of_the_rain_total(demo):
     assert service.snapshot()["scenario"]["caption"] == "5 Sept 2022, 131.6 mm (IMD)"
 
 
-def test_demo_is_repeatable(demo, tmp_path):
+def test_demo_is_repeatable_with_threads(demo, tmp_path):
     first, _ = demo
     second, _ = play(tmp_path, background=True)  # agents on a worker thread, as in the app
 

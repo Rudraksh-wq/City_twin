@@ -171,7 +171,8 @@ class SimulationService:
             self.broadcast("drafts", self.drafts.model_dump(mode="json"))
 
     def collect(self) -> None:
-        tick = self.engine.ticks if self.running and not self.engine.finished else None
+        replayed = self.director is not None and self.running and not self.engine.finished
+        tick = self.engine.ticks if replayed else None
         if recommendation := self.runner.poll(tick):
             self.recommendation = recommendation
             self.broadcast("recommendation", recommendation.model_dump())

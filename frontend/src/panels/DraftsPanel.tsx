@@ -13,9 +13,16 @@ function download(name: string, text: string) {
   URL.revokeObjectURL(link.href);
 }
 
-export function DraftsPanel({ drafts }: { drafts: Drafts }) {
+export function DraftsPanel({ drafts }: { drafts: Drafts | null | undefined }) {
   const [tab, setTab] = useState<Tab>("hospital");
   const [copied, setCopied] = useState<string | null>(null);
+  if (!drafts) {
+    return (
+      <Panel title="Drafts" labels={["Simulated"]} className="drafts">
+        <p className="empty">Drafts appear after a plan is approved.</p>
+      </Panel>
+    );
+  }
   const items =
     tab === "hospital"
       ? (drafts.prealerts ?? []).map((d) => ({

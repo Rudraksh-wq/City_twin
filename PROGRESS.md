@@ -34,9 +34,11 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [ ] 22 docs/final
 
 ## Waiting on me
-- Asked 2026-12-04: "Which event should the demo replay: 5 Sept 2022 (ORR/Bellandur) or May 2025 (Silk Board)? Default Sept 2022." And: "May the demo script approve twice (when roads first close, then after the hidden-surge alert)?" Proposed: yes.
+- Nothing.
 
 ## Decisions and notes
+- 2026-12-04: user chose the 5 Sept 2022 replay and allowed the demo script to approve twice.
+- Feature 20: timings are 4 to 5 times worse on battery; measure on mains power. Tick mean 2 to 7 ms, rare ticks up to about 31 ms while a plan builds. Full snapshot exceeds 20 KB as JSON but not once compressed (docs/SIMULATION.md). Drafts moved to a left-hand tab. Demo now reports 5.2 minutes saved (plan delivery moved to 25 ticks).
 - Feature 15: reports are placed by code (reports/gazetteer.py) using flood points, OSM road and landmark names including name:kn, hospitals and wards. Offline translation exists only for the samples. OSM name:kn tags contain some errors.
 - Feature 9: demand assumptions were changed to make a few-hour storm visible (24 h stay, 75% typical occupancy, 0.7 rain uplift, 6 min gravity, 1.1 calls per 100k per hour). Sept 2022 replay now starts at 15:00 and covers 8 rain hours. Told the user.
 - Plan benefit over 20 seeds (docs/SIMULATION.md): approved at first closure saves 4.3 min on average (worse in 3 runs); approved at first hidden surge 0.8 min. Feature 19 must choose the timing and never fake the figure.

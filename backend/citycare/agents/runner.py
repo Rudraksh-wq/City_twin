@@ -13,7 +13,7 @@ from citycare.sim.state import Plan
 log = logging.getLogger(__name__)
 
 QUIET_SECONDS = 240  # simulated time between recommendations of equal or lower urgency
-DELIVERY_TICKS = 10  # a running twin receives a result exactly this many ticks after asking
+DELIVERY_TICKS = 25  # a replayed demo receives a result exactly this many ticks after asking
 
 
 def situation_of(engine: Engine, trigger: Trigger) -> Situation:
@@ -91,9 +91,9 @@ class AgentRunner:
     def poll(self, tick: int | None = None) -> Recommendation | None:
         """The finished recommendation, once.
 
-        With the current tick of a running twin, delivery happens at a fixed tick (waiting for
-        the worker if it must), so a replay does not depend on thread timing. Without it, as when
-        the twin is paused, a result is handed over as soon as it is ready.
+        With a tick (the scripted demo), delivery happens at a fixed tick, waiting for the worker
+        if it must, so the run does not depend on thread timing. Without it, nothing waits: a
+        result is handed over as soon as it is ready.
         """
         if not self._future:
             return None

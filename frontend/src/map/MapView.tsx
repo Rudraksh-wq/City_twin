@@ -7,6 +7,7 @@ import maplibregl, { type StyleSpecification } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 
 import { actions, getJson } from "../api";
+import type { FloodRoads } from "../contract/types";
 import { perf } from "../live/perf";
 import type { LiveStore } from "../live/store";
 import { buildLayers, type Backdrop, type RoadLine } from "./layers";
@@ -79,7 +80,7 @@ export function MapView({ store }: { store: LiveStore }) {
         })
         .catch(() => store.pick(report));
     });
-    const backdrop: Backdrop = { wards: null, roads: null };
+    const backdrop: Backdrop = { wards: null, roads: null, floodRoads: null };
     const colours = palette();
     let frame = 0;
     let disposed = false;
@@ -105,6 +106,10 @@ export function MapView({ store }: { store: LiveStore }) {
       if (!loaded || ++tileErrors >= TILE_ERROR_LIMIT) fallBack();
     });
     if (forced) fallBack();
+
+    getJson<FloodRoads>("/api/flood-roads")
+      .then((data) => (backdrop.floodRoads = data.points))
+      .catch(() => undefined);
 
     getJson<FeatureCollection>("/api/wards")
       .then((wards) => {

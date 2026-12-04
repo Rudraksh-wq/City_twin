@@ -795,14 +795,20 @@ class Engine:
         self._wards_changed = False
         return out
 
-    def snapshot(self) -> dict:
-        network = self.world.network
-        points = []
-        for key, point in self.flood_points.items():
-            roads = [
-                [[round(float(x), 5), round(float(y), 5)] for x, y in network.coords[e]]
+    def flood_roads(self) -> dict[str, list[list[list[float]]]]:
+        """Road lines affected by each flood point. They never change, so ticks omit them."""
+        coords = self.world.network.coords
+        return {
+            key: [
+                [[round(float(x), 5), round(float(y), 5)] for x, y in coords[e]]
                 for e in self.blocked.get(key, [])
             ]
+            for key in self.flood_points
+        }
+
+    def snapshot(self) -> dict:
+        points = []
+        for key, point in self.flood_points.items():
             points.append(
                 {
                     **self.flood_view(key),
@@ -811,7 +817,6 @@ class Engine:
                     "lat": point["lat"],
                     "layer": point["layer"],
                     "threshold_mm": point["threshold_mm"],
-                    "roads": roads,
                 }  # fmt: skip
             )
         return {
