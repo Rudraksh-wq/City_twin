@@ -1,0 +1,14 @@
+# Simplified flood model. Every number here is our assumption (Estimated); there is no hydrology.
+window_hours: 3            # rain accumulated over this window decides road state
+radius_m: 40               # roads passing this close to a BBMP point are affected
+thresholds_mm:             # accumulated rain that closes a point
+  vulnerable: 35
+  prone: 45
+low_lying_distance_m: 300  # a BBMP low-lying area this close lowers the threshold
+low_lying_factor: 0.85
+watch_share: 0.6           # share of the threshold at which a point is on watch
+closing_share: 0.85
+reopen_share: 0.5          # a closed point reopens below this share
+speed_factor:
+  watch: 0.7
+  closing: 0.4
