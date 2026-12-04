@@ -6,6 +6,7 @@ import { LiveStore } from "./live/store";
 import { Controls } from "./panels/Controls";
 import { Decision } from "./panels/Decision";
 import { DraftsPanel } from "./panels/DraftsPanel";
+import { ErView } from "./panels/ErView";
 import { Feed } from "./panels/Feed";
 import { Header } from "./panels/Header";
 import { Hospitals } from "./panels/Hospitals";
@@ -48,6 +49,8 @@ function Dashboard() {
   const view = useSyncExternalStore(store.subscribe, store.getView);
   const [problem, setProblem] = useState<string | null>(null);
   const [tab, setTab] = useState<"hospitals" | "reports" | "weather" | "drafts">("hospitals");
+
+  const [room, setRoom] = useState<string | null>(null); // hospital whose emergency room is open
 
   useEffect(() => connect(socketUrl(), store), [store]);
 
@@ -122,13 +125,15 @@ function Dashboard() {
         ) : tab === "weather" ? (
           <WeatherPanel view={view} perform={perform} />
         ) : tab === "hospitals" ? (
-          <Hospitals hospitals={view.hospitals} />
+          <Hospitals hospitals={view.hospitals} onOpen={setRoom} />
         ) : (
           <Reports view={view} store={store} perform={perform} />
         )}
       </div>
       <Suspense fallback={<section className="map empty">Loading map</section>}>
-        <MapView store={store} />
+        <MapView store={store} onHospital={setRoom}>
+          {room && <ErView hospitalId={room} onClose={() => setRoom(null)} />}
+        </MapView>
       </Suspense>
       <aside className="side">
         {problem && (

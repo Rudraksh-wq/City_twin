@@ -17,6 +17,7 @@ from citycare.api import schemas
 from citycare.api.service import NotReady, SimulationService, UnknownRecommendation
 from citycare.config import ROOT, get_settings
 from citycare.drafts.models import Drafts
+from citycare.er.model import run_view
 from citycare.reports.desk import ReportError
 from citycare.reports.extract import samples
 from citycare.reports.models import ReportView
@@ -166,6 +167,17 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
         service.ready()
         features = [{**f, "id": f"ward:{f['properties']['ward_no']}"} for f in service.world.wards]
         return {"type": "FeatureCollection", "features": features}
+
+    @app.get("/api/hospitals/{hospital_id}/er", response_model=schemas.ErView)
+    async def emergency_room(hospital_id: str) -> dict:
+        """The next few hours inside one emergency room, from the twin's current state."""
+        engine = service.ready()
+        if hospital_id not in engine.hospitals:
+            raise HTTPException(404, "Unknown hospital")
+        inputs = engine.er_inputs(hospital_id)  # read on the loop, simulate off it
+        about = {"name": engine.hospitals[hospital_id].name, "clock": engine.clock}
+        view = await asyncio.to_thread(run_view, **inputs)
+        return {"hospital_id": hospital_id, **about, **view}
 
     @app.get("/api/flood-roads", response_model=schemas.FloodRoads)
     async def flood_roads() -> dict:

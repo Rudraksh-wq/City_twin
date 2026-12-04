@@ -313,6 +313,197 @@
         "title": "DraftsMessage",
         "type": "object"
       },
+      "ErFigures": {
+        "additionalProperties": false,
+        "properties": {
+          "arrivals": {
+            "title": "Arrivals",
+            "type": "number"
+          },
+          "boarding_at_end": {
+            "title": "Boarding At End",
+            "type": "number"
+          },
+          "full_share": {
+            "title": "Full Share",
+            "type": "number"
+          },
+          "longest_queue": {
+            "title": "Longest Queue",
+            "type": "number"
+          },
+          "mean_queue": {
+            "title": "Mean Queue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "arrivals",
+          "mean_queue",
+          "longest_queue",
+          "full_share",
+          "boarding_at_end"
+        ],
+        "title": "ErFigures",
+        "type": "object"
+      },
+      "ErFrame": {
+        "additionalProperties": false,
+        "properties": {
+          "beds": {
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/ErSlot"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Beds",
+            "type": "array"
+          },
+          "minute": {
+            "title": "Minute",
+            "type": "integer"
+          },
+          "waiting": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Waiting",
+            "type": "object"
+          }
+        },
+        "required": [
+          "minute",
+          "beds",
+          "waiting"
+        ],
+        "title": "ErFrame",
+        "type": "object"
+      },
+      "ErSlot": {
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "enum": [
+              "nursing",
+              "doctor",
+              "investigation",
+              "shifting",
+              "boarding"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "triage": {
+            "enum": [
+              "red",
+              "yellow",
+              "green"
+            ],
+            "title": "Triage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "triage",
+          "stage"
+        ],
+        "title": "ErSlot",
+        "type": "object"
+      },
+      "ErView": {
+        "additionalProperties": false,
+        "properties": {
+          "arrival_multiplier": {
+            "title": "Arrival Multiplier",
+            "type": "number"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "clock": {
+            "title": "Clock",
+            "type": "string"
+          },
+          "dry_day": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErFigures"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dry_day_load": {
+            "title": "Dry Day Load",
+            "type": "number"
+          },
+          "ed_beds": {
+            "title": "Ed Beds",
+            "type": "integer"
+          },
+          "frames": {
+            "items": {
+              "$ref": "#/components/schemas/ErFrame"
+            },
+            "title": "Frames",
+            "type": "array"
+          },
+          "free_inpatient_beds": {
+            "title": "Free Inpatient Beds",
+            "type": "integer"
+          },
+          "horizon_hours": {
+            "title": "Horizon Hours",
+            "type": "integer"
+          },
+          "hospital_id": {
+            "title": "Hospital Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "now": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErFigures"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "runs": {
+            "title": "Runs",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "hospital_id",
+          "name",
+          "clock",
+          "category",
+          "ed_beds",
+          "arrival_multiplier",
+          "free_inpatient_beds",
+          "horizon_hours",
+          "runs",
+          "dry_day_load",
+          "now",
+          "dry_day",
+          "frames"
+        ],
+        "title": "ErView",
+        "type": "object"
+      },
       "EventMessage": {
         "additionalProperties": false,
         "properties": {
@@ -2074,6 +2265,46 @@
           }
         },
         "summary": "Health"
+      }
+    },
+    "/api/hospitals/{hospital_id}/er": {
+      "get": {
+        "description": "The next few hours inside one emergency room, from the twin's current state.",
+        "operationId": "emergency_room_api_hospitals__hospital_id__er_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "hospital_id",
+            "required": true,
+            "schema": {
+              "title": "Hospital Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Emergency Room"
       }
     },
     "/api/perf": {

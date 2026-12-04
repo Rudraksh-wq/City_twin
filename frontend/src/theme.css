@@ -688,3 +688,121 @@ textarea {
   display: grid;
   gap: 4px;
 }
+
+/* Emergency room view, laid over the map. */
+.er {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--panel);
+}
+
+.er .panel-head {
+  gap: var(--space);
+}
+
+.er .panel-head h2 {
+  margin: 0 auto 0 0;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.er .panel-head button {
+  flex: none;
+  white-space: nowrap;
+}
+
+.er-body {
+  display: grid;
+  gap: var(--space);
+  align-content: start;
+  padding: var(--space);
+  overflow: auto;
+}
+
+.er-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.er-table th,
+.er-table td {
+  padding: 4px var(--space);
+  border-top: 1px solid var(--border);
+  text-align: right;
+  font-weight: 400;
+}
+
+.er-table th:first-child {
+  text-align: left;
+  color: var(--text-secondary);
+}
+
+.er-playback {
+  display: grid;
+  gap: var(--space);
+}
+
+.er-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space);
+}
+
+.er-controls input {
+  flex: 1;
+}
+
+.er-minute {
+  min-width: 8ch;
+  font: 12px var(--font-mono);
+}
+
+.er-beds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+  gap: var(--space);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.er-bed {
+  display: grid;
+  padding: 4px;
+  border: 1px solid var(--border);
+  border-top-width: 3px;
+  border-radius: var(--radius);
+  font-size: 12px;
+}
+
+.er-bed span,
+.er-bed.free {
+  color: var(--text-secondary);
+}
+
+.er-bed.red {
+  border-top-color: var(--critical);
+}
+
+.er-bed.yellow {
+  border-top-color: var(--warning);
+}
+
+.er-bed.green {
+  border-top-color: var(--normal);
+}
+
+.hospital-open {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 0;
+  text-align: left;
+  background: none;
+  border: 0;
+}

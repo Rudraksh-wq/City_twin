@@ -6,7 +6,7 @@ const env = { LLM_PROVIDER: "mock", WEATHER_PROVIDER: "mock" };
 
 export default defineConfig({
   testDir: "e2e",
-  timeout: 300_000,
+  timeout: 480_000, // CI draws the map in software, which makes every click slow
   expect: { timeout: 90_000 },
   workers: 1,
   use: { baseURL: "http://localhost:5173", viewport: { width: 1440, height: 900 } },
