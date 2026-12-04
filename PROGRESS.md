@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 22 docs/final)
-- Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 22 docs/final (PR #23)
-- **Next step: none. All features 0 to 22 are merged**
+- Current feature: 23 fix/snapshot-size (phase 2: features 23 to 31)
+- Branch state: main is clean and pushed, no open pull requests, 136 backend and 7 frontend tests pass; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
+- Last completed step: phase 2 progress check on 2026-12-04
+- **Next step: feature 23: measure the snapshot field by field, then move static data out of it**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -32,9 +32,25 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 20 perf/demo-polish (PR #21)
 - [x] 21 feat/er-zoom (PR #22)
 - [x] 22 docs/final (PR #23)
+- [ ] 23 fix/snapshot-size
+- [ ] 24 perf/tick-latency
+- [ ] 25 perf/gpu-rendering
+- [ ] 26 feat/gemini-kannada
+- [ ] 27 test/live-llm-providers
+- [ ] 28 test/real-offline
+- [ ] 29 chore/preflight-runbook
+- [ ] 30 feat/driver-navigation
+- [ ] 31 docs/verification-release
 
 ## Waiting on me
-- Nothing.
+- Asked 2026-12-04 (blocks 26 and 27 only): "The brief says GEMINI_API_KEY is already in .env, but there is no .env file in D:\City twin and the variable is not set in the Windows environment. Please create D:\City twin\.env containing the line GEMINI_API_KEY=your key (key from https://aistudio.google.com/apikey), then tell me." GEMINI_API_KEY: not set.
+
+## Hardware (recorded 2026-12-04)
+- GPU: NVIDIA GeForce RTX 3050 6GB Laptop GPU, driver 617.14, 6144 MiB (nvidia-smi). Also Intel UHD Graphics (driver 32.0.101.7026).
+- On mains power at the time of the check. Used only for browser rendering in phase 2.
+
+## Open problems for phase 2 (as given on 2026-12-04, to be re-measured)
+- A first snapshot about 52 KB (before feature 20 it was 53 KB; feature 20 reduced it to 24 KB of JSON, 5 KB compressed). B ticks up to about 45 ms with the browser. C fps and no software-rendering fallback. D Kannada translation only for samples. E Gemini never run live. F offline only forced.
 
 ## Decisions and notes
 - Feature 22: checked from a fresh clone on 2026-12-04: setup, make dev and make demo all work with no key, and the demo ends with the same figures. Fixed two dashboard tab-switching bugs found while taking screenshots.
