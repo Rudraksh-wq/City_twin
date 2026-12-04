@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { actions, fetchHealth, socketUrl } from "./api";
 import { connect } from "./live/connection";
@@ -74,18 +74,32 @@ function Dashboard() {
       store.select(latest.id);
       return;
     }
-    const timer = setTimeout(() => setTab("hospitals"), REPORT_LINGER_MS);
+    const timer = setTimeout(
+      () => setTab((t) => (t === "reports" ? "hospitals" : t)),
+      REPORT_LINGER_MS,
+    );
     return () => clearTimeout(timer);
   }, [scripted, latest?.id, latest?.status, store]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // After each scripted approval, show the drafts it produced.
+  // After each scripted approval, show the drafts it produced. Approvals already there when the
+  // page opened are ignored.
   const approval = view.events.find((e) => e.kind === "plan_approved")?.id; // newest first
+  const shown = useRef<number | undefined | null>(null);
+  const leave = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => {
-    if (!scripted || approval === undefined) return;
-    setTab("drafts");
-    const timer = setTimeout(() => setTab("hospitals"), DRAFTS_LINGER_MS);
-    return () => clearTimeout(timer);
-  }, [scripted, approval]);
+    if (!view.ready) return;
+    const first = shown.current === null;
+    if (!first && scripted && approval !== undefined && approval !== shown.current) {
+      setTab("drafts");
+      clearTimeout(leave.current);
+      // Not cancelled by a reset, so the page never stays stuck on the drafts.
+      leave.current = setTimeout(
+        () => setTab((t) => (t === "drafts" ? "hospitals" : t)),
+        DRAFTS_LINGER_MS,
+      );
+    }
+    shown.current = approval;
+  }, [view.ready, scripted, approval]);
 
   const perform = useCallback((action: Promise<unknown>) => {
     setProblem(null);
@@ -111,7 +125,7 @@ function Dashboard() {
           <button aria-pressed={tab === "reports"} onClick={() => setTab("reports")}>
             Reports
             {view.reports.some((r) => r.status === "pending") &&
-              ` (${view.reports.filter((r) => r.status === "pending").length} new)`}
+              ` (${view.reports.filter((r) => r.status === "pending").length})`}
           </button>
           <button aria-pressed={tab === "weather"} onClick={() => setTab("weather")}>
             Weather

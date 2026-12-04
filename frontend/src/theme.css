@@ -113,7 +113,7 @@ button.primary {
 
 .dashboard {
   display: grid;
-  grid-template-columns: 272px minmax(0, 1fr) 344px;
+  grid-template-columns: 288px minmax(0, 1fr) 344px;
   grid-template-rows: 40px minmax(0, 1fr) 96px;
   gap: var(--space);
   padding: var(--space);
@@ -532,6 +532,10 @@ button.primary {
 .tabs {
   display: flex;
   gap: var(--space);
+}
+
+.sidebar > .tabs {
+  gap: 4px;
 }
 
 .tabs button {
