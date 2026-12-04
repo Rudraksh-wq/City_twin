@@ -12,6 +12,8 @@ export default defineConfig({
   server: {
     port: 5173,
     strictPort: true,
+    // `make demo` sets this so a phone on the same Wi-Fi can open the Driver view.
+    host: process.env.CITYCARE_LAN ? true : undefined,
     proxy: {
       "/api": "http://127.0.0.1:8000",
       "/ws": { target: "ws://127.0.0.1:8000", ws: true },

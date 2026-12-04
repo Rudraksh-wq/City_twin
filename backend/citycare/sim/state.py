@@ -61,6 +61,10 @@ class AmbulanceState:
     target_node: int | None = None
     call: Call | None = None
     destination_id: str | None = None
+    # Set only while a driver view is crewing this ambulance.
+    crewed: bool = False
+    reported: str | None = None  # the last step the crew pressed
+    preferred_id: str | None = None  # hospital chosen by the crew or the dispatcher
 
     @property
     def moving(self) -> bool:

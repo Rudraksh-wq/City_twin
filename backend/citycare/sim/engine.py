@@ -34,6 +34,8 @@ SNAPSHOT_EVENTS = 40  # older events are not resent to a page that reconnects
 
 
 class Engine:
+    crew_hold_seconds = load_config("driver")["crew_hold_seconds"]
+
     def __init__(self, world: World, scenario: Scenario, seed: int | None = None) -> None:
         self.world = world
         self.scenario = scenario
@@ -51,6 +53,7 @@ class Engine:
         self.speeds = travel.base_speeds_kmh(network, load_config("traffic_calibration"))
         self.dry_seconds = travel.edge_seconds(network, self.speeds)
         self.router = travel.Router(network, self.dry_seconds)
+        self.dry_router = self.router  # the same roads with no water on them
 
         self._init_state()
         self._init_flood()
@@ -352,6 +355,10 @@ class Engine:
     def _send_to_hospital(self, ambulance: AmbulanceState, exclude: set[str] | None = None) -> None:
         start = self._start_node(ambulance)
         hospital = self._choose_hospital(start, ambulance.call, exclude or set())
+        chosen = self.hospitals.get(ambulance.preferred_id or "")
+        usable = chosen is not None and chosen.id not in (exclude or set())
+        if usable and np.isfinite(self.router.tree(start)[0][chosen.node]):
+            hospital = chosen
         ambulance.status = "to_hospital"
         if hospital is None:
             ambulance.destination_id = None
@@ -385,14 +392,13 @@ class Engine:
             return
         if ambulance.status in ("on_scene", "handover"):
             ambulance.timer_s -= seconds
-            if ambulance.timer_s > 0:
+            hold = self.crew_hold_seconds if ambulance.crewed else 0
+            if ambulance.timer_s > -hold:
                 return
             if ambulance.status == "on_scene":
                 self._send_to_hospital(ambulance)
             else:
-                ambulance.call, ambulance.destination_id = None, None
-                ambulance.status = "repositioning"
-                self._drive(ambulance, ambulance.base_node)
+                self.release_patient(ambulance)
             return
         if ambulance.status == "to_hospital" and ambulance.destination_id is None:
             self._send_to_hospital(ambulance)
@@ -410,6 +416,22 @@ class Engine:
             self._admit(ambulance)
         else:
             ambulance.status = "idle"
+
+    def release_patient(self, ambulance: AmbulanceState) -> None:
+        """The handover is over: free the ambulance and send it back to wait."""
+        ambulance.call, ambulance.destination_id = None, None
+        ambulance.status = "repositioning"
+        self._drive(ambulance, ambulance.base_node)
+
+    def leave_scene(self, ambulance: AmbulanceState) -> None:
+        self._send_to_hospital(ambulance)
+
+    def choose_destination(self, ambulance: AmbulanceState, hospital_id: str) -> None:
+        """A person picked the hospital. Applied now if the patient is on board, else later."""
+        ambulance.preferred_id = hospital_id
+        if ambulance.status == "to_hospital":
+            ambulance.destination_id = hospital_id
+            self._drive(ambulance, self.hospitals[hospital_id].node)
 
     # Calls
 
@@ -463,6 +485,7 @@ class Engine:
             self.pending.remove(call)
             call.ambulance_id = best.id
             best.call, best.status = call, "to_incident"
+            best.reported, best.preferred_id = None, None
             self._drive(best, call.node)
             self.log("dispatch", f"{best.id} to {call.id}, {eta[best.id] / 60:.0f} min",
                      ambulance=best.id, call=call.id)  # fmt: skip
@@ -645,6 +668,8 @@ class Engine:
         twin.rng, twin.random = copy.deepcopy((self.rng, self.random))
         twin.response_seconds, twin._full = list(self.response_seconds), set(self._full)
         twin.divert, twin.plan, twin.baseline, twin.silent = set(), None, None, True
+        for ambulance in twin.ambulances.values():
+            ambulance.crewed, ambulance.preferred_id = False, None  # the crew is not repeated
         twin._changed_routes, twin.events, twin._new_events = set(), [], []
         return twin
 
@@ -756,7 +781,9 @@ class Engine:
 
     def ambulance_view(self, ambulance: AmbulanceState) -> dict:
         lon, lat, progress = self.position(ambulance)
+        crew = {"crew": ambulance.reported} if ambulance.reported else {}
         return {
+            **crew,
             "id": ambulance.id,
             "lon": round(lon, 5),
             "lat": round(lat, 5),

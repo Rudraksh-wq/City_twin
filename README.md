@@ -133,6 +133,31 @@ kept at or under 95% of beds. That is one seed. Over 20 seeds, approving at the 
 saved 4.3 minutes on average, ranging from 6.5 minutes worse to 17.5 better, and was worse in 3.
 The benefit is modest and not guaranteed. See [docs/SIMULATION.md](docs/SIMULATION.md).
 
+## Driver view
+
+A second tab for the ambulance crew: open the Driver tab, or `/driver?unit=A01`. `make demo` prints
+an address for a phone on the same Wi-Fi; anyone on that network can then use the controls
+(`uv run python scripts/run_demo.py --local-only` keeps it to this laptop). `make dev` stays local.
+
+It shows a heading-up map, the next turn with distance and arrival time, ranked hospitals with
+occupancy and a reason worked out in code, a "What to do now" card and the job status buttons.
+Status changes and requests for another hospital appear on the Dispatcher tab; a request changes
+nothing until approved. Once a crew presses a button, that ambulance waits for them at the scene
+and at handover until the driver view is closed.
+
+The Sept 2022 replay on its own never closes a road under a moving ambulance. To see rerouting,
+press "Simulate flooding ahead": a labelled what-if that closes a road further along the route.
+
+Real GPS is optional and needs a secure page: it works at `localhost`, not on a phone over Wi-Fi
+(HTTPS is not set up). It has been tested against the routing code, not outdoors with a device.
+
+This is a demonstration, not certified navigation: simulated ambulances and occupancy, estimated
+speeds, not for real emergency use.
+
+Measured with a Driver tab open (2026-12-04, 2 minutes, RTX 3050, mains power): the Driver view ran
+at 143.9 fps; tick compute p99 was 16.03 ms, **over the 15 ms target** (p50 2.4, p95 11.18, max
+81.89); the dispatcher window averaged 88.9 fps with 45 frames over 50 ms.
+
 ## Real, estimated and simulated
 
 | Label | What carries it |

@@ -4,6 +4,7 @@
  */
 import type {
   Ambulance,
+  ChangeRequest,
   Drafts,
   EventItem,
   FloodPoint,
@@ -53,6 +54,7 @@ export interface View {
   reports: Report[];
   drafts: Drafts | null;
   weather: Weather | null;
+  requests: ChangeRequest[];
   selection: Selection | null;
   picking: string | null;
 }
@@ -99,6 +101,8 @@ export class LiveStore {
   reports: Report[] = [];
   drafts: Drafts | null = null;
   weather: Weather | null = null;
+  requests: ChangeRequest[] = [];
+  flooded: LonLat[][] = [];
   selection: Selection | null = null;
   picking: string | null = null; // report waiting for a click on the map
   tickAt = 0;
@@ -175,6 +179,10 @@ export class LiveStore {
       case "drafts":
         this.drafts = message.payload;
         return this.publish(true);
+      case "requests":
+        this.requests = message.payload.requests;
+        this.flooded = message.payload.flooded as LonLat[][];
+        return this.publish(true);
       case "weather":
         this.weather = message.payload;
         return this.publish(true);
@@ -217,6 +225,8 @@ export class LiveStore {
     this.reports = []; // drafts and reports follow as their own messages
     this.drafts = null;
     this.weather = snapshot.weather;
+    this.requests = snapshot.requests ?? [];
+    this.flooded = (snapshot.flooded ?? []) as LonLat[][];
     if (!this.reports.some((r) => r.id === this.selection?.report)) this.selection = null;
     this.picking = null;
     this.ghosts = [];
@@ -290,6 +300,7 @@ export class LiveStore {
       reports: this.reports,
       drafts: this.drafts,
       weather: this.weather,
+      requests: this.requests,
       selection: this.selection,
       picking: this.picking,
     };

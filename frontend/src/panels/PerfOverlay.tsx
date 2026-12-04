@@ -3,12 +3,11 @@ import { useEffect, useState } from "react";
 import { getJson } from "../api";
 import type { Perf } from "../contract/types";
 import { perf } from "../live/perf";
-import type { LiveStore } from "../live/store";
 
 const kb = (bytes: number) => (bytes / 1024).toFixed(1);
 
 /** Development only. */
-export function PerfOverlay({ store }: { store: LiveStore }) {
+export function PerfOverlay({ store }: { store: { lastBytes: number } }) {
   const [text, setText] = useState("");
   useEffect(() => {
     const timer = setInterval(() => {

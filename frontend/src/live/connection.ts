@@ -1,6 +1,13 @@
 import { getJson } from "../api";
 import type { ServerMessage, StaticData } from "../contract/types";
-import type { LiveStore } from "./store";
+import type { Connection } from "./store";
+
+/** Anything that can be fed by a socket: the dashboard's store or a driver's. */
+export interface Sink {
+  setDetails(details: StaticData): void;
+  setConnection(connection: Connection): void;
+  apply(message: ServerMessage, now: number, bytes?: number): void;
+}
 
 const FIRST_DELAY_MS = 500;
 const LONGEST_DELAY_MS = 8000;
@@ -13,7 +20,7 @@ const staticData = () => getJson<StaticData>("/api/static");
  */
 export function connect(
   url: string,
-  store: LiveStore,
+  store: Sink,
   Socket = WebSocket,
   load: () => Promise<StaticData> = staticData,
 ): () => void {
@@ -41,7 +48,8 @@ export function connect(
       const text = String(event.data);
       const message = JSON.parse(text) as ServerMessage;
       if (message.v !== 1) return;
-      if (message.type === "snapshot") {
+      // The first message on a new connection replaces all state.
+      if (message.type === "snapshot" || message.type === "driver") {
         delay = FIRST_DELAY_MS;
         store.setConnection("live");
       }

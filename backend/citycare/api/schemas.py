@@ -95,6 +95,7 @@ class AmbulanceView(Strict):
     progress: float
     status: str
     destination_id: str | None
+    crew: str | None = None  # the last step a driver view reported
 
 
 class FloodStatic(Strict):
@@ -175,6 +176,8 @@ class Snapshot(Strict):
     impact: Impact
     recommendation: Recommendation | None
     weather: WeatherView
+    requests: list["ChangeRequest"] = Field(default_factory=list)
+    flooded: list[list[LonLat]] = Field(default_factory=list)
 
 
 class State(Snapshot):
@@ -200,6 +203,139 @@ class Tick(Strict):
 class Ack(Strict):
     action: str
     status: SimStatus
+
+
+CrewStep = Literal[
+    "available", "to_patient", "patient_on_board", "to_hospital", "arrived", "handed_over"
+]
+
+
+class ChangeRequest(Strict):
+    """A driver asking the dispatcher for another hospital. Nothing changes until approved."""
+
+    id: str
+    unit: str
+    hospital_id: str
+    hospital_name: str
+    clock: str
+    status: Literal["open", "approved", "declined"]
+
+
+class RequestList(Strict):
+    requests: list[ChangeRequest]
+    flooded: list[list[LonLat]]  # roads closed by the what-if button, simulated
+
+
+class Instruction(Strict):
+    kind: str
+    road: str | None
+    at_m: float
+    lon: float
+    lat: float
+    text: str
+
+
+class Hazard(Strict):
+    name: str
+    kind: Literal["slow", "closing", "watch"]
+    at_m: float
+
+
+class DriverHospital(Strict):
+    id: str
+    name: str
+    eta_s: int
+    distance_m: int
+    occupancy: float
+    icu_occupancy: float | None
+    level: Literal["normal", "warning", "critical"]
+    flags: list[str]
+
+
+class DriverCard(Strict):
+    title: str
+    detail: str
+
+
+class Destination(Strict):
+    kind: Literal["patient", "hospital", "waiting_point", "none"]
+    name: str
+    hospital_id: str | None
+
+
+class DriverAlert(Strict):
+    text: str
+    extra_minutes: float
+
+
+class DriverPlan(Strict):
+    unit: str
+    status: str
+    reported: str | None
+    allowed: list[CrewStep]
+    card: DriverCard
+    destination: Destination
+    route: list[LonLat]
+    instructions: list[Instruction]
+    total_m: int
+    hazards: list[Hazard]
+    hospitals: list[DriverHospital]
+    recommended_id: str | None
+    reason: str
+    needs_hospital: bool
+    alert: DriverAlert | None
+    request: ChangeRequest | None
+    closed: list[str]  # flood point ids; their road lines are in /api/static
+    closing: list[str]
+    reported_lines: list[list[LonLat]]
+
+
+class DriveState(Strict):
+    """Sent every tick."""
+
+    lon: float
+    lat: float
+    heading: float
+    along_m: int
+    remaining_m: int
+    eta_s: int
+    arrival_clock: str | None
+    next_index: int | None
+    next_distance_m: int
+    banner: str
+    road: str | None
+    speed_kmh: int | None
+    speed_label: str
+
+
+class DriverUnit(Strict):
+    id: str
+    status: str
+
+
+class CrewStatusRequest(Strict):
+    status: CrewStep
+
+
+class HospitalChoice(Strict):
+    hospital_id: str
+
+
+class RequestDecision(Strict):
+    approve: bool
+
+
+class LiveRequest(Strict):
+    lon: float = Field(ge=-180, le=180)
+    lat: float = Field(ge=-90, le=90)
+    hospital_id: str | None = None
+
+
+class LiveRoute(Strict):
+    covered: bool
+    message: str | None
+    plan: DriverPlan | None
+    drive: DriveState | None
 
 
 class _Message(Strict):
@@ -248,6 +384,21 @@ class WeatherMessage(_Message):
     payload: WeatherView
 
 
+class RequestsMessage(_Message):
+    type: Literal["requests"] = "requests"
+    payload: RequestList
+
+
+class DriverMessage(_Message):
+    type: Literal["driver"] = "driver"
+    payload: DriverPlan
+
+
+class DriveMessage(_Message):
+    type: Literal["drive"] = "drive"
+    payload: DriveState
+
+
 class ModeRequest(Strict):
     mode: Mode
 
@@ -265,6 +416,9 @@ MESSAGES = (
     ReportMessage,
     DraftsMessage,
     WeatherMessage,
+    RequestsMessage,
+    DriverMessage,
+    DriveMessage,
 )
 ServerMessage = Annotated[
     SnapshotMessage
@@ -274,7 +428,10 @@ ServerMessage = Annotated[
     | AckMessage
     | ReportMessage
     | DraftsMessage
-    | WeatherMessage,
+    | WeatherMessage
+    | RequestsMessage
+    | DriverMessage
+    | DriveMessage,
     Field(discriminator="type"),
 ]
 

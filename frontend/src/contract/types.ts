@@ -26,6 +26,13 @@ export type Weather = Schemas["WeatherView"];
 export type Preset = Schemas["WhatIfRequest"]["preset"];
 export type ErView = Schemas["ErView"];
 export type Speed = SimStatus["speed"];
+export type DriverPlan = Schemas["DriverPlan"];
+export type DriveState = Schemas["DriveState"];
+export type DriverUnit = Schemas["DriverUnit"];
+export type DriverHospital = Schemas["DriverHospital"];
+export type CrewStep = DriverPlan["allowed"][number];
+export type ChangeRequest = Schemas["ChangeRequest"];
+export type LiveRoute = Schemas["LiveRoute"];
 
 export type ServerMessage =
   | Schemas["SnapshotMessage"]
@@ -35,4 +42,7 @@ export type ServerMessage =
   | Schemas["AckMessage"]
   | Schemas["ReportMessage"]
   | Schemas["DraftsMessage"]
-  | Schemas["WeatherMessage"];
+  | Schemas["WeatherMessage"]
+  | Schemas["RequestsMessage"]
+  | Schemas["DriverMessage"]
+  | Schemas["DriveMessage"];

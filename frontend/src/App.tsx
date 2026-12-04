@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 import { actions, fetchHealth, socketUrl } from "./api";
+import { Crews } from "./panels/Crews";
 import { connect } from "./live/connection";
 import { LiveStore } from "./live/store";
 import { Controls } from "./panels/Controls";
@@ -15,6 +16,7 @@ import { PerfOverlay } from "./panels/PerfOverlay";
 import { Reports } from "./panels/Reports";
 import { WeatherPanel } from "./panels/WeatherPanel";
 
+const Driver = lazy(() => import("./driver/Driver").then((m) => ({ default: m.Driver })));
 const MapView = lazy(() => import("./map/MapView").then((m) => ({ default: m.MapView })));
 const RETRY_MS = 700;
 const DEMO_DELAY_MS = 4000;
@@ -160,6 +162,12 @@ function Dashboard() {
           status={view.status}
           onApprove={(id) => perform(actions.approve(id))}
         />
+        <Crews
+          ambulances={view.ambulances}
+          requests={view.requests}
+          hospitals={view.hospitals}
+          perform={perform}
+        />
         <ImpactPanel impact={view.impact} status={view.status} />
         <Feed events={view.events} />
       </aside>
@@ -171,7 +179,14 @@ function Dashboard() {
 
 export function App() {
   const backend = useBackend();
-  if (backend === "up") return <Dashboard />;
+  if (backend === "up") {
+    if (!window.location.pathname.startsWith("/driver")) return <Dashboard />;
+    return (
+      <Suspense fallback={<main className="status">Loading the driver view</main>}>
+        <Driver />
+      </Suspense>
+    );
+  }
   return (
     <main className="status">
       <h1>CityCare Twin BLR</h1>

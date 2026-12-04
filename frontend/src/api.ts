@@ -1,4 +1,15 @@
-import type { Ack, Health, Preset, Report, Speed, Weather } from "./contract/types";
+import type {
+  Ack,
+  ChangeRequest,
+  CrewStep,
+  DriverPlan,
+  Health,
+  LiveRoute,
+  Preset,
+  Report,
+  Speed,
+  Weather,
+} from "./contract/types";
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? "";
 
@@ -56,4 +67,15 @@ export const actions = {
   whatIf: (preset: Preset) => post<Weather>("/api/weather/what-if", { preset }),
   resetWhatIf: () => post<Weather>("/api/weather/what-if/reset"),
   reject: (id: string) => post<Report>(`/api/reports/${id}/reject`),
+  crewStatus: (unit: string, status: CrewStep) =>
+    post<DriverPlan>(`/api/driver/${unit}/status`, { status }),
+  crewAccept: (unit: string, hospital: string) =>
+    post<DriverPlan>(`/api/driver/${unit}/accept`, { hospital_id: hospital }),
+  floodAhead: (unit: string) => post<DriverPlan>(`/api/driver/${unit}/flood-ahead`),
+  crewRequest: (unit: string, hospital: string) =>
+    post<ChangeRequest>(`/api/driver/${unit}/request`, { hospital_id: hospital }),
+  decideRequest: (id: string, approve: boolean) =>
+    post<ChangeRequest>(`/api/driver/requests/${id}`, { approve }),
+  live: (lon: number, lat: number, hospital: string | null) =>
+    post<LiveRoute>("/api/driver-live", { lon, lat, hospital_id: hospital }),
 };
