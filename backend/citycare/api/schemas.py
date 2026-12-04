@@ -5,6 +5,7 @@ from typing import Annotated, Literal
 from pydantic import BaseModel, ConfigDict, Field
 
 from citycare.agents.models import Recommendation
+from citycare.drafts.models import Drafts
 from citycare.reports.models import ReportView
 
 CONTRACT_VERSION = 1
@@ -141,6 +142,7 @@ class Snapshot(Strict):
     impact: Impact
     recommendation: Recommendation | None
     reports: list[ReportView]
+    drafts: Drafts
 
 
 class Tick(Strict):
@@ -198,6 +200,11 @@ class ReportMessage(_Message):
     payload: ReportView
 
 
+class DraftsMessage(_Message):
+    type: Literal["drafts"] = "drafts"
+    payload: Drafts
+
+
 MESSAGES = (
     SnapshotMessage,
     TickMessage,
@@ -205,6 +212,7 @@ MESSAGES = (
     RecommendationMessage,
     AckMessage,
     ReportMessage,
+    DraftsMessage,
 )
 ServerMessage = Annotated[
     SnapshotMessage
@@ -212,7 +220,8 @@ ServerMessage = Annotated[
     | EventMessage
     | RecommendationMessage
     | AckMessage
-    | ReportMessage,
+    | ReportMessage
+    | DraftsMessage,
     Field(discriminator="type"),
 ]
 

@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/drafts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Drafts
+         * @description Text for a coordinator to copy or download. Nothing here sends anything.
+         */
+        get: operations["drafts_api_drafts_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -383,6 +403,62 @@ export interface components {
             /** Road */
             road: string;
         };
+        /** CorridorRequest */
+        CorridorRequest: {
+            /** Ambulance Id */
+            ambulance_id: string;
+            /** Eta Minutes */
+            eta_minutes: number;
+            /** Hospital */
+            hospital: string;
+            /** Route */
+            route: string[];
+            /** Text */
+            text: string;
+        };
+        /** Drafts */
+        Drafts: {
+            /**
+             * Banner
+             * @default Draft only. Nothing is sent. Signal holds and real delivery need an operational partner.
+             */
+            banner: string;
+            /**
+             * Police
+             * @default []
+             */
+            police: components["schemas"]["CorridorRequest"][];
+            /**
+             * Prealerts
+             * @default []
+             */
+            prealerts: components["schemas"]["PreAlert"][];
+            /**
+             * Prepared Clock
+             * @default
+             */
+            prepared_clock: string;
+        };
+        /** DraftsMessage */
+        DraftsMessage: {
+            payload: components["schemas"]["Drafts"];
+            /** Seq */
+            seq: number;
+            /** Simtime */
+            simTime: string;
+            /**
+             * Type
+             * @default drafts
+             * @constant
+             */
+            type: "drafts";
+            /**
+             * V
+             * @default 1
+             * @constant
+             */
+            v: 1;
+        };
         /** EventMessage */
         EventMessage: {
             payload: components["schemas"]["EventView"];
@@ -606,6 +682,29 @@ export interface components {
             /** Relieve */
             relieve: string[];
         };
+        /** PreAlert */
+        PreAlert: {
+            /** Ambulance Id */
+            ambulance_id: string;
+            /** Capability */
+            capability: string;
+            /** Capacity Age Minutes */
+            capacity_age_minutes: number;
+            /** Capacity Updated Clock */
+            capacity_updated_clock: string;
+            /** Eta Minutes */
+            eta_minutes: number;
+            /** Hospital */
+            hospital: string;
+            /** Hospital Id */
+            hospital_id: string;
+            /** Provisional */
+            provisional: boolean;
+            /** Stale */
+            stale: boolean;
+            /** Text */
+            text: string;
+        };
         /** Recommendation */
         Recommendation: {
             /** Advisories */
@@ -787,6 +886,7 @@ export interface components {
             ambulances: components["schemas"]["AmbulanceView"][];
             /** Clock */
             clock: string;
+            drafts: components["schemas"]["Drafts"];
             /** Events */
             events: components["schemas"]["EventView"][];
             /** Flood */
@@ -937,6 +1037,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    drafts_api_drafts_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Drafts"];
+                };
+            };
+        };
+    };
     health_api_health_get: {
         parameters: {
             query?: never;

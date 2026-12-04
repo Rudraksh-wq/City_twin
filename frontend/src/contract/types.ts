@@ -19,6 +19,7 @@ export type Recommendation = Schemas["Recommendation"];
 export type Report = Schemas["ReportView"];
 export type Candidate = Schemas["Candidate"];
 export type SampleReport = Schemas["SampleReport"];
+export type Drafts = Schemas["Drafts"];
 export type Speed = SimStatus["speed"];
 
 export type ServerMessage =
@@ -27,4 +28,5 @@ export type ServerMessage =
   | Schemas["EventMessage"]
   | Schemas["RecommendationMessage"]
   | Schemas["AckMessage"]
-  | Schemas["ReportMessage"];
+  | Schemas["ReportMessage"]
+  | Schemas["DraftsMessage"];

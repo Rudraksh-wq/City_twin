@@ -210,6 +210,109 @@
         "title": "Candidate",
         "type": "object"
       },
+      "CorridorRequest": {
+        "properties": {
+          "ambulance_id": {
+            "title": "Ambulance Id",
+            "type": "string"
+          },
+          "eta_minutes": {
+            "title": "Eta Minutes",
+            "type": "integer"
+          },
+          "hospital": {
+            "title": "Hospital",
+            "type": "string"
+          },
+          "route": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Route",
+            "type": "array"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ambulance_id",
+          "hospital",
+          "eta_minutes",
+          "route",
+          "text"
+        ],
+        "title": "CorridorRequest",
+        "type": "object"
+      },
+      "Drafts": {
+        "properties": {
+          "banner": {
+            "default": "Draft only. Nothing is sent. Signal holds and real delivery need an operational partner.",
+            "title": "Banner",
+            "type": "string"
+          },
+          "police": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/CorridorRequest"
+            },
+            "title": "Police",
+            "type": "array"
+          },
+          "prealerts": {
+            "default": [],
+            "items": {
+              "$ref": "#/components/schemas/PreAlert"
+            },
+            "title": "Prealerts",
+            "type": "array"
+          },
+          "prepared_clock": {
+            "default": "",
+            "title": "Prepared Clock",
+            "type": "string"
+          }
+        },
+        "title": "Drafts",
+        "type": "object"
+      },
+      "DraftsMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/Drafts"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "drafts",
+            "default": "drafts",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "DraftsMessage",
+        "type": "object"
+      },
       "EventMessage": {
         "additionalProperties": false,
         "properties": {
@@ -773,6 +876,64 @@
         "title": "PlanSummary",
         "type": "object"
       },
+      "PreAlert": {
+        "properties": {
+          "ambulance_id": {
+            "title": "Ambulance Id",
+            "type": "string"
+          },
+          "capability": {
+            "title": "Capability",
+            "type": "string"
+          },
+          "capacity_age_minutes": {
+            "title": "Capacity Age Minutes",
+            "type": "integer"
+          },
+          "capacity_updated_clock": {
+            "title": "Capacity Updated Clock",
+            "type": "string"
+          },
+          "eta_minutes": {
+            "title": "Eta Minutes",
+            "type": "integer"
+          },
+          "hospital": {
+            "title": "Hospital",
+            "type": "string"
+          },
+          "hospital_id": {
+            "title": "Hospital Id",
+            "type": "string"
+          },
+          "provisional": {
+            "title": "Provisional",
+            "type": "boolean"
+          },
+          "stale": {
+            "title": "Stale",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ambulance_id",
+          "hospital_id",
+          "hospital",
+          "provisional",
+          "eta_minutes",
+          "capability",
+          "capacity_age_minutes",
+          "capacity_updated_clock",
+          "stale",
+          "text"
+        ],
+        "title": "PreAlert",
+        "type": "object"
+      },
       "Recommendation": {
         "properties": {
           "advisories": {
@@ -1210,6 +1371,9 @@
             "title": "Clock",
             "type": "string"
           },
+          "drafts": {
+            "$ref": "#/components/schemas/Drafts"
+          },
           "events": {
             "items": {
               "$ref": "#/components/schemas/EventView"
@@ -1320,7 +1484,8 @@
           "events",
           "impact",
           "recommendation",
-          "reports"
+          "reports",
+          "drafts"
         ],
         "title": "Snapshot",
         "type": "object"
@@ -1594,6 +1759,25 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/drafts": {
+      "get": {
+        "description": "Text for a coordinator to copy or download. Nothing here sends anything.",
+        "operationId": "drafts_api_drafts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Drafts"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Drafts"
+      }
+    },
     "/api/health": {
       "get": {
         "operationId": "health_api_health_get",

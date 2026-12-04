@@ -281,9 +281,8 @@ button.primary {
 }
 
 .side {
-  display: grid;
-  grid-template-rows: auto auto minmax(96px, 1fr);
-  grid-auto-rows: auto;
+  display: flex;
+  flex-direction: column;
   gap: var(--space);
   min-height: 0;
 }
@@ -608,4 +607,43 @@ textarea {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
+}
+
+.side > .feed {
+  flex: 1;
+  min-height: 96px;
+}
+
+.drafts {
+  max-height: 36vh;
+}
+
+.drafts .tabs,
+.draft-banner,
+.draft {
+  padding: var(--space);
+}
+
+.draft-banner {
+  font-size: 12px;
+  border-bottom: 1px solid var(--warning);
+}
+
+.draft {
+  display: grid;
+  gap: 4px;
+  border-top: 1px solid var(--border);
+}
+
+.draft pre {
+  margin: 0;
+  max-height: 160px;
+  overflow: auto;
+  white-space: pre-wrap;
+  font: 12px var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.draft .stale {
+  color: var(--warning);
 }

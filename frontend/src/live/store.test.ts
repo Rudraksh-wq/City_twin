@@ -47,6 +47,7 @@ const snapshot = {
   impact,
   recommendation: null,
   reports: [],
+  drafts: null,
 } as unknown as Snapshot;
 
 const message = (type: string, payload: unknown) =>

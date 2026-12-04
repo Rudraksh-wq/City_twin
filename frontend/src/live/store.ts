@@ -4,6 +4,7 @@
  */
 import type {
   Ambulance,
+  Drafts,
   EventItem,
   FloodPoint,
   Hospital,
@@ -48,6 +49,7 @@ export interface View {
   impact: Impact | null;
   recommendation: Recommendation | null;
   reports: Report[];
+  drafts: Drafts | null;
   selection: Selection | null;
   picking: string | null;
 }
@@ -81,6 +83,7 @@ export class LiveStore {
   impact: Impact | null = null;
   recommendation: Recommendation | null = null;
   reports: Report[] = [];
+  drafts: Drafts | null = null;
   selection: Selection | null = null;
   picking: string | null = null; // report waiting for a click on the map
   tickAt = 0;
@@ -146,6 +149,9 @@ export class LiveStore {
         return this.publish(true);
       case "report":
         return this.upsert(message.payload);
+      case "drafts":
+        this.drafts = message.payload;
+        return this.publish(true);
       case "ack":
         this.status = message.payload.status;
         if (message.payload.action === "approve") this.recommendation = null;
@@ -183,6 +189,7 @@ export class LiveStore {
     this.impact = snapshot.impact;
     this.recommendation = snapshot.recommendation;
     this.reports = snapshot.reports;
+    this.drafts = snapshot.drafts;
     if (!this.reports.some((r) => r.id === this.selection?.report)) this.selection = null;
     this.picking = null;
     this.ghosts = [];
@@ -254,6 +261,7 @@ export class LiveStore {
       impact: this.impact,
       recommendation: this.recommendation,
       reports: this.reports,
+      drafts: this.drafts,
       selection: this.selection,
       picking: this.picking,
     };

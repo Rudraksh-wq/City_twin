@@ -85,6 +85,20 @@ def test_report_changes_nothing_until_verified(client):
     assert client.get("/api/state").json()["reports"][0]["id"] == view["id"]
 
 
+def test_drafts_appear_after_approval(client):
+    client.post("/api/sim/run", json={"scenario": "sept_2022"})
+    service = client.service
+    assert client.get("/api/drafts").json()["prealerts"] == []
+    _until_recommendation(service)
+    client.post(f"/api/recommendations/{service.recommendation.id}/approve")
+    while not service.drafts.prealerts:
+        assert not service.engine.finished
+        service.advance()
+
+    body = client.get("/api/drafts").json()
+    assert body["prealerts"] and body["police"] and body["banner"].startswith("Draft only")
+
+
 def test_static_layers(client):
     assert len(client.get("/api/wards").json()["features"]) == 39
     assert len(client.get("/api/roads").json()["lines"]) > 15_000
