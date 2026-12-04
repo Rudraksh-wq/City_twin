@@ -147,8 +147,9 @@ licence.
 - The emergency room view uses published figures for a kind of hospital, from other places in
   India, with no staffing model. For government hospitals under 300 beds those figures overfill the
   room even on a dry day, so no numbers are shown.
-- Occasional ticks exceed the 15 ms target while a plan is being built. Without a GPU the map is
-  much slower.
+- With the browser running on the same laptop, 99% of ticks take under 9.7 ms, but about 1 in 700
+  takes up to 20 ms ([docs/SIMULATION.md](docs/SIMULATION.md)). Without a GPU the map is much
+  slower.
 - Drafts are never sent. Signal holds and real delivery need an operational partner.
 
 ## Tests

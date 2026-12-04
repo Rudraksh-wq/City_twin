@@ -141,3 +141,17 @@ def test_committed_contract_is_current():
     assert json.loads(committed.read_text(encoding="utf-8")) == json.loads(
         json.dumps(app.openapi())
     )
+
+
+def test_drafts_wait_for_a_quiet_tick_but_not_for_ever(client, monkeypatch):
+    client.post("/api/sim/run", json={"scenario": "sept_2022"})
+    service, built = client.service, []
+    monkeypatch.setattr(service, "refresh_drafts", lambda: built.append(True))
+
+    for _ in range(5):
+        service.publish(service.engine.diff(), spent_ms=12.0)
+    assert not built
+    service.publish(service.engine.diff(), spent_ms=12.0)
+    assert len(built) == 1
+    service.publish(service.engine.diff(), spent_ms=1.0)
+    assert len(built) == 2

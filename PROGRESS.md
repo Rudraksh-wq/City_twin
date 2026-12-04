@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 23 fix/snapshot-size)
+- Current feature: 24 perf/tick-latency (baseline with headed browser: compute p99 14.5 ms, max 37.8; fixes applied, after-run in progress)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
 - Last completed step: merged 23 fix/snapshot-size (PR #24)
-- **Next step: feature 24 perf/tick-latency**
+- **Next step: feature 24: read the after benchmark (scripts/bench_tick.py), document, ship**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -43,7 +43,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [ ] 31 docs/verification-release
 
 ## Waiting on me
-- Asked 2026-12-04 (blocks 26 and 27 only): "The brief says GEMINI_API_KEY is already in .env, but there is no .env file in D:\City twin and the variable is not set in the Windows environment. Please create D:\City twin\.env containing the line GEMINI_API_KEY=your key (key from https://aistudio.google.com/apikey), then tell me." GEMINI_API_KEY: not set.
+- Nothing. The Gemini key question of 2026-12-04 is answered: GEMINI_API_KEY is set in .env (name and non-empty checked only).
 
 ## Hardware (recorded 2026-12-04)
 - GPU: NVIDIA GeForce RTX 3050 6GB Laptop GPU, driver 617.14, 6144 MiB (nvidia-smi). Also Intel UHD Graphics (driver 32.0.101.7026).

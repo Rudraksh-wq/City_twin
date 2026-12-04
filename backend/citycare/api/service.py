@@ -9,6 +9,8 @@ from collections import deque
 
 from citycare.agents.models import Recommendation
 from citycare.agents.runner import AgentRunner
+from citycare.api.pacing import Pacer
+from citycare.api.timing import TickLog
 from citycare.data.paths import load_config
 from citycare.demo.director import Director
 from citycare.drafts.build import build_drafts, signature
@@ -28,6 +30,8 @@ log = logging.getLogger(__name__)
 
 DEFAULT_SPEED = 30
 QUEUE_LIMIT = 100
+BUSY_TICK_MS = 8.0
+DRAFTS_WAIT_TICKS = 5
 CATCH_UP_REPORTS = 20
 WIRE_EVENT_DATA = ("ambulance",)  # the only event detail the dashboard reads
 
@@ -75,11 +79,13 @@ class SimulationService:
         self.recommendation: Recommendation | None = None
         self.drafts = Drafts()
         self.drafts_key: tuple = ()
+        self.drafts_waited = 0
         self.running = False
         self.speed = DEFAULT_SPEED
         self.seq = 0
         self.failed = False
         self.tick_ms: deque[float] = deque(maxlen=100)
+        self.ticks = TickLog()
         self.last_snapshot = self.last_tick = ""
         self.clients: set[asyncio.Queue] = set()
         self.provider = get_provider()
@@ -203,7 +209,7 @@ class SimulationService:
 
     # Ticking
 
-    def publish(self, diff: dict) -> None:
+    def publish(self, diff: dict, spent_ms: float = 0.0) -> None:
         """Send what one engine step or action changed, then let the agents look at it."""
         events = diff.pop("events")
         self.broadcast("tick", diff)
@@ -212,7 +218,12 @@ class SimulationService:
         engine = self.ready()
         self.runner.observe(engine, events)
         self.collect()
-        self.refresh_drafts()
+        # Drafts feed nothing back into the simulation, so on a busy tick they wait for the next.
+        if spent_ms < BUSY_TICK_MS or self.drafts_waited >= DRAFTS_WAIT_TICKS or engine.finished:
+            self.drafts_waited = 0
+            self.refresh_drafts()
+        else:
+            self.drafts_waited += 1
 
     def refresh_drafts(self) -> None:
         engine = self.ready()
@@ -234,30 +245,36 @@ class SimulationService:
         if engine is None:
             return
         if not self.running or engine.finished:
+            self.ticks.idle()
             self.collect()
             return
+        self.ticks.begin()
+        planning = self.runner.busy
         started = time.perf_counter()
         diff = engine.step(self.speed / engine.config["ticks_per_second"])
-        self.tick_ms.append((time.perf_counter() - started) * 1000)
-        self.publish(diff)
+        step_ms = (time.perf_counter() - started) * 1000
+        self.tick_ms.append(step_ms)
+        self.publish(diff, step_ms)
         if self.director:
             self.director.step(self)
         if engine.finished:
             self.running = False
             self.acknowledge("finished")
+        self.ticks.end(step_ms, planning or self.runner.busy)
 
     async def loop(self) -> None:
-        clock = asyncio.get_running_loop()
-        due = clock.time()
-        while True:
-            try:
-                self.advance()
-            except Exception:
-                self.running = False
-                log.exception("simulation tick failed")
-            rate = self.engine.config["ticks_per_second"] if self.engine else 10
-            due = max(due + 1 / rate, clock.time())
-            await asyncio.sleep(due - clock.time())
+        pacer = Pacer()
+        try:
+            while True:
+                try:
+                    self.advance()
+                except Exception:
+                    self.running = False
+                    log.exception("simulation tick failed")
+                rate = self.engine.config["ticks_per_second"] if self.engine else 10
+                await pacer.wait(1 / rate)
+        finally:
+            pacer.close()
 
     # Actions
 

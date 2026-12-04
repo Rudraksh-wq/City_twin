@@ -91,6 +91,8 @@ def predict(booster: xgb.Booster, table: np.ndarray) -> np.ndarray:
 def load_model(path: Path = MODEL_PATH) -> xgb.Booster:
     booster = xgb.Booster()
     booster.load_model(path)
+    # A few dozen rows: worker threads cost more than they save and make tick times uneven.
+    booster.set_param({"nthread": 1})
     return booster
 
 

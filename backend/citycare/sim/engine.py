@@ -8,6 +8,7 @@ copy without the plan sees the same rain and calls, and impact figures compare t
 import copy
 import random
 from datetime import datetime, timedelta
+from functools import cached_property
 
 import numpy as np
 
@@ -54,6 +55,7 @@ class Engine:
         self._init_state()
         self._init_flood()
         self._init_analysis()
+        _ = self.candidate_sites  # built while loading, not on the first plan
 
     # Set-up
 
@@ -606,6 +608,11 @@ class Engine:
 
     # Plans
 
+    @cached_property
+    def candidate_sites(self) -> tuple[int, ...]:
+        """Where an idle ambulance may wait. Roads closing does not change the list."""
+        return tuple(optimizer.candidate_sites(self.world.network, self.world.graph, self.nodes))
+
     def plan_inputs(self) -> PlanInputs:
         nodes, residents = self.demand
         weights = residents.copy()
@@ -617,9 +624,7 @@ class Engine:
             router=self.router,
             fleet=tuple(a.id for a in fleet),
             positions=tuple(self._start_node(a) for a in fleet),
-            candidates=tuple(
-                optimizer.candidate_sites(self.world.network, self.world.graph, self.nodes)
-            ),
+            candidates=self.candidate_sites,
             nodes=nodes,
             weights=weights,
             limit_seconds=self.settings["optimizer"]["coverage_minutes"] * 60,
