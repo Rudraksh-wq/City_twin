@@ -1,24 +1,42 @@
 """FastAPI application."""
 
-from typing import Literal
+import asyncio
+import contextlib
+import json
+from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.openapi.utils import get_openapi
+from fastapi.responses import JSONResponse, PlainTextResponse
+from pydantic.json_schema import models_json_schema
 
 from citycare import __version__
-from citycare.config import get_settings
+from citycare.api import schemas
+from citycare.api.service import NotReady, SimulationService, UnknownRecommendation
+from citycare.config import ROOT, get_settings
 
 
-class Health(BaseModel):
-    status: Literal["ok"]
-    version: str
-    llm_provider: str
-
-
-def create_app() -> FastAPI:
+def create_app(service: SimulationService | None = None, tick: bool = True) -> FastAPI:
     settings = get_settings()
-    app = FastAPI(title="CityCare Twin BLR", version=__version__)
+    service = service or SimulationService()
+
+    @asynccontextmanager
+    async def lifespan(_: FastAPI):
+        tasks = [asyncio.create_task(service.load())]
+        if tick:
+            tasks.append(asyncio.create_task(service.loop()))
+        yield
+        for task in tasks:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+        service.runner.close()
+
+    app = FastAPI(title="CityCare Twin BLR", version=__version__, lifespan=lifespan)
+    app.state.service = service
+    app.add_middleware(GZipMiddleware, minimum_size=4096)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[settings.frontend_origin],
@@ -26,10 +44,119 @@ def create_app() -> FastAPI:
         allow_headers=["Content-Type"],
     )
 
-    @app.get("/api/health", response_model=Health)
-    def health() -> Health:
-        return Health(status="ok", version=__version__, llm_provider=settings.llm_provider)
+    @app.exception_handler(NotReady)
+    async def not_ready(_: Request, __: NotReady) -> JSONResponse:
+        return JSONResponse({"detail": "The twin is still loading"}, status_code=503)
 
+    @app.get("/api/health", response_model=schemas.Health)
+    async def health() -> schemas.Health:
+        status = "error" if service.failed else "ok" if service.engine else "loading"
+        return schemas.Health(
+            status=status, version=__version__, llm_provider=settings.llm_provider
+        )
+
+    @app.get("/api/state", response_model=schemas.Snapshot)
+    async def state() -> dict:
+        return service.snapshot()
+
+    @app.post("/api/sim/start", response_model=schemas.Ack)
+    async def start() -> dict:
+        return service.start()
+
+    @app.post("/api/sim/pause", response_model=schemas.Ack)
+    async def pause() -> dict:
+        return service.pause()
+
+    @app.post("/api/sim/speed", response_model=schemas.Ack)
+    async def speed(request: schemas.SpeedRequest) -> dict:
+        return service.set_speed(request.speed)
+
+    @app.post("/api/sim/reset", response_model=schemas.Ack)
+    async def reset() -> dict:
+        return await service.reset()
+
+    @app.post("/api/sim/run", response_model=schemas.Ack)
+    async def run(request: schemas.RunRequest) -> dict:
+        return await service.reset(request.scenario, run=True)
+
+    @app.post("/api/recommendations/{recommendation_id}/approve", response_model=schemas.Ack)
+    async def approve(recommendation_id: str) -> dict:
+        try:
+            return service.approve(recommendation_id)
+        except UnknownRecommendation:
+            raise HTTPException(404, "That recommendation is no longer open") from None
+
+    @app.get("/api/wards")
+    async def wards() -> dict:
+        """Study-area ward boundaries; ids match the keys used in `wards` messages."""
+        service.ready()
+        features = [{**f, "id": f"ward:{f['properties']['ward_no']}"} for f in service.world.wards]
+        return {"type": "FeatureCollection", "features": features}
+
+    @app.get("/api/roads")
+    async def roads() -> dict:
+        """Road lines for the offline basemap, one per pair of junctions."""
+        service.ready()
+        network, seen, lines = service.world.network, set(), []
+        for edge in range(network.edge_count):
+            pair = frozenset((int(network.edge_u[edge]), int(network.edge_v[edge])))
+            if pair in seen:
+                continue
+            seen.add(pair)
+            kind = network.highway[edge].removesuffix("_link")
+            major = kind in ("motorway", "trunk", "primary", "secondary", "tertiary")
+            path = [[round(float(x), 5), round(float(y), 5)] for x, y in network.coords[edge]]
+            lines.append({"major": major, "path": path})
+        return {"lines": lines}
+
+    @app.get("/api/sources", response_class=PlainTextResponse)
+    async def sources() -> str:
+        return (ROOT / "data" / "SOURCES.md").read_text(encoding="utf-8")
+
+    @app.websocket("/ws")
+    async def stream(socket: WebSocket) -> None:
+        await socket.accept()
+        if service.engine is None:
+            await socket.close(code=1013, reason="loading")
+            return
+        queue = service.subscribe()
+
+        async def send() -> None:
+            while True:
+                await socket.send_text(await queue.get())
+
+        async def receive() -> None:
+            while True:
+                text = await socket.receive_text()
+                with contextlib.suppress(json.JSONDecodeError, AttributeError):
+                    if json.loads(text).get("type") == "resync":
+                        queue.put_nowait(service.message("snapshot", service.snapshot()))
+
+        tasks = [asyncio.create_task(send()), asyncio.create_task(receive())]
+        try:
+            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            for task in done:
+                with contextlib.suppress(WebSocketDisconnect, RuntimeError, asyncio.QueueFull):
+                    task.result()
+        finally:
+            service.clients.discard(queue)
+            for task in tasks:
+                task.cancel()
+
+    def openapi() -> dict:
+        if app.openapi_schema:
+            return app.openapi_schema
+        document = get_openapi(title=app.title, version=app.version, routes=app.routes)
+        _, extra = models_json_schema(
+            [(m, "serialization") for m in schemas.MESSAGES],
+            ref_template="#/components/schemas/{model}",
+        )
+        for name, schema in extra["$defs"].items():
+            document["components"]["schemas"].setdefault(name, schema)
+        app.openapi_schema = document
+        return document
+
+    app.openapi = openapi
     return app
 
 

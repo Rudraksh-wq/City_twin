@@ -1,0 +1,1483 @@
+{
+  "components": {
+    "schemas": {
+      "Ack": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SimStatus"
+          }
+        },
+        "required": [
+          "action",
+          "status"
+        ],
+        "title": "Ack",
+        "type": "object"
+      },
+      "AckMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/Ack"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "ack",
+            "default": "ack",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "AckMessage",
+        "type": "object"
+      },
+      "AdvisoryRef": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "label"
+        ],
+        "title": "AdvisoryRef",
+        "type": "object"
+      },
+      "AmbulanceView": {
+        "additionalProperties": false,
+        "properties": {
+          "destination_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Destination Id"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "progress": {
+            "title": "Progress",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "lon",
+          "lat",
+          "progress",
+          "status",
+          "destination_id"
+        ],
+        "title": "AmbulanceView",
+        "type": "object"
+      },
+      "EventMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/EventView"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "event",
+            "default": "event",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "EventMessage",
+        "type": "object"
+      },
+      "EventView": {
+        "additionalProperties": false,
+        "properties": {
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "critical"
+            ],
+            "title": "Severity",
+            "type": "string"
+          },
+          "sim_time": {
+            "title": "Sim Time",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "sim_time",
+          "kind",
+          "severity",
+          "message",
+          "data"
+        ],
+        "title": "EventView",
+        "type": "object"
+      },
+      "FloodPointView": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "layer": {
+            "title": "Layer",
+            "type": "string"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "mm_to_close": {
+            "title": "Mm To Close",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "rain_mm": {
+            "title": "Rain Mm",
+            "type": "number"
+          },
+          "roads": {
+            "items": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Roads",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "normal",
+              "watch",
+              "closing",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "threshold_mm": {
+            "title": "Threshold Mm",
+            "type": "number"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "rain_mm",
+          "mm_to_close",
+          "name",
+          "lat",
+          "lon",
+          "layer",
+          "threshold_mm",
+          "roads"
+        ],
+        "title": "FloodPointView",
+        "type": "object"
+      },
+      "FloodTick": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mm_to_close": {
+            "title": "Mm To Close",
+            "type": "number"
+          },
+          "rain_mm": {
+            "title": "Rain Mm",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "normal",
+              "watch",
+              "closing",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "rain_mm",
+          "mm_to_close"
+        ],
+        "title": "FloodTick",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Health": {
+        "additionalProperties": false,
+        "properties": {
+          "llm_provider": {
+            "title": "Llm Provider",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "ok",
+              "loading",
+              "error"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "llm_provider"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "HospitalTick": {
+        "additionalProperties": false,
+        "properties": {
+          "capacity_updated_s": {
+            "title": "Capacity Updated S",
+            "type": "number"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "occupied_beds": {
+            "title": "Occupied Beds",
+            "type": "integer"
+          },
+          "occupied_icu": {
+            "title": "Occupied Icu",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "occupied_beds",
+          "occupied_icu",
+          "capacity_updated_s"
+        ],
+        "title": "HospitalTick",
+        "type": "object"
+      },
+      "HospitalView": {
+        "additionalProperties": false,
+        "properties": {
+          "access_routes": {
+            "title": "Access Routes",
+            "type": "integer"
+          },
+          "capacity_label": {
+            "title": "Capacity Label",
+            "type": "string"
+          },
+          "capacity_source": {
+            "title": "Capacity Source",
+            "type": "string"
+          },
+          "capacity_updated_s": {
+            "title": "Capacity Updated S",
+            "type": "number"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "icu_beds": {
+            "title": "Icu Beds",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "lat": {
+            "title": "Lat",
+            "type": "number"
+          },
+          "lon": {
+            "title": "Lon",
+            "type": "number"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "occupied_beds": {
+            "title": "Occupied Beds",
+            "type": "integer"
+          },
+          "occupied_icu": {
+            "title": "Occupied Icu",
+            "type": "integer"
+          },
+          "total_beds": {
+            "title": "Total Beds",
+            "type": "integer"
+          },
+          "turned_away": {
+            "title": "Turned Away",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "lat",
+          "lon",
+          "category",
+          "total_beds",
+          "icu_beds",
+          "occupied_beds",
+          "occupied_icu",
+          "capacity_label",
+          "capacity_source",
+          "access_routes",
+          "capacity_updated_s",
+          "turned_away"
+        ],
+        "title": "HospitalView",
+        "type": "object"
+      },
+      "Impact": {
+        "additionalProperties": false,
+        "properties": {
+          "ambulance_minutes_saved": {
+            "title": "Ambulance Minutes Saved",
+            "type": "number"
+          },
+          "calls": {
+            "title": "Calls",
+            "type": "integer"
+          },
+          "calls_waiting": {
+            "title": "Calls Waiting",
+            "type": "integer"
+          },
+          "hospitals_kept_below_capacity": {
+            "title": "Hospitals Kept Below Capacity",
+            "type": "integer"
+          },
+          "mean_response_minutes": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mean Response Minutes"
+          },
+          "patients_delivered": {
+            "title": "Patients Delivered",
+            "type": "integer"
+          },
+          "residents_losing_access": {
+            "title": "Residents Losing Access",
+            "type": "integer"
+          },
+          "wards_losing_access": {
+            "title": "Wards Losing Access",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "wards_losing_access",
+          "residents_losing_access",
+          "ambulance_minutes_saved",
+          "hospitals_kept_below_capacity",
+          "calls",
+          "calls_waiting",
+          "patients_delivered",
+          "mean_response_minutes"
+        ],
+        "title": "Impact",
+        "type": "object"
+      },
+      "Intervention": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "relieve_hospitals",
+              "preposition_ambulances",
+              "alert_wards"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "rank": {
+            "title": "Rank",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rank",
+          "kind",
+          "title",
+          "detail"
+        ],
+        "title": "Intervention",
+        "type": "object"
+      },
+      "OutlookView": {
+        "additionalProperties": false,
+        "properties": {
+          "catchment_ratio": {
+            "title": "Catchment Ratio",
+            "type": "number"
+          },
+          "dry": {
+            "title": "Dry",
+            "type": "boolean"
+          },
+          "hidden_surge": {
+            "title": "Hidden Surge",
+            "type": "boolean"
+          },
+          "hospital_id": {
+            "title": "Hospital Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "predicted": {
+            "title": "Predicted",
+            "type": "number"
+          },
+          "predicted_without_rerouting": {
+            "title": "Predicted Without Rerouting",
+            "type": "number"
+          }
+        },
+        "required": [
+          "hospital_id",
+          "name",
+          "catchment_ratio",
+          "predicted",
+          "predicted_without_rerouting",
+          "dry",
+          "hidden_surge"
+        ],
+        "title": "OutlookView",
+        "type": "object"
+      },
+      "PlanSummary": {
+        "properties": {
+          "covered_percent_after": {
+            "title": "Covered Percent After",
+            "type": "integer"
+          },
+          "covered_percent_before": {
+            "title": "Covered Percent Before",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mean_minutes_after": {
+            "title": "Mean Minutes After",
+            "type": "number"
+          },
+          "mean_minutes_before": {
+            "title": "Mean Minutes Before",
+            "type": "number"
+          },
+          "relieve": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Relieve",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "covered_percent_before",
+          "covered_percent_after",
+          "mean_minutes_before",
+          "mean_minutes_after",
+          "relieve"
+        ],
+        "title": "PlanSummary",
+        "type": "object"
+      },
+      "Recommendation": {
+        "properties": {
+          "advisories": {
+            "items": {
+              "$ref": "#/components/schemas/AdvisoryRef"
+            },
+            "title": "Advisories",
+            "type": "array"
+          },
+          "clock": {
+            "title": "Clock",
+            "type": "string"
+          },
+          "headline": {
+            "title": "Headline",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "interventions": {
+            "items": {
+              "$ref": "#/components/schemas/Intervention"
+            },
+            "title": "Interventions",
+            "type": "array"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "note_source": {
+            "title": "Note Source",
+            "type": "string"
+          },
+          "plan": {
+            "$ref": "#/components/schemas/PlanSummary"
+          },
+          "trigger": {
+            "enum": [
+              "hidden_surge",
+              "road_closed",
+              "access"
+            ],
+            "title": "Trigger",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "trigger",
+          "clock",
+          "headline",
+          "interventions",
+          "note",
+          "note_source",
+          "advisories",
+          "plan"
+        ],
+        "title": "Recommendation",
+        "type": "object"
+      },
+      "RecommendationMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/Recommendation"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "recommendation",
+            "default": "recommendation",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "RecommendationMessage",
+        "type": "object"
+      },
+      "RunRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "scenario": {
+            "default": "sept_2022",
+            "enum": [
+              "sept_2022",
+              "may_2025"
+            ],
+            "title": "Scenario",
+            "type": "string"
+          }
+        },
+        "title": "RunRequest",
+        "type": "object"
+      },
+      "ScenarioView": {
+        "additionalProperties": false,
+        "properties": {
+          "duration_s": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Duration S"
+          },
+          "hours": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Hours",
+            "type": "array"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "rain": {
+            "additionalProperties": {
+              "items": {
+                "type": "number"
+              },
+              "type": "array"
+            },
+            "title": "Rain",
+            "type": "object"
+          },
+          "what_if_mm_per_hour": {
+            "title": "What If Mm Per Hour",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "duration_s",
+          "hours",
+          "rain",
+          "what_if_mm_per_hour"
+        ],
+        "title": "ScenarioView",
+        "type": "object"
+      },
+      "SimStatus": {
+        "additionalProperties": false,
+        "properties": {
+          "finished": {
+            "title": "Finished",
+            "type": "boolean"
+          },
+          "plan_approved": {
+            "title": "Plan Approved",
+            "type": "boolean"
+          },
+          "running": {
+            "title": "Running",
+            "type": "boolean"
+          },
+          "speed": {
+            "enum": [
+              1,
+              10,
+              30,
+              60
+            ],
+            "title": "Speed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "running",
+          "speed",
+          "finished",
+          "plan_approved"
+        ],
+        "title": "SimStatus",
+        "type": "object"
+      },
+      "Snapshot": {
+        "additionalProperties": false,
+        "properties": {
+          "ambulances": {
+            "items": {
+              "$ref": "#/components/schemas/AmbulanceView"
+            },
+            "title": "Ambulances",
+            "type": "array"
+          },
+          "clock": {
+            "title": "Clock",
+            "type": "string"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventView"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "flood": {
+            "items": {
+              "$ref": "#/components/schemas/FloodPointView"
+            },
+            "title": "Flood",
+            "type": "array"
+          },
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalView"
+            },
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Impact"
+          },
+          "outlooks": {
+            "items": {
+              "$ref": "#/components/schemas/OutlookView"
+            },
+            "title": "Outlooks",
+            "type": "array"
+          },
+          "rain_hour": {
+            "title": "Rain Hour",
+            "type": "number"
+          },
+          "rain_mm": {
+            "title": "Rain Mm",
+            "type": "number"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "routes": {
+            "additionalProperties": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Routes",
+            "type": "object"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioView"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SimStatus"
+          },
+          "time_s": {
+            "title": "Time S",
+            "type": "number"
+          },
+          "wards": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Wards",
+            "type": "object"
+          }
+        },
+        "required": [
+          "scenario",
+          "status",
+          "time_s",
+          "clock",
+          "rain_hour",
+          "rain_mm",
+          "hospitals",
+          "ambulances",
+          "routes",
+          "flood",
+          "wards",
+          "outlooks",
+          "events",
+          "impact",
+          "recommendation"
+        ],
+        "title": "Snapshot",
+        "type": "object"
+      },
+      "SnapshotMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "snapshot",
+            "default": "snapshot",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "SnapshotMessage",
+        "type": "object"
+      },
+      "SpeedRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "speed": {
+            "enum": [
+              1,
+              10,
+              30,
+              60
+            ],
+            "title": "Speed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "speed"
+        ],
+        "title": "SpeedRequest",
+        "type": "object"
+      },
+      "Tick": {
+        "additionalProperties": false,
+        "properties": {
+          "ambulances": {
+            "items": {
+              "$ref": "#/components/schemas/AmbulanceView"
+            },
+            "title": "Ambulances",
+            "type": "array"
+          },
+          "clock": {
+            "title": "Clock",
+            "type": "string"
+          },
+          "flood": {
+            "items": {
+              "$ref": "#/components/schemas/FloodTick"
+            },
+            "title": "Flood",
+            "type": "array"
+          },
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalTick"
+            },
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Impact"
+          },
+          "outlooks": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/OutlookView"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Outlooks"
+          },
+          "rain_hour": {
+            "title": "Rain Hour",
+            "type": "number"
+          },
+          "rain_mm": {
+            "title": "Rain Mm",
+            "type": "number"
+          },
+          "routes": {
+            "additionalProperties": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Routes",
+            "type": "object"
+          },
+          "time_s": {
+            "title": "Time S",
+            "type": "number"
+          },
+          "wards": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Wards"
+          }
+        },
+        "required": [
+          "time_s",
+          "clock",
+          "rain_hour",
+          "rain_mm",
+          "ambulances",
+          "routes",
+          "hospitals",
+          "flood",
+          "impact"
+        ],
+        "title": "Tick",
+        "type": "object"
+      },
+      "TickMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/Tick"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "tick",
+            "default": "tick",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "TickMessage",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "CityCare Twin BLR",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/recommendations/{recommendation_id}/approve": {
+      "post": {
+        "operationId": "approve_api_recommendations__recommendation_id__approve_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "recommendation_id",
+            "required": true,
+            "schema": {
+              "title": "Recommendation Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Approve"
+      }
+    },
+    "/api/roads": {
+      "get": {
+        "description": "Road lines for the offline basemap, one per pair of junctions.",
+        "operationId": "roads_api_roads_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Roads Api Roads Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Roads"
+      }
+    },
+    "/api/sim/pause": {
+      "post": {
+        "operationId": "pause_api_sim_pause_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Pause"
+      }
+    },
+    "/api/sim/reset": {
+      "post": {
+        "operationId": "reset_api_sim_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Reset"
+      }
+    },
+    "/api/sim/run": {
+      "post": {
+        "operationId": "run_api_sim_run_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RunRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Run"
+      }
+    },
+    "/api/sim/speed": {
+      "post": {
+        "operationId": "speed_api_sim_speed_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpeedRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Speed"
+      }
+    },
+    "/api/sim/start": {
+      "post": {
+        "operationId": "start_api_sim_start_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ack"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Start"
+      }
+    },
+    "/api/sources": {
+      "get": {
+        "operationId": "sources_api_sources_get",
+        "responses": {
+          "200": {
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Sources"
+      }
+    },
+    "/api/state": {
+      "get": {
+        "operationId": "state_api_state_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Snapshot"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "State"
+      }
+    },
+    "/api/wards": {
+      "get": {
+        "description": "Study-area ward boundaries; ids match the keys used in `wards` messages.",
+        "operationId": "wards_api_wards_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Wards Api Wards Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Wards"
+      }
+    }
+  }
+}
