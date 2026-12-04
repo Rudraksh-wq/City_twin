@@ -2,27 +2,100 @@
 
 A digital twin of Bengaluru's emergency healthcare network during floods.
 
-When rain floods an underpass, ambulances take longer routes, some wards lose emergency access and
-hospitals far from the water can fill with rerouted patients. This project aims to make that visible
-early enough to act. Study area: South-East Bengaluru (Koramangala, HSR Layout, Bellandur,
-Silk Board).
+## Why it matters
 
-Status: under construction. See [PROGRESS.md](PROGRESS.md) for what works today and
-[docs/PROJECT.md](docs/PROJECT.md) for the full specification.
+When Bengaluru floods, an ambulance that was minutes from a hospital can be cut off by one
+waterlogged junction, and a hospital far from the water can quietly fill with patients turned away
+from the others. Flood data, road data and hospital data exist, but not in one picture.
+
+This project joins them for South-East Bengaluru (Koramangala, HSR Layout, Bellandur, Silk Board)
+so a coordinator can see three things early enough to act:
+
+- which wards are losing timely ambulance access,
+- which dry hospitals are about to overload from rerouted demand,
+- where idle ambulances should wait.
+
+In the replay of 5 September 2022 (131.6 mm, IMD), the model puts 26 wards, about 16,500 residents
+(2011 census), beyond 14.5 minutes of a hospital. These are model results, not records of what
+happened. The thresholds and demand behind them are our assumptions.
+
+It is a decision-support prototype. A person approves every plan and verifies every citizen report,
+and nothing is ever sent to a hospital, the police or the public.
+
+![Dashboard at the end of the replay](docs/screenshots/dashboard.png)
+
+## What it does
+
+| | |
+| --- | --- |
+| Flood replay | Real hourly rainfall, scaled to reported totals, closes real BBMP flood points on the real road network |
+| Access and routing | Ambulances route around closures; wards that lose timely access are shaded |
+| Hidden surge | Flags hospitals that are dry but predicted to fill, using catchment changes and an XGBoost forecaster trained on synthetic data |
+| Plans | Recommends where ambulances wait and where new patients go; reports the effect against the same run without the plan |
+| Citizen reports | Kannada or English text is placed on the map; the simulation changes only after a coordinator verifies it |
+| Drafts | Hospital pre-alerts and traffic-police corridor requests to copy or download |
+| Live weather | Today's model weather, or a clearly labelled what-if rain |
+| Emergency room view | Click a hospital to simulate its emergency room for four hours against a dry day |
+
+| Citizen report | Drafts |
+| --- | --- |
+| ![A verified Kannada report](docs/screenshots/citizen-report.png) | ![Hospital pre-alert drafts](docs/screenshots/drafts.png) |
+
+![Emergency room view](docs/screenshots/emergency-room.png)
+
+## How it fits together
+
+```mermaid
+flowchart LR
+  subgraph sources [Data, cached in the repository]
+    osm[OpenStreetMap roads and hospitals]
+    bbmp[BBMP flood points]
+    census[Wards and 2011 population]
+    rain[Open-Meteo rainfall]
+  end
+  subgraph backend [Python backend, FastAPI]
+    graph_[Road and knowledge graph]
+    engine[Simulation engine, 10 ticks a second]
+    models[Forecaster, surge and ambulance optimiser]
+    agents[Watcher, simulator and planner agents]
+    reports[Report reading and gazetteer]
+    llm[Language model: mock, OpenAI or Gemini]
+  end
+  ui[React dashboard: MapLibre and deck.gl]
+  person((Coordinator))
+
+  osm --> graph_
+  bbmp --> graph_
+  census --> graph_
+  rain --> engine
+  graph_ --> engine
+  engine --> models --> agents
+  llm -. wording only .-> agents
+  llm -. extraction only .-> reports
+  reports --> ui
+  agents --> ui
+  engine -- WebSocket diffs --> ui
+  ui --> person
+  person -- approve, verify --> engine
+```
+
+All numbers come from code and models. The language model only extracts places from text and words
+recommendations, and its note is checked against the computed figures.
 
 ## Setup
 
-Requires [uv](https://docs.astral.sh/uv/), Node.js 22 or newer and, for the pre-commit secret scan,
-network access on first run.
+Requires [uv](https://docs.astral.sh/uv/) and Node.js 22 or newer. `make` is optional.
 
 ```sh
-npm install
-npm run setup
-npm run dev        # or: make dev
+git clone https://github.com/Rudraksh-wq/City_twin.git
+cd City_twin
+make setup         # or: npm install && npm run setup
+make dev           # or: npm run dev
 ```
 
-The backend runs on http://localhost:8000 and the dashboard on http://localhost:5173.
-No API key is needed; copy `.env.example` to `.env` only if you want to use a real provider.
+The dashboard is at http://localhost:5173 and the API at http://localhost:8000. No API key is
+needed. To use a real language model, copy `.env.example` to `.env` and fill in `LLM_PROVIDER` and
+its key. Keys stay in the backend.
 
 ## Demo
 
@@ -30,18 +103,53 @@ No API key is needed; copy `.env.example` to `.env` only if you want to use a re
 make demo          # or: npm run demo
 ```
 
-Starts both servers, opens the browser and replays 5 Sept 2022 in about 90 seconds with the mock
-model. A script acts as the coordinator: it approves the first plan, files a Kannada report from
-Bellandur, verifies it, then approves again after the hidden-surge warning. Add `--offline`
-(`uv run python scripts/run_demo.py --offline`) to draw the map without online tiles.
-`uv run python scripts/demo_report.py` prints the same run as text. Plug a laptop in first: on
-battery the demo can run several times slower. Measured figures are in `docs/SIMULATION.md`.
+This starts both servers, opens the browser and replays 5 September 2022 in about 90 seconds with
+the mock model. A script acts as the coordinator, and the header says so: it approves the first
+plan, files a Kannada report from Bellandur, verifies it, and approves again after the
+hidden-surge warning.
 
-## Emergency room view
+- `uv run python scripts/run_demo.py --offline` draws the map from cached roads, with no network.
+- `uv run python scripts/demo_report.py` prints the same run as text.
+- Plug a laptop in first. On battery the demo ran several times slower.
 
-Click a hospital in the list or on the map to simulate its emergency room for the next four hours,
-compared with a dry day. It uses published Indian figures for that kind of hospital, not
-measurements of the hospital itself. Details in `docs/SIMULATION.md`.
+### What the demo's figures mean
+
+With the default seed the run ends with 5.2 ambulance minutes saved by the plan and 2 hospitals
+kept at or under 95% of beds. That is one seed. Over 20 seeds, approving at the first road closure
+saved 4.3 minutes on average, ranging from 6.5 minutes worse to 17.5 better, and was worse in 3.
+The benefit is modest and not guaranteed. See [docs/SIMULATION.md](docs/SIMULATION.md).
+
+## Real, estimated and simulated
+
+| Label | What carries it |
+| --- | --- |
+| Real | Roads, hospital locations, BBMP flood points, ward boundaries, 2011 population, shape of the rainfall series, 5 of 21 routed hospitals' bed counts |
+| Estimated | Rainfall scaled to reported totals, bed counts for the other 16 hospitals, residents inside the study area |
+| Simulated | Occupancy, emergency calls, ambulance positions, flood thresholds, hospital demand, sample reports and advisories |
+
+Every source, with its link, date and licence, is in [data/SOURCES.md](data/SOURCES.md). Map data
+(c) OpenStreetMap contributors, ODbL. The repository that supplies the ward boundaries states no
+licence.
+
+## Limitations
+
+- Occupancy and ambulance calls are simulated; there is no live feed from any hospital or ambulance
+  service.
+- Flood thresholds and hospital demand are assumptions chosen to make a storm of a few hours
+  visible. In the 2022 replay 47 of 53 study-area flood points close.
+- Bellandur only reaches "closing" from rain alone. In the demo its road closes because the
+  coordinator verifies the report.
+- The forecaster is trained on synthetic data, so its scores say nothing about real hospitals
+  ([docs/MODEL.md](docs/MODEL.md)).
+- No live traffic. Speeds are city averages.
+- Offline Kannada translation covers only the sample reports. The OpenAI and Gemini providers have
+  not been run against the real services.
+- The emergency room view uses published figures for a kind of hospital, from other places in
+  India, with no staffing model. For government hospitals under 300 beds those figures overfill the
+  room even on a dry day, so no numbers are shown.
+- Occasional ticks exceed the 15 ms target while a plan is being built. Without a GPU the map is
+  much slower.
+- Drafts are never sent. Signal holds and real delivery need an operational partner.
 
 ## Tests
 
@@ -51,20 +159,11 @@ npm run lint
 npm --prefix frontend run e2e    # end to end; first: npx --prefix frontend playwright install chromium
 ```
 
-## Data
+CI runs the backend and frontend checks, the end-to-end test and a secret scan.
 
-Sources, licences and the Real / Estimated / Simulated labels are listed in [data/SOURCES.md](data/SOURCES.md).
-Map data (c) OpenStreetMap contributors, ODbL.
+## More
 
-## Dashboard
-
-`make dev` starts the API on port 8000 and the dashboard on http://localhost:5173. Add
-`?basemap=offline` to draw the map from cached roads only.
-
-![Dashboard during the replay](docs/screenshots/dashboard.png)
-
-## Drafts
-
-After a plan is approved the dashboard prepares hospital pre-alert and traffic-police corridor
-drafts to copy or download. Nothing is sent. Signal holds and real delivery need an operational
-partner, and Bengaluru already has work of that kind that this project does not connect to.
+- [docs/PROJECT.md](docs/PROJECT.md): the specification
+- [docs/SIMULATION.md](docs/SIMULATION.md): how the simulation works, evaluation and performance
+- [docs/MODEL.md](docs/MODEL.md): the forecaster
+- [PROGRESS.md](PROGRESS.md): build log and decisions

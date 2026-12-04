@@ -32,8 +32,8 @@ The benefit is modest and not guaranteed. Pre-positioning helps most before ambu
 
 ## Performance
 
-`uv run python scripts/benchmark.py` on the development laptop: start-up 3.3 s, tick mean 2.6 ms,
-p95 6.4 ms, largest 13.5 ms; message mean 1.4 KB, largest 8.8 KB.
+`uv run python scripts/benchmark.py` on the development laptop (headless, 2026-12-04): start-up
+3.5 s, tick mean 3.1 ms, p95 7.6 ms, largest 15.9 ms; message mean 1.4 KB, largest 8.8 KB.
 
 ## The scripted demo
 
