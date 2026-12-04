@@ -1,0 +1,196 @@
+{
+ "note": "Simulated and machine-generated test reports. Not messages anyone sent.",
+ "generated_by": "gemini-3.6-flash",
+ "generated_on": "2026-12-04",
+ "place_sampling_seed": 26,
+ "reports": [
+  {
+   "id": "G01",
+   "label": "Simulated",
+   "style": "Kannada mixed with English words",
+   "text": "Vannarapet Road nalli heavy waterlogging agide, traffic movement thumba slow ide.",
+   "english": "Heavy waterlogging has happened on Vannarapet Road, traffic movement is very slow.",
+   "expected_place": "Vannarapet Road",
+   "expected_kind": "road",
+   "expected_lon": 77.61871,
+   "expected_lat": 12.95842
+  },
+  {
+   "id": "G02",
+   "label": "Simulated",
+   "style": "Kannada with the English place name written in Kannada script",
+   "text": "ಎಂಟನೇ ಮೇನ್ ರಸ್ತೆಯಲ್ಲಿ ನೀರು ನಿಂತು ಬೈಕ್ ಮುಳುಗಿಹೋಗಿದೆ.",
+   "english": "Water is standing on 8th Main road and a bike is submerged.",
+   "expected_place": "8th Main",
+   "expected_kind": "road",
+   "expected_lon": 77.59512,
+   "expected_lat": 12.90899
+  },
+  {
+   "id": "G03",
+   "label": "Simulated",
+   "style": "very short, under eight words",
+   "text": "Sakra Hospital Road pure block agide sir.",
+   "english": "Sakra Hospital Road is completely blocked sir.",
+   "expected_place": "Sakra Hospital Road",
+   "expected_kind": "road",
+   "expected_lon": 77.68468,
+   "expected_lat": 12.9318
+  },
+  {
+   "id": "G04",
+   "label": "Simulated",
+   "style": "long, three sentences with extra detail",
+   "text": "8th Main Road ನಲ್ಲಿ ನಿನ್ನೆಯಿಂದ ಮಳೆ ನೀರು ಹರಿಯುತ್ತಲೇ ಇದೆ. ರಾಜಕಾಲುವೆ ತುಂಬಿ ಇಡೀ ರಸ್ತೆಗೆ ನೀರು ಬಂದಿದೆ. ಕಾರ್‌ಗಳು ಸಾಗಲು ಸಾಧ್ಯವಾಗದೆ ಎಲ್ಲರೂ ತೊಂದರೆಯಲ್ಲಿದ್ದಾರೆ.",
+   "english": "Rainwater has been flowing continuously on 8th Main Road since yesterday. The storm drain has overflowed and water has flooded the entire road. Cars are unable to move and everyone is in trouble.",
+   "expected_place": "8th Main Road",
+   "expected_kind": "road",
+   "expected_lon": 77.59272,
+   "expected_lat": 12.93491
+  },
+  {
+   "id": "G05",
+   "label": "Simulated",
+   "style": "casual Kannada with a spelling variant or typo in the place name",
+   "text": "HAL Ole Airport Rod hatra thumba neeru ide, yaru aa kade hogbedi.",
+   "english": "There is a lot of water near HAL Old Airport Road, nobody go towards that side.",
+   "expected_place": "HAL Old Airport Road",
+   "expected_kind": "road",
+   "expected_lon": 77.65541,
+   "expected_lat": 12.95938
+  },
+  {
+   "id": "G06",
+   "label": "Simulated",
+   "style": "plain Kannada",
+   "text": "ನೀಲಸಂದ್ರ ಬಜಾರ್ ರಸ್ತೆಯಲ್ಲಿ ಚರಂಡಿ ನೀರು ರಸ್ತೆಗೆ ಬಂದು ಸಂಚಾರ ಬಂದ್ ಆಗಿದೆ.",
+   "english": "In Neelasandra Bazaar Street drain water has come onto the road and traffic is stopped.",
+   "expected_place": "Neelasandra Bazaar Street",
+   "expected_kind": "road",
+   "expected_lon": 77.61779,
+   "expected_lat": 12.95357
+  },
+  {
+   "id": "G07",
+   "label": "Simulated",
+   "style": "Kannada mixed with English words",
+   "text": "Koramangala Police Station munde full water filled, vehicle move agtilla.",
+   "english": "In front of Koramangala Police Station it is fully water filled, vehicles are not moving.",
+   "expected_place": "Koramangala Police Station",
+   "expected_kind": "junction",
+   "expected_lon": 77.62071,
+   "expected_lat": 12.94103
+  },
+  {
+   "id": "G08",
+   "label": "Simulated",
+   "style": "Kannada with the English place name written in Kannada script",
+   "text": "ಹದಿನಾರನೇ ಮೇನ್ ಬಿಟಿಎಂ ಲೇಔಟ್‌ನಲ್ಲಿ ಮಳೆ ನೀರು ಮನೆಗಳಿಗೆ ನುಗ್ಗುತ್ತಿದೆ.",
+   "english": "In 16th Main BTM Layout rainwater is entering the houses.",
+   "expected_place": "16th Main BTM Layout",
+   "expected_kind": "junction",
+   "expected_lon": 77.60931,
+   "expected_lat": 12.9168
+  },
+  {
+   "id": "G09",
+   "label": "Simulated",
+   "style": "very short, under eight words",
+   "text": "7th Avenue full water block agide.",
+   "english": "7th Avenue is fully water blocked.",
+   "expected_place": "7th Avenue",
+   "expected_kind": "junction",
+   "expected_lon": 77.68213,
+   "expected_lat": 12.9065
+  },
+  {
+   "id": "G10",
+   "label": "Simulated",
+   "style": "long, three sentences with extra detail",
+   "text": "Sanjay Gandhi Hospital Road ನಲ್ಲಿ ಪರಿಸ್ಥಿತಿ ತುಂಬಾ ಕೆಟ್ಟದಾಗಿದೆ. ಆಸ್ಪತ್ರೆಗೆ ಬರುವ ರೋಗಿಗಳ ವಾಹನಗಳು ನೀರಿನಲ್ಲಿ ಸಿಲುಕಿಕೊಂಡಿವೆ. ತಕ್ಷಣ ಬಿಬಿಎಂಪಿ ಸಿಬ್ಬಂದಿ ಬಂದು ನೀರನ್ನು ಖಾಲಿ ಮಾಡಿಸಬೇಕು.",
+   "english": "The situation on Sanjay Gandhi Hospital Road is very bad. Patient vehicles coming to the hospital are stuck in the water. BBMP staff must come immediately and drain the water.",
+   "expected_place": "Sanjay Gandhi Hospital Road",
+   "expected_kind": "junction",
+   "expected_lon": 77.59351,
+   "expected_lat": 12.93606
+  },
+  {
+   "id": "G11",
+   "label": "Simulated",
+   "style": "casual Kannada with a spelling variant or typo in the place name",
+   "text": "Saint Jons Juncshn hatra car galu stuke agive boss.",
+   "english": "Near Saint Johns Junction cars are stuck boss.",
+   "expected_place": "Saint Johns Junction",
+   "expected_kind": "junction",
+   "expected_lon": 77.61525,
+   "expected_lat": 12.92955
+  },
+  {
+   "id": "G12",
+   "label": "Simulated",
+   "style": "plain Kannada",
+   "text": "ಕೆಹೆಚ್ ರಸ್ತೆ ಡಬಲ್ ರಸ್ತೆಯಲ್ಲಿ ಮರದ ಕೊಂಬೆ ಬಿದ್ದು ರಸ್ತೆ ಪೂರ್ತಿ ಬಂದ್ ಆಗಿದೆ.",
+   "english": "On KH Road Double Road a tree branch fell and the road is fully blocked.",
+   "expected_place": "KH Road, Double Road",
+   "expected_kind": "junction",
+   "expected_lon": 77.593,
+   "expected_lat": 12.95834
+  },
+  {
+   "id": "G13",
+   "label": "Simulated",
+   "style": "Kannada mixed with English words",
+   "text": "Anugraha layout Billekahalli nalli drains overflow agi full road flooded.",
+   "english": "In Anugraha layout Billekahalli drains overflowed and the full road is flooded.",
+   "expected_place": "Anugraha layout Billekahalli",
+   "expected_kind": "flood_point",
+   "expected_lon": 77.61151,
+   "expected_lat": 12.89657
+  },
+  {
+   "id": "G14",
+   "label": "Simulated",
+   "style": "Kannada with the English place name written in Kannada script",
+   "text": "ಸಿಲ್ಕ್ ಬೋರ್ಡ್ ಜಂಕ್ಷನ್‌ನಲ್ಲಿ ಮಳೆ ನೀರು ಜಾಸ್ತಿಯಾಗಿ ಟ್ರಾಫಿಕ್ ಜಾಮ್ ಆಗಿದೆ.",
+   "english": "At Silk Board junction rainwater has increased and caused a traffic jam.",
+   "expected_place": "Silk Board junction",
+   "expected_kind": "flood_point",
+   "expected_lon": 77.62272,
+   "expected_lat": 12.91719
+  },
+  {
+   "id": "G16",
+   "label": "Simulated",
+   "style": "long, three sentences with extra detail",
+   "text": "Rudrappa Garden ನಲ್ಲಿ ಎಲ್ಲಾ ಕಡೆ ನೀರು ನಿಂತುಕೊಂಡಿದೆ. ವಿದ್ಯುತ್ ಕಂಬಗಳು ಬೀಳುವ ಹಂತದಲ್ಲಿದ್ದು ಸಾರ್ವಜನಿಕರಿಗೆ ಭಯವಾಗಿದೆ. ದಯವಿಟ್ಟು ತುರ್ತು ಸಹಾಯ ರವಾನಿಸಿ.",
+   "english": "Water is standing everywhere in Rudrappa Garden. Electric poles are on the verge of falling and the public is scared. Please dispatch emergency help.",
+   "expected_place": "Rudrappa Garden",
+   "expected_kind": "flood_point",
+   "expected_lon": 77.618,
+   "expected_lat": 12.95996
+  },
+  {
+   "id": "G17",
+   "label": "Simulated",
+   "style": "casual Kannada with a spelling variant or typo in the place name",
+   "text": "Munekolalu main rodu fullu neeragide yaraadru help maadi.",
+   "english": "Munnekolalu main road is fully flooded with water, someone please help.",
+   "expected_place": "Munnekolalu",
+   "expected_kind": "flood_point",
+   "expected_lon": 77.70807,
+   "expected_lat": 12.95982
+  },
+  {
+   "id": "G18",
+   "label": "Simulated",
+   "style": "plain Kannada",
+   "text": "ದೀಪಾ ನರ್ಸಿಂಗ್ ಹೋಮ್ ಹತ್ತಿರ ನೀರು ನಿಂತು ಆಂಬುಲೆನ್ಸ್ ಹೋಗಲು ಜಾಗವಿಲ್ಲ.",
+   "english": "Near Deepa nursing home water is logged and there is no space for ambulances to pass.",
+   "expected_place": "Deepa nursing home",
+   "expected_kind": "flood_point",
+   "expected_lon": 77.69055,
+   "expected_lat": 12.95502
+  }
+ ],
+ "review": "Read through before use. G15 was removed because it came out entirely in English. Nothing else was edited."
+}

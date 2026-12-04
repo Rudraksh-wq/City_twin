@@ -311,6 +311,7 @@ class SimulationService:
         await asyncio.to_thread(self.build)
         if scripted:
             self.director, self.speed = Director(), DEFAULT_SPEED
+            self.runner.scripted = True
             self.engine.log("demo", "Scripted demo: a script is acting as the coordinator")
         self.running = run
         self.resync()
@@ -337,9 +338,10 @@ class SimulationService:
         return view
 
     async def submit_report(self, text: str) -> ReportView:
-        engine = self.ready()
+        self.ready()
+        # A model call can take seconds: it runs on a worker thread while ticks carry on.
         found = await asyncio.to_thread(self.desk.read, text)
-        return self.publish_report(self.desk.file(engine, found))
+        return self.publish_report(self.desk.file(self.ready(), found))
 
     def locate_report(self, report_id: str, lon: float, lat: float) -> ReportView:
         return self.publish_report(self.desk.locate(self.ready(), report_id, lon, lat))

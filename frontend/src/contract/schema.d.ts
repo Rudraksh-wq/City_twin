@@ -986,6 +986,11 @@ export interface components {
              * @enum {string}
              */
             status: "pending" | "verified" | "rejected";
+            /**
+             * Translation
+             * @enum {string}
+             */
+            translation: "gemini" | "openai" | "sample" | "original" | "unavailable";
             /** Verified Candidate */
             verified_candidate?: string | null;
         };

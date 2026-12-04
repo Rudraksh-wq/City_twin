@@ -4,7 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from citycare.reports.extract import Issue
+from citycare.reports.extract import Issue, Translation
 
 LonLat = tuple[float, float]
 
@@ -35,6 +35,7 @@ class ReportView(BaseModel):
     severity_words: list[str]
     places: list[str]
     extracted_by: str
+    translation: Translation
     candidates: list[Candidate]
     verified_candidate: str | None = None
     effect: Literal["close", "slow"] | None = None

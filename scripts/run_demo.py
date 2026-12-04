@@ -1,7 +1,9 @@
 """Start both servers, open the dashboard and let the scripted demo play. Stop with Ctrl+C.
 
-The demo replays 5 Sept 2022 with the mock language model, so it needs no key. Pass --offline to
-draw the map from the cached roads instead of online tiles.
+The demo replays 5 Sept 2022. The script and its sample report always use the mock model, so the
+run is the same every time and needs no key. A report you type yourself goes to Gemini when
+GEMINI_API_KEY is set. Pass --offline to draw the map from the cached roads instead of online
+tiles.
 """
 
 import argparse
@@ -55,7 +57,6 @@ def main() -> None:
         subprocess.Popen(
             command,
             cwd=ROOT,
-            env={**os.environ, "LLM_PROVIDER": "mock"},
             start_new_session=os.name != "nt",
         )
         for command in (api, [npm, "run", "dev:web"])

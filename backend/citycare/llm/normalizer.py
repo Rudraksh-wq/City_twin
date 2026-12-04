@@ -7,7 +7,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
-from citycare.llm.provider import LLMError, Provider
+from citycare.llm.provider import EmptyReply, LLMError, Provider
 
 log = logging.getLogger(__name__)
 
@@ -72,18 +72,51 @@ def rule_extraction(text: str) -> Extraction:
     )
 
 
+def schema_of(model: type[BaseModel]) -> dict:
+    """The model's JSON schema, with every field required and nothing a provider may refuse."""
+
+    def clean(node):
+        if isinstance(node, dict):
+            return {k: clean(v) for k, v in node.items() if k not in ("title", "default")}
+        return [clean(v) for v in node] if isinstance(node, list) else node
+
+    schema = model.model_json_schema()
+    properties = {name: clean(field) for name, field in schema["properties"].items()}
+    return {
+        "type": "object",
+        "properties": properties,
+        "required": list(properties),
+        "additionalProperties": False,
+    }
+
+
+REPAIR = " Your previous reply did not match the schema. Reply with valid JSON only."
+
+
+def complete_model[M: BaseModel](
+    provider: Provider, system: str, text: str, model: type[M]
+) -> M | None:
+    """One validated object from the provider, with one repair attempt. None means: use the
+    rules instead. Network retries happen inside the provider."""
+    if provider.name == "mock":
+        return None
+    for instruction in (system, system + REPAIR):
+        try:
+            reply = provider.complete(instruction, text, json_output=True, schema=schema_of(model))
+            return model.model_validate(json.loads(reply))
+        except (EmptyReply, ValidationError, json.JSONDecodeError) as error:
+            log.warning("unusable reply from %s: %s", provider.name, type(error).__name__)
+        except LLMError as error:
+            log.warning("%s, falling back to the mock", error)
+            return None
+    log.warning("%s gave no valid reply, falling back to the mock", provider.name)
+    return None
+
+
 def normalize(text: str, provider: Provider) -> NormalizedEvent:
     text = " ".join(text.split())
     if not text:
         raise ValueError("empty message")
-    if provider.name != "mock":
-        for _ in range(2):
-            try:
-                reply = provider.complete(SYSTEM, text, json_output=True)
-                extraction = Extraction.model_validate(json.loads(reply))
-                return NormalizedEvent(
-                    **extraction.model_dump(), original=text, extracted_by=provider.name
-                )
-            except (LLMError, ValidationError, json.JSONDecodeError) as error:
-                log.warning("extraction by %s failed: %s", provider.name, type(error).__name__)
+    if found := complete_model(provider, SYSTEM, text, Extraction):
+        return NormalizedEvent(**found.model_dump(), original=text, extracted_by=provider.name)
     return NormalizedEvent(**rule_extraction(text).model_dump(), original=text, extracted_by="mock")
