@@ -1,0 +1,15 @@
+{
+  "name": "citycare-twin-blr",
+  "private": true,
+  "scripts": {
+    "dev": "concurrently -k -n api,web \"npm run dev:api\" \"npm run dev:web\"",
+    "dev:api": "uv run uvicorn citycare.api.app:app --reload --reload-dir backend --port 8000",
+    "dev:web": "npm --prefix frontend run dev",
+    "setup": "uv sync && npm install && npm --prefix frontend install && uv run pre-commit install",
+    "test": "uv run pytest && npm --prefix frontend run test",
+    "lint": "uv run ruff check . && uv run ruff format --check . && npm --prefix frontend run lint"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}
