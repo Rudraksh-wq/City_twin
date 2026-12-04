@@ -27,6 +27,7 @@ export function Controls({ view, perform }: { view: View; perform: (a: Promise<u
         Speed
         <select
           value={status.speed}
+          disabled={view.weather?.mode === "live"}
           onChange={(e) => perform(actions.speed(Number(e.target.value) as Speed))}
         >
           {SPEEDS.map((speed) => (
@@ -39,10 +40,21 @@ export function Controls({ view, perform }: { view: View; perform: (a: Promise<u
       <div className="clock" data-testid="clock">
         <Clock size={14} aria-hidden />
         <span>{stamp(view.clock)}</span>
-        <small>{status.finished ? "Replay finished" : "Replay time"}</small>
+        <small>
+          {view.weather?.mode === "live"
+            ? "Live time"
+            : status.finished
+              ? "Replay finished"
+              : "Replay time"}
+        </small>
       </div>
       {scenario && (
-        <Timeline scenario={scenario} rainHour={view.rainHour} startHour={scenario.start_hour} />
+        <Timeline
+          scenario={scenario}
+          rainHour={view.rainHour}
+          startHour={scenario.start_hour}
+          label={view.weather?.mode === "live" ? "Real (live weather)" : "Estimated"}
+        />
       )}
     </footer>
   );

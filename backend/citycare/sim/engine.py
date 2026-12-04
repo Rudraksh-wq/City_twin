@@ -78,7 +78,7 @@ class Engine:
 
     def _init_flood(self) -> None:
         low = [tuple(f["geometry"]["coordinates"]) for f in self.world.low_lying]
-        stations = load_config("datasets")["rain_points"]
+        stations = self.scenario.points or load_config("datasets")["rain_points"]
         self.blocked = kg.blocked_edges(self.world.graph)
         self.flood_points: dict[str, dict] = {}
         for feature in self.world.flood_points:
@@ -99,6 +99,7 @@ class Engine:
         self.status = dict.fromkeys(self.flood_points, Status.NORMAL)
         self.rain_mm = dict.fromkeys(self.flood_points, 0.0)
         self.what_if_mm_per_hour = 0.0
+        self.what_if_extra: dict[str, float] = {}
         self.reported: dict[int, str] = {}
         self.slowed: dict[int, str] = {}
         self.factors: dict[int, float] = {}
@@ -168,7 +169,8 @@ class Engine:
         """Rain in the flood window, including any what-if rain."""
         window = self.flood_config["window_hours"]
         recorded = flood.accumulation(self.scenario.rain[station], self.rain_hour, window)
-        return recorded + self.what_if_mm_per_hour * window
+        added = self.what_if_mm_per_hour * window + self.what_if_extra.get(station, 0.0)
+        return recorded + added
 
     def mean_rain(self) -> float:
         return float(np.mean([self.station_rain(s) for s in self.scenario.rain]))
@@ -245,12 +247,26 @@ class Engine:
         self.log("road_slowed", f"{name} slowed: {source}", "warning", edges=edges, name=name)
         self._apply_roads()
 
-    def set_what_if(self, mm_per_hour: float) -> None:
-        self.what_if_mm_per_hour = mm_per_hour
-        if mm_per_hour:
-            self.log("what_if", f"Simulated what-if: {mm_per_hour:g} mm/h extra rain", "warning")
+    def set_what_if(
+        self, mm_per_hour: float, extra: dict[str, float] | None = None, described: str = ""
+    ) -> None:
+        """Add rain that did not happen. `extra` is millimetres per rain point."""
+        self.what_if_mm_per_hour, self.what_if_extra = mm_per_hour, extra or {}
+        if self.baseline:
+            self.baseline.what_if_mm_per_hour = mm_per_hour
+            self.baseline.what_if_extra = self.what_if_extra
+        if mm_per_hour or extra:
+            described = described or f"{mm_per_hour:g} mm/h extra rain"
+            self.log("what_if", f"Simulated what-if: {described}", "warning")
         else:
             self.log("what_if", "What-if rain cleared")
+        self._update_flood()
+
+    def update_rain(self, scenario: Scenario) -> None:
+        """New observations for the same rain points (live mode)."""
+        self.scenario = scenario
+        if self.baseline:
+            self.baseline.scenario = scenario
         self._update_flood()
 
     # Ambulances

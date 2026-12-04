@@ -323,6 +323,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/weather": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Weather */
+        get: operations["weather_api_weather_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/weather/mode": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Weather Mode */
+        post: operations["weather_mode_api_weather_mode_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/weather/what-if": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What If */
+        post: operations["what_if_api_weather_what_if_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/weather/what-if/reset": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** What If Reset */
+        post: operations["what_if_reset_api_weather_what_if_reset_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -641,6 +709,14 @@ export interface components {
             /** Lon */
             lon: number;
         };
+        /** ModeRequest */
+        ModeRequest: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "replay" | "live";
+        };
         /** OutlookView */
         OutlookView: {
             /** Catchment Ratio */
@@ -918,6 +994,7 @@ export interface components {
             wards: {
                 [key: string]: number;
             };
+            weather: components["schemas"]["WeatherView"];
         };
         /** SnapshotMessage */
         SnapshotMessage: {
@@ -1027,6 +1104,70 @@ export interface components {
              * @enum {string}
              */
             effect: "close" | "slow";
+        };
+        /** WeatherMessage */
+        WeatherMessage: {
+            payload: components["schemas"]["WeatherView"];
+            /** Seq */
+            seq: number;
+            /** Simtime */
+            simTime: string;
+            /**
+             * Type
+             * @default weather
+             * @constant
+             */
+            type: "weather";
+            /**
+             * V
+             * @default 1
+             * @constant
+             */
+            v: 1;
+        };
+        /** WeatherView */
+        WeatherView: {
+            /** Available */
+            available: boolean;
+            /** Condition */
+            condition: string | null;
+            /** Humidity Percent */
+            humidity_percent: number | null;
+            /** Label */
+            label: string;
+            /** Last 24H Mm */
+            last_24h_mm: number | null;
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "replay" | "live";
+            /** Next 24H Mm */
+            next_24h_mm: number | null;
+            /** Next 6H Mm */
+            next_6h_mm: number | null;
+            /** Rain Rate Mm */
+            rain_rate_mm: number | null;
+            /** Source */
+            source: string;
+            /** Stale */
+            stale: boolean;
+            /** Temperature C */
+            temperature_c: number | null;
+            /** Updated */
+            updated: string | null;
+            /** What If */
+            what_if: string | null;
+            /** Wind Kmh */
+            wind_kmh: number | null;
+        };
+        /** WhatIfRequest */
+        WhatIfRequest: {
+            /**
+             * Preset
+             * @enum {string}
+             */
+            preset: "light" | "heavy" | "extreme" | "storm_2022";
         };
     };
     responses: never;
@@ -1508,6 +1649,112 @@ export interface operations {
                     "application/json": {
                         [key: string]: unknown;
                     };
+                };
+            };
+        };
+    };
+    weather_api_weather_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherView"];
+                };
+            };
+        };
+    };
+    weather_mode_api_weather_mode_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModeRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    what_if_api_weather_what_if_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WhatIfRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherView"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    what_if_reset_api_weather_what_if_reset_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WeatherView"];
                 };
             };
         };

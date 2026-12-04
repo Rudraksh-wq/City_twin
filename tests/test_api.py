@@ -10,14 +10,17 @@ from citycare.api import schemas
 from citycare.api.app import app, create_app
 from citycare.api.service import SimulationService
 from citycare.llm.provider import MockProvider
+from citycare.weather.provider import MockWeatherProvider
+from citycare.weather.service import WeatherService
 
 MESSAGE = TypeAdapter(schemas.ServerMessage)
 
 
 @pytest.fixture(scope="module")
-def client():
+def client(tmp_path_factory):
     """The app with the real twin; the test advances the clock itself."""
-    service = SimulationService(AgentRunner(MockProvider(), background=False))
+    weather = WeatherService(MockWeatherProvider(), tmp_path_factory.mktemp("w") / "weather.json")
+    service = SimulationService(AgentRunner(MockProvider(), background=False), weather=weather)
     with TestClient(create_app(service, tick=False)) as client:
         deadline = time.time() + 60
         while client.get("/api/health").json()["status"] != "ok":
@@ -97,6 +100,20 @@ def test_drafts_appear_after_approval(client):
 
     body = client.get("/api/drafts").json()
     assert body["prealerts"] and body["police"] and body["banner"].startswith("Draft only")
+
+
+def test_live_mode_and_what_if(client):
+    live = client.post("/api/weather/mode", json={"mode": "live"}).json()
+    state = client.get("/api/state").json()
+    assert live["mode"] == "live" and live["label"] == "Real (live weather)"
+    assert state["status"]["speed"] == 1 and state["scenario"]["key"] == "live"
+    assert client.post("/api/sim/speed", json={"speed": 60}).json()["status"]["speed"] == 1
+
+    wet = client.post("/api/weather/what-if", json={"preset": "extreme"}).json()
+    assert wet["label"] == "Simulated (what-if)" and wet["what_if"].startswith("Extreme")
+    assert client.post("/api/weather/what-if/reset").json()["what_if"] is None
+    assert client.post("/api/weather/mode", json={"mode": "replay"}).json()["mode"] == "replay"
+    assert client.get("/api/state").json()["status"]["speed"] == 30
 
 
 def test_static_layers(client):

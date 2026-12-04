@@ -12,6 +12,7 @@ import { Hospitals } from "./panels/Hospitals";
 import { ImpactPanel } from "./panels/ImpactPanel";
 import { PerfOverlay } from "./panels/PerfOverlay";
 import { Reports } from "./panels/Reports";
+import { WeatherPanel } from "./panels/WeatherPanel";
 
 const MapView = lazy(() => import("./map/MapView").then((m) => ({ default: m.MapView })));
 const RETRY_MS = 700;
@@ -43,7 +44,7 @@ function Dashboard() {
   const [store] = useState(() => new LiveStore());
   const view = useSyncExternalStore(store.subscribe, store.getView);
   const [problem, setProblem] = useState<string | null>(null);
-  const [tab, setTab] = useState<"hospitals" | "reports">("hospitals");
+  const [tab, setTab] = useState<"hospitals" | "reports" | "weather">("hospitals");
 
   useEffect(() => connect(socketUrl(), store), [store]);
 
@@ -73,8 +74,13 @@ function Dashboard() {
             {view.reports.some((r) => r.status === "pending") &&
               ` (${view.reports.filter((r) => r.status === "pending").length} new)`}
           </button>
+          <button aria-pressed={tab === "weather"} onClick={() => setTab("weather")}>
+            Weather
+          </button>
         </nav>
-        {tab === "hospitals" ? (
+        {tab === "weather" ? (
+          <WeatherPanel view={view} perform={perform} />
+        ) : tab === "hospitals" ? (
           <Hospitals hospitals={view.hospitals} />
         ) : (
           <Reports view={view} store={store} perform={perform} />

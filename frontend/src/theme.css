@@ -647,3 +647,33 @@ textarea {
 .draft .stale {
   color: var(--warning);
 }
+
+.what-if {
+  padding: 0 var(--space);
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.weather dl,
+.weather .block {
+  padding: var(--space);
+  border-bottom: 1px solid var(--border);
+}
+
+.weather dl div,
+.flood-row {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space);
+}
+
+.weather dt {
+  color: var(--text-secondary);
+}
+
+.weather .block {
+  display: grid;
+  gap: 4px;
+}

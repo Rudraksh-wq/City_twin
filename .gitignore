@@ -1,4 +1,6 @@
 # Secrets
+# Rewritten every ten minutes while the app runs
+data/cache/weather_live.json
 .env
 .env.*
 !.env.example

@@ -20,6 +20,8 @@ from citycare.drafts.models import Drafts
 from citycare.reports.desk import ReportError
 from citycare.reports.extract import samples
 from citycare.reports.models import ReportView
+from citycare.weather.models import WeatherView
+from citycare.weather.provider import WeatherError
 
 
 def create_app(service: SimulationService | None = None, tick: bool = True) -> FastAPI:
@@ -31,6 +33,7 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
         tasks = [asyncio.create_task(service.load())]
         if tick:
             tasks.append(asyncio.create_task(service.loop()))
+            tasks.append(asyncio.create_task(service.weather_loop()))
         yield
         for task in tasks:
             task.cancel()
@@ -55,6 +58,10 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
     @app.exception_handler(ReportError)
     async def bad_report(_: Request, error: ReportError) -> JSONResponse:
         return JSONResponse({"detail": str(error)}, status_code=409)
+
+    @app.exception_handler(WeatherError)
+    async def no_weather(_: Request, error: WeatherError) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=503)
 
     @app.get("/api/health", response_model=schemas.Health)
     async def health() -> schemas.Health:
@@ -136,6 +143,22 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
         """Text for a coordinator to copy or download. Nothing here sends anything."""
         service.ready()
         return service.drafts
+
+    @app.get("/api/weather", response_model=WeatherView)
+    async def weather() -> WeatherView:
+        return service.weather_view()
+
+    @app.post("/api/weather/mode", response_model=WeatherView)
+    async def weather_mode(request: schemas.ModeRequest) -> WeatherView:
+        return await service.set_mode(request.mode)
+
+    @app.post("/api/weather/what-if", response_model=WeatherView)
+    async def what_if(request: schemas.WhatIfRequest) -> WeatherView:
+        return service.set_what_if(request.preset)
+
+    @app.post("/api/weather/what-if/reset", response_model=WeatherView)
+    async def what_if_reset() -> WeatherView:
+        return service.set_what_if(None)
 
     @app.get("/api/wards")
     async def wards() -> dict:

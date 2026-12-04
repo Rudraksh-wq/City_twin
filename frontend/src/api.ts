@@ -1,4 +1,4 @@
-import type { Ack, Health, Report, Speed } from "./contract/types";
+import type { Ack, Health, Preset, Report, Speed, Weather } from "./contract/types";
 
 const API_URL: string = import.meta.env.VITE_API_URL ?? "";
 
@@ -51,5 +51,8 @@ export const actions = {
     post<Report>(`/api/reports/${id}/locate`, { lon, lat }),
   verify: (id: string, candidate: string, effect: "close" | "slow") =>
     post<Report>(`/api/reports/${id}/verify`, { candidate_id: candidate, effect }),
+  mode: (mode: Weather["mode"]) => post<Weather>("/api/weather/mode", { mode }),
+  whatIf: (preset: Preset) => post<Weather>("/api/weather/what-if", { preset }),
+  resetWhatIf: () => post<Weather>("/api/weather/what-if/reset"),
   reject: (id: string) => post<Report>(`/api/reports/${id}/reject`),
 };
