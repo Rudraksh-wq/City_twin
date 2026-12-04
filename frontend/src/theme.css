@@ -518,3 +518,94 @@ button.primary {
   top: 56px;
   font-family: var(--font-mono);
 }
+
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space);
+  min-height: 0;
+}
+
+.sidebar .panel {
+  flex: 1;
+}
+
+.tabs {
+  display: flex;
+  gap: var(--space);
+}
+
+.tabs button {
+  flex: 1;
+  justify-content: center;
+}
+
+.tabs button[aria-pressed="true"] {
+  border-color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.report-form {
+  display: grid;
+  gap: var(--space);
+  padding: var(--space);
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  font: 14px var(--font-sans), "Noto Sans Kannada";
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: var(--space);
+}
+
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.samples button {
+  font-size: 12px;
+}
+
+[lang="kn"] {
+  font-family: "Noto Sans Kannada", var(--font-sans);
+}
+
+.report {
+  display: grid;
+  gap: 4px;
+  padding: var(--space);
+  border-top: 1px solid var(--border);
+  border-left: 2px solid var(--warning);
+}
+
+.report.verified {
+  border-left-color: var(--critical);
+}
+
+.report.rejected {
+  border-left-color: var(--border);
+  color: var(--text-secondary);
+}
+
+.candidate {
+  display: flex;
+  gap: var(--space);
+  font-size: 12px;
+}
+
+.candidate span span {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}

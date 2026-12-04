@@ -70,6 +70,21 @@ def test_socket_sends_snapshot_ticks_and_a_recommendation_then_approves(client):
     assert client.post(f"/api/recommendations/{recommendation['id']}/approve").status_code == 404
 
 
+def test_report_changes_nothing_until_verified(client):
+    client.post("/api/sim/reset")
+    sample = client.get("/api/reports/samples").json()[1]
+    view = client.post("/api/reports", json={"text": sample["text"], "channel": "app"}).json()
+
+    assert view["status"] == "pending" and not client.service.engine.reported
+    assert client.post("/api/reports", json={"text": "x", "channel": "sms"}).status_code == 422
+    choice = {"candidate_id": view["candidates"][0]["id"], "effect": "close"}
+    verified = client.post(f"/api/reports/{view['id']}/verify", json=choice).json()
+    assert verified["status"] == "verified" and client.service.engine.reported
+    assert client.post(f"/api/reports/{view['id']}/reject").status_code == 409
+    assert client.post("/api/reports/NOPE/reject").status_code == 404
+    assert client.get("/api/state").json()["reports"][0]["id"] == view["id"]
+
+
 def test_static_layers(client):
     assert len(client.get("/api/wards").json()["features"]) == 39
     assert len(client.get("/api/roads").json()["lines"]) > 15_000

@@ -16,6 +16,9 @@ from citycare import __version__
 from citycare.api import schemas
 from citycare.api.service import NotReady, SimulationService, UnknownRecommendation
 from citycare.config import ROOT, get_settings
+from citycare.reports.desk import ReportError
+from citycare.reports.extract import samples
+from citycare.reports.models import ReportView
 
 
 def create_app(service: SimulationService | None = None, tick: bool = True) -> FastAPI:
@@ -47,6 +50,10 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
     @app.exception_handler(NotReady)
     async def not_ready(_: Request, __: NotReady) -> JSONResponse:
         return JSONResponse({"detail": "The twin is still loading"}, status_code=503)
+
+    @app.exception_handler(ReportError)
+    async def bad_report(_: Request, error: ReportError) -> JSONResponse:
+        return JSONResponse({"detail": str(error)}, status_code=409)
 
     @app.get("/api/health", response_model=schemas.Health)
     async def health() -> schemas.Health:
@@ -90,6 +97,38 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
             return service.approve(recommendation_id)
         except UnknownRecommendation:
             raise HTTPException(404, "That recommendation is no longer open") from None
+
+    @app.get("/api/reports/samples", response_model=list[schemas.SampleReport])
+    async def report_samples() -> list[dict]:
+        fields = ("id", "label", "language", "text")
+        return [{k: s[k] for k in fields} for s in samples()]
+
+    @app.get("/api/reports", response_model=list[ReportView])
+    async def reports() -> list[ReportView]:
+        service.ready()
+        return service.desk.listing()
+
+    @app.post("/api/reports", response_model=ReportView)
+    async def submit_report(request: schemas.ReportRequest) -> ReportView:
+        return await service.submit_report(request.text)
+
+    def known(action):
+        try:
+            return action()
+        except KeyError:
+            raise HTTPException(404, "No such report") from None
+
+    @app.post("/api/reports/{report_id}/locate", response_model=ReportView)
+    async def locate_report(report_id: str, request: schemas.LocateRequest) -> ReportView:
+        return known(lambda: service.locate_report(report_id, request.lon, request.lat))
+
+    @app.post("/api/reports/{report_id}/verify", response_model=ReportView)
+    async def verify_report(report_id: str, request: schemas.VerifyRequest) -> ReportView:
+        return known(lambda: service.verify_report(report_id, request.candidate_id, request.effect))
+
+    @app.post("/api/reports/{report_id}/reject", response_model=ReportView)
+    async def reject_report(report_id: str) -> ReportView:
+        return known(lambda: service.reject_report(report_id))
 
     @app.get("/api/wards")
     async def wards() -> dict:

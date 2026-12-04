@@ -6,7 +6,7 @@ import type { FeatureCollection } from "geojson";
 import maplibregl, { type StyleSpecification } from "maplibre-gl";
 import { useEffect, useRef, useState } from "react";
 
-import { getJson } from "../api";
+import { actions, getJson } from "../api";
 import { perf } from "../live/perf";
 import type { LiveStore } from "../live/store";
 import { buildLayers, type Backdrop, type RoadLine } from "./layers";
@@ -43,6 +43,7 @@ function tooltip({ object, layer }: PickingInfo) {
   if (!object || !layer) return null;
   let text: string | null = null;
   if (layer.id === "hospitals") text = object.name;
+  if (layer.id === "report-marks") text = `${object.report.id}: ${object.report.status}`;
   if (layer.id === "flood-points") text = `${object.name}: ${object.status}`;
   if (layer.id === "ambulances") {
     text = `${object.view.id}: ${String(object.view.status).replaceAll("_", " ")}`;
@@ -65,6 +66,18 @@ export function MapView({ store }: { store: LiveStore }) {
     });
     const overlay = new MapboxOverlay({ layers: [], getTooltip: tooltip });
     map.addControl(overlay);
+    map.on("click", (event) => {
+      const report = store.picking;
+      if (!report) return;
+      store.pick(null);
+      actions
+        .locate(report, event.lngLat.lng, event.lngLat.lat)
+        .then((found) => {
+          store.upsert(found);
+          store.select(found.id, "manual");
+        })
+        .catch(() => store.pick(report));
+    });
     const backdrop: Backdrop = { wards: null, roads: null };
     const colours = palette();
     let frame = 0;

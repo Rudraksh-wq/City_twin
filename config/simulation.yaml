@@ -33,6 +33,7 @@ engine:                          # live simulation (all assumptions)
   background_icu_share: 0.1      # share of walk-in admissions needing ICU
   divert_fraction: 0.5           # share of a relieved hospital's arrivals an approved plan redirects
   divert_max_extra_minutes: 4     # an ambulance is not sent further than this to relieve a hospital
+  verified_slow_factor: 0.4      # speed kept on a road a coordinator marks as slow
   receiver_ceiling: 0.92         # redirected patients only go where occupancy is below this
   analysis_trees_per_tick: 2     # shortest-path trees computed per tick after roads change
   analysis_interval_ticks: 20    # how often hospital outlooks are refreshed

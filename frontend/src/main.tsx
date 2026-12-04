@@ -1,6 +1,7 @@
 import "@fontsource/ibm-plex-mono/400.css";
 import "@fontsource/ibm-plex-sans/400.css";
 import "@fontsource/ibm-plex-sans/600.css";
+import "@fontsource/noto-sans-kannada/400.css";
 import "./theme.css";
 
 import { StrictMode } from "react";

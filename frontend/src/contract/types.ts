@@ -16,6 +16,9 @@ export type Impact = Schemas["Impact"];
 export type Scenario = Schemas["ScenarioView"];
 export type SimStatus = Schemas["SimStatus"];
 export type Recommendation = Schemas["Recommendation"];
+export type Report = Schemas["ReportView"];
+export type Candidate = Schemas["Candidate"];
+export type SampleReport = Schemas["SampleReport"];
 export type Speed = SimStatus["speed"];
 
 export type ServerMessage =
@@ -23,4 +26,5 @@ export type ServerMessage =
   | Schemas["TickMessage"]
   | Schemas["EventMessage"]
   | Schemas["RecommendationMessage"]
-  | Schemas["AckMessage"];
+  | Schemas["AckMessage"]
+  | Schemas["ReportMessage"];

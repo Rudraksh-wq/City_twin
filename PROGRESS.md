@@ -37,6 +37,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Later (feature 19): which event to replay (default Sept 2022).
 
 ## Decisions and notes
+- Feature 15: reports are placed by code (reports/gazetteer.py) using flood points, OSM road and landmark names including name:kn, hospitals and wards. Offline translation exists only for the samples. OSM name:kn tags contain some errors.
 - Feature 9: demand assumptions were changed to make a few-hour storm visible (24 h stay, 75% typical occupancy, 0.7 rain uplift, 6 min gravity, 1.1 calls per 100k per hour). Sept 2022 replay now starts at 15:00 and covers 8 rain hours. Told the user.
 - Plan benefit over 20 seeds (docs/SIMULATION.md): approved at first closure saves 4.3 min on average (worse in 3 runs); approved at first hidden surge 0.8 min. Feature 19 must choose the timing and never fake the figure.
 - Engine API for features 12 and 13: step(seconds), snapshot(), propose_plan(), apply_plan(), close_road(), set_what_if(), impact().
