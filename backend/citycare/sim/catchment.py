@@ -26,7 +26,9 @@ def catchments(
     residents count for no hospital."""
     nodes, residents = points
     seconds = np.array([router.tree(h, towards=True)[0][nodes] for h in hospital_nodes])
-    pull = np.asarray(beds, dtype=float)[:, None] * np.exp(-seconds / (gravity_minutes * 60))
+    seconds *= -1.0 / (gravity_minutes * 60)
+    pull = np.exp(seconds, out=seconds)  # in place: this runs on the tick loop
+    pull *= np.asarray(beds, dtype=float)[:, None]
     total = pull.sum(axis=0)
-    share = np.divide(pull, total, out=np.zeros_like(pull), where=total > 0)
-    return share @ residents
+    per_pull = np.divide(residents, total, out=np.zeros_like(total), where=total > 0)
+    return pull @ per_pull
