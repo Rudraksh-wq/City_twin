@@ -56,7 +56,7 @@ machine, scripted demo at 30x.
 | --- | --- |
 | Startup under 5 s | 3.4 s to load the twin |
 | Compute per tick under 15 ms | mean 2 to 7 ms; about 1 to 3% of ticks go over; worst 31 ms live, while a plan is being built on another thread |
-| Message under 20 KB | ticks: mean 1.4 KB, worst 8.8 KB. Full snapshot (on connect): 24 KB of JSON at the start and 63 KB at the end, sent with permessage-deflate, about 5 KB and 13 KB compressed |
+| Message under 20 KB on the wire | see below |
 | Map at 60 fps | 71 to 72 fps with GPU rendering; much slower with software rendering |
 
 On battery with the processor throttled, everything ran 4 to 5 times slower (startup 19 s, plan
@@ -64,6 +64,25 @@ build about 1 s) and the browser test timed out. Plug in for a demo.
 
 The scripted demo hands over a finished plan a fixed 25 ticks after asking for it, so the run is
 the same each time. If planning takes longer than that, the twin waits.
+
+## Socket message sizes
+
+Counted on a real socket by `tests/test_wire.py` (a proxy between server and client), through one
+whole scripted demo and a reconnect at its end. The test fails if any message exceeds 20 KB.
+
+| Message | Largest on the wire | Largest as JSON |
+| --- | --- | --- |
+| Starting snapshot | 1.2 KB | 6.0 KB |
+| Snapshot on reconnect at the end | 5.6 KB | 24.2 KB |
+| Tick | 1.6 KB | 6.7 KB |
+| Drafts | 1.7 KB | 11.8 KB |
+| Citizen report | 1.5 KB | 6.2 KB |
+
+Before this change (2026-12-04, measured by deflating the JSON): starting snapshot 24.2 KB of JSON,
+5.1 KB deflated; at the end 63.0 KB and 13.8 KB. Hospital and flood-point details and flood road
+lines are now served once by `GET /api/static` (42 KB, 8 KB gzipped). Ward boundaries are 101 KB
+gzipped and the offline road lines 270 KB gzipped, loaded only when needed. All three carry an ETag.
+MessagePack was measured and rejected: deflated, the end snapshot was 9.2 KB against 5.7 KB for JSON.
 
 ## Emergency room view
 

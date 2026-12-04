@@ -810,3 +810,7 @@ textarea {
   background: none;
   border: 0;
 }
+
+.perf {
+  max-width: 380px;
+}

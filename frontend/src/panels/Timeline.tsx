@@ -5,10 +5,11 @@ const BEFORE = 6;
 const AFTER = 14;
 const HEIGHT = 40;
 
-/** Hourly rain averaged over the sampled points. */
-export function meanRain(rain: Scenario["rain"]): number[] {
-  const series = Object.values(rain);
-  return series[0]?.map((_, i) => series.reduce((sum, s) => sum + s[i], 0) / series.length) ?? [];
+const HOUR_MS = 3_600_000;
+
+/** The local time `index` hours after `first`, both as "2022-09-04T15:00". */
+export function hourAt(first: string, index: number): string {
+  return new Date(Date.parse(`${first}Z`) + index * HOUR_MS).toISOString().slice(0, 16);
 }
 
 export function Timeline(props: {
@@ -17,7 +18,7 @@ export function Timeline(props: {
   startHour: number;
   label: string;
 }) {
-  const rain = meanRain(props.scenario.rain);
+  const rain = props.scenario.rain_mean;
   const first = Math.max(Math.floor(props.startHour) - BEFORE, 0);
   const shown = rain.slice(first, Math.floor(props.startHour) + AFTER);
   const wettest = Math.max(...shown, 0);
@@ -45,14 +46,14 @@ export function Timeline(props: {
             y={HEIGHT - (mm / peak) * HEIGHT}
             height={(mm / peak) * HEIGHT}
           >
-            <title>{`${stamp(props.scenario.hours[first + i])}: ${mm.toFixed(1)} mm`}</title>
+            <title>{`${stamp(hourAt(props.scenario.first_hour, first + i))}: ${mm.toFixed(1)} mm`}</title>
           </rect>
         ))}
         <line className="cursor" x1={cursor} x2={cursor} y1={0} y2={HEIGHT} />
       </svg>
       <div className="axis">
-        <span>{stamp(props.scenario.hours[first])}</span>
-        <span>{stamp(props.scenario.hours[first + shown.length - 1])}</span>
+        <span>{stamp(hourAt(props.scenario.first_hour, first))}</span>
+        <span>{stamp(hourAt(props.scenario.first_hour, first + shown.length - 1))}</span>
       </div>
     </figure>
   );
