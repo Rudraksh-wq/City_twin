@@ -34,7 +34,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [ ] 22 docs/final
 
 ## Waiting on me
-- Later (feature 19): which event to replay (default Sept 2022).
+- Asked 2026-12-04: "Which event should the demo replay: 5 Sept 2022 (ORR/Bellandur) or May 2025 (Silk Board)? Default Sept 2022." And: "May the demo script approve twice (when roads first close, then after the hidden-surge alert)?" Proposed: yes.
 
 ## Decisions and notes
 - Feature 15: reports are placed by code (reports/gazetteer.py) using flood points, OSM road and landmark names including name:kn, hospitals and wards. Offline translation exists only for the samples. OSM name:kn tags contain some errors.
