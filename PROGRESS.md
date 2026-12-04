@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 20 perf/demo-polish)
+- Current feature: none (last merged: 21 feat/er-zoom)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 20 perf/demo-polish (PR #21)
-- **Next step: feature 21 feat/er-zoom (stretch), then 22 docs/final**
+- Last completed step: merged 21 feat/er-zoom (PR #22)
+- **Next step: feature 22 docs/final**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -30,7 +30,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 18 feat/integration-e2e (PR #19)
 - [x] 19 feat/demo-scenario (PR #20)
 - [x] 20 perf/demo-polish (PR #21)
-- [ ] 21 feat/er-zoom
+- [x] 21 feat/er-zoom (PR #22)
 - [ ] 22 docs/final
 
 ## Waiting on me
@@ -84,6 +84,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 21 feat/er-zoom (PR #22)
 - 2026-12-04: merged 20 perf/demo-polish (PR #21)
 - 2026-12-04: merged 19 feat/demo-scenario (PR #20)
 - 2026-12-04: merged 18 feat/integration-e2e (PR #19)
