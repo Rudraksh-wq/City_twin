@@ -8,6 +8,8 @@ from collections import deque
 
 from citycare.agents.models import Recommendation
 from citycare.agents.runner import AgentRunner
+from citycare.drafts.build import build_drafts, signature
+from citycare.drafts.models import Drafts
 from citycare.llm.provider import get_provider
 from citycare.reports.desk import ReportDesk
 from citycare.reports.gazetteer import Gazetteer, build_gazetteer
@@ -37,6 +39,8 @@ class SimulationService:
         self.world: World | None = None
         self.engine: Engine | None = None
         self.recommendation: Recommendation | None = None
+        self.drafts = Drafts()
+        self.drafts_key: tuple = ()
         self.running = False
         self.speed = DEFAULT_SPEED
         self.seq = 0
@@ -59,6 +63,7 @@ class SimulationService:
         self.engine = engine
         self.runner.reset()
         self.recommendation = None
+        self.drafts, self.drafts_key = Drafts(), ()
 
     async def load(self) -> None:
         try:
@@ -104,6 +109,7 @@ class SimulationService:
             "status": self.status(),
             "recommendation": recommendation.model_dump() if recommendation else None,
             "reports": [r.model_dump() for r in self.desk.listing()],
+            "drafts": self.drafts.model_dump(),
         }
 
     def broadcast(self, kind: str, payload: dict) -> None:
@@ -136,6 +142,14 @@ class SimulationService:
         engine = self.ready()
         self.runner.observe(engine, events)
         self.collect()
+        self.refresh_drafts()
+
+    def refresh_drafts(self) -> None:
+        engine = self.ready()
+        key = signature(engine)
+        if key != self.drafts_key:
+            self.drafts_key, self.drafts = key, build_drafts(engine)
+            self.broadcast("drafts", self.drafts.model_dump(mode="json"))
 
     def collect(self) -> None:
         if recommendation := self.runner.poll():

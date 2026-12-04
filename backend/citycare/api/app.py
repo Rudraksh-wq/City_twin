@@ -16,6 +16,7 @@ from citycare import __version__
 from citycare.api import schemas
 from citycare.api.service import NotReady, SimulationService, UnknownRecommendation
 from citycare.config import ROOT, get_settings
+from citycare.drafts.models import Drafts
 from citycare.reports.desk import ReportError
 from citycare.reports.extract import samples
 from citycare.reports.models import ReportView
@@ -129,6 +130,12 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
     @app.post("/api/reports/{report_id}/reject", response_model=ReportView)
     async def reject_report(report_id: str) -> ReportView:
         return known(lambda: service.reject_report(report_id))
+
+    @app.get("/api/drafts", response_model=Drafts)
+    async def drafts() -> Drafts:
+        """Text for a coordinator to copy or download. Nothing here sends anything."""
+        service.ready()
+        return service.drafts
 
     @app.get("/api/wards")
     async def wards() -> dict:

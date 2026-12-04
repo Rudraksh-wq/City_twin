@@ -156,8 +156,13 @@ class Engine:
 
     @property
     def clock(self) -> str:
+        return self.clock_at(self.time_s)
+
+    def clock_at(self, sim_seconds: float) -> str:
+        """The replay clock at a moment of simulated time."""
         start = datetime.fromisoformat(self.scenario.hours[0])
-        return (start + timedelta(hours=self.rain_hour)).isoformat(timespec="minutes")
+        hours = self.scenario.rain_hour(sim_seconds)
+        return (start + timedelta(hours=hours)).isoformat(timespec="minutes")
 
     def station_rain(self, station: str) -> float:
         """Rain in the flood window, including any what-if rain."""

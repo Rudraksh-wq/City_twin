@@ -5,6 +5,7 @@ import { connect } from "./live/connection";
 import { LiveStore } from "./live/store";
 import { Controls } from "./panels/Controls";
 import { Decision } from "./panels/Decision";
+import { DraftsPanel } from "./panels/DraftsPanel";
 import { Feed } from "./panels/Feed";
 import { Header } from "./panels/Header";
 import { Hospitals } from "./panels/Hospitals";
@@ -93,6 +94,7 @@ function Dashboard() {
           status={view.status}
           onApprove={(id) => perform(actions.approve(id))}
         />
+        {view.status.plan_approved && view.drafts && <DraftsPanel drafts={view.drafts} />}
         <ImpactPanel impact={view.impact} status={view.status} />
         <Feed events={view.events} />
       </aside>

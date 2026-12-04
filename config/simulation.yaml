@@ -34,10 +34,11 @@ engine:                          # live simulation (all assumptions)
   divert_fraction: 0.5           # share of a relieved hospital's arrivals an approved plan redirects
   divert_max_extra_minutes: 4     # an ambulance is not sent further than this to relieve a hospital
   verified_slow_factor: 0.4      # speed kept on a road a coordinator marks as slow
+  capacity_stale_seconds: 900    # a bed figure older than this gets a warning in drafts
   receiver_ceiling: 0.92         # redirected patients only go where occupancy is below this
   analysis_trees_per_tick: 2     # shortest-path trees computed per tick after roads change
   analysis_interval_ticks: 20    # how often hospital outlooks are refreshed
-  call_types:
-    cardiac: {share: 0.2, icu: 0.6, accepts: [hospital, other, cardiac]}
-    trauma: {share: 0.3, icu: 0.3, accepts: [hospital, other, trauma, neuro]}
-    general: {share: 0.5, icu: 0.05, accepts: [hospital, other]}
+  call_types:    # capability is the wording used in pre-alert drafts
+    cardiac: {share: 0.2, icu: 0.6, accepts: [hospital, other, cardiac], capability: Cardiac emergency care}
+    trauma: {share: 0.3, icu: 0.3, accepts: [hospital, other, trauma, neuro], capability: Trauma and emergency care}
+    general: {share: 0.5, icu: 0.05, accepts: [hospital, other], capability: General emergency care}

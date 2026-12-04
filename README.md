@@ -42,3 +42,9 @@ Map data (c) OpenStreetMap contributors, ODbL.
 `?basemap=offline` to draw the map from cached roads only.
 
 ![Dashboard during the replay](docs/screenshots/dashboard.png)
+
+## Drafts
+
+After a plan is approved the dashboard prepares hospital pre-alert and traffic-police corridor
+drafts to copy or download. Nothing is sent. Signal holds and real delivery need an operational
+partner, and Bengaluru already has work of that kind that this project does not connect to.
