@@ -1,0 +1,17 @@
+{
+  "data": "synthetic",
+  "samples": 12000,
+  "test_samples": 2400,
+  "horizon_hours": 4,
+  "seed": 20220905,
+  "model": {
+    "mae": 0.02312,
+    "rmse": 0.03341,
+    "r2": 0.9556
+  },
+  "baseline_no_change": {
+    "mae": 0.04142,
+    "rmse": 0.06116,
+    "r2": 0.8512
+  }
+}
