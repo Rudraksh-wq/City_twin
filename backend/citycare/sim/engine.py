@@ -818,6 +818,7 @@ class Engine:
             "scenario": {
                 "key": self.scenario.key,
                 "label": self.scenario.label,
+                "caption": self.scenario.caption,
                 "duration_s": self.scenario.duration_seconds,
                 "hours": self.scenario.hours,
                 "start_hour": self.scenario.start_index,

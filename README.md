@@ -24,6 +24,18 @@ npm run dev        # or: make dev
 The backend runs on http://localhost:8000 and the dashboard on http://localhost:5173.
 No API key is needed; copy `.env.example` to `.env` only if you want to use a real provider.
 
+## Demo
+
+```sh
+make demo          # or: npm run demo
+```
+
+Starts both servers, opens the browser and replays 5 Sept 2022 in about 90 seconds with the mock
+model. A script acts as the coordinator: it approves the first plan, files a Kannada report from
+Bellandur, verifies it, then approves again after the hidden-surge warning. Add `--offline`
+(`uv run python scripts/run_demo.py --offline`) to draw the map without online tiles.
+`uv run python scripts/demo_report.py` prints the same run as text.
+
 ## Tests
 
 ```sh

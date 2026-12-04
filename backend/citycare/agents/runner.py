@@ -13,6 +13,7 @@ from citycare.sim.state import Plan
 log = logging.getLogger(__name__)
 
 QUIET_SECONDS = 240  # simulated time between recommendations of equal or lower urgency
+DELIVERY_TICKS = 10  # a running twin receives a result exactly this many ticks after asking
 
 
 def situation_of(engine: Engine, trigger: Trigger) -> Situation:
@@ -53,6 +54,7 @@ class AgentRunner:
 
     def reset(self) -> None:
         self._future: Future | None = None
+        self._asked_tick = 0
         self._waiting: dict[Trigger, dict] = {}
         self._last: tuple[float, int] | None = None
         self.plans: dict[str, Plan] = {}
@@ -79,15 +81,25 @@ class AgentRunner:
         }
         self._waiting.clear()
         self._last = (engine.time_s, urgency)
+        self._asked_tick = engine.ticks
         if self._pool:
             self._future = self._pool.submit(self.graph.invoke, state)
         else:
             self._future = Future()
             self._future.set_result(self.graph.invoke(state))
 
-    def poll(self) -> Recommendation | None:
-        """The finished recommendation, once."""
-        if not (self._future and self._future.done()):
+    def poll(self, tick: int | None = None) -> Recommendation | None:
+        """The finished recommendation, once.
+
+        With the current tick of a running twin, delivery happens at a fixed tick (waiting for
+        the worker if it must), so a replay does not depend on thread timing. Without it, as when
+        the twin is paused, a result is handed over as soon as it is ready.
+        """
+        if not self._future:
+            return None
+        if tick is None and not self._future.done():
+            return None
+        if tick is not None and tick - self._asked_tick < DELIVERY_TICKS:
             return None
         future, self._future = self._future, None
         try:

@@ -73,7 +73,7 @@ def rank(situation: Situation, plan: PlanSummary) -> list[Intervention]:
     if plan.relieve:
         names = [situation.hospital_names[i] for i in plan.relieve]
         outlook = "; ".join(
-            f"{s.name} predicted at {s.predicted_percent}% of beds in {situation.horizon_hours} h"
+            f"{s.name}: demand {s.predicted_percent}% of beds in {situation.horizon_hours} h"
             for s in situation.surges[:3]
         )
         found.append(

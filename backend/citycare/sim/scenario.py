@@ -16,9 +16,16 @@ class Scenario:
     rain_hours_per_sim_hour: float
     duration_seconds: float | None  # None runs without an end (live mode)
     points: dict[str, dict] | None = None  # rain point locations, if not the replay ones
+    caption: str = ""
 
     def rain_hour(self, sim_seconds: float) -> float:
         return self.start_index + sim_seconds / 3600 * self.rain_hours_per_sim_hour
+
+
+def _caption(key: str) -> str:
+    """The date and the reported rainfall total, with who reported it."""
+    event = load_config("rain_calibration")["events"][key]
+    return f"{event['label']}, {event['city_total_mm']:g} mm ({event['city_agency']})"
 
 
 def replay(key: str) -> Scenario:
@@ -34,4 +41,5 @@ def replay(key: str) -> Scenario:
         start_index=float(hours.index(spec["rain_start"])),
         rain_hours_per_sim_hour=spec["rain_hours"] / (spec["duration_seconds"] / 3600),
         duration_seconds=float(spec["duration_seconds"]),
+        caption=_caption(key),
     )

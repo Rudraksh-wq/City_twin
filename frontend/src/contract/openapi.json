@@ -1242,6 +1242,11 @@
             ],
             "title": "Scenario",
             "type": "string"
+          },
+          "scripted": {
+            "default": false,
+            "title": "Scripted",
+            "type": "boolean"
           }
         },
         "title": "RunRequest",
@@ -1283,6 +1288,10 @@
       "ScenarioView": {
         "additionalProperties": false,
         "properties": {
+          "caption": {
+            "title": "Caption",
+            "type": "string"
+          },
           "duration_s": {
             "anyOf": [
               {
@@ -1331,6 +1340,7 @@
         "required": [
           "key",
           "label",
+          "caption",
           "duration_s",
           "hours",
           "start_hour",
@@ -1355,6 +1365,10 @@
             "title": "Running",
             "type": "boolean"
           },
+          "scripted": {
+            "title": "Scripted",
+            "type": "boolean"
+          },
           "speed": {
             "enum": [
               1,
@@ -1370,7 +1384,8 @@
           "running",
           "speed",
           "finished",
-          "plan_approved"
+          "plan_approved",
+          "scripted"
         ],
         "title": "SimStatus",
         "type": "object"

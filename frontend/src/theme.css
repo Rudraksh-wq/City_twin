@@ -288,7 +288,7 @@ button.primary {
 }
 
 .decision {
-  max-height: 40vh;
+  max-height: 26vh;
 }
 
 .proposal {
@@ -609,13 +609,28 @@ textarea {
   gap: 4px;
 }
 
-.side > .feed {
-  flex: 1;
-  min-height: 96px;
+/* Impact is always shown whole; the other panels share what is left and scroll. */
+.side > .impact {
+  flex: none;
 }
 
-.drafts {
-  max-height: 36vh;
+.side > .decision {
+  flex: 0 1 auto;
+  min-height: 128px;
+}
+
+.side > .drafts {
+  flex: 1 1 0;
+  min-height: 210px;
+}
+
+.side > .feed {
+  flex: 1 1 0;
+  min-height: 72px;
+}
+
+.drafts .draft-banner {
+  flex: none;
 }
 
 .drafts .tabs,

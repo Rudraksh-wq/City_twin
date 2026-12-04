@@ -41,6 +41,7 @@ async function post<T = Ack>(path: string, body?: unknown): Promise<T> {
 
 export const actions = {
   run: () => post("/api/sim/run", { scenario: "sept_2022" }),
+  demo: () => post("/api/sim/run", { scenario: "sept_2022", scripted: true }),
   start: () => post("/api/sim/start"),
   pause: () => post("/api/sim/pause"),
   reset: () => post("/api/sim/reset"),

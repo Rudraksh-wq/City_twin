@@ -16,6 +16,8 @@ import { WeatherPanel } from "./panels/WeatherPanel";
 
 const MapView = lazy(() => import("./map/MapView").then((m) => ({ default: m.MapView })));
 const RETRY_MS = 700;
+const DEMO_DELAY_MS = 4000;
+const REPORT_LINGER_MS = 5000;
 
 type Backend = "checking" | "loading" | "up" | "down";
 
@@ -47,6 +49,30 @@ function Dashboard() {
   const [tab, setTab] = useState<"hospitals" | "reports" | "weather">("hospitals");
 
   useEffect(() => connect(socketUrl(), store), [store]);
+
+  // `make demo` opens the page with ?demo=1, which starts the scripted run once.
+  useEffect(() => {
+    if (!view.ready || !new URLSearchParams(window.location.search).has("demo")) return;
+    const timer = setTimeout(() => {
+      window.history.replaceState(null, "", window.location.pathname);
+      actions.demo().catch((error: Error) => setProblem(error.message));
+    }, DEMO_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [view.ready]);
+
+  // During the scripted demo, show the report while it is being handled.
+  const latest = view.reports[0];
+  const scripted = view.status.scripted;
+  useEffect(() => {
+    if (!scripted || !latest) return;
+    if (latest.status === "pending") {
+      setTab("reports");
+      store.select(latest.id);
+      return;
+    }
+    const timer = setTimeout(() => setTab("hospitals"), REPORT_LINGER_MS);
+    return () => clearTimeout(timer);
+  }, [scripted, latest?.id, latest?.status, store]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const perform = useCallback((action: Promise<unknown>) => {
     setProblem(null);
@@ -100,8 +126,8 @@ function Dashboard() {
           status={view.status}
           onApprove={(id) => perform(actions.approve(id))}
         />
-        {view.status.plan_approved && view.drafts && <DraftsPanel drafts={view.drafts} />}
         <ImpactPanel impact={view.impact} status={view.status} />
+        {view.status.plan_approved && view.drafts && <DraftsPanel drafts={view.drafts} />}
         <Feed events={view.events} />
       </aside>
       <Controls view={view} perform={perform} />
