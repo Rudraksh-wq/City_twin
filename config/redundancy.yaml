@@ -1,0 +1,4 @@
+# How access to a hospital is scored (our assumptions).
+approach_radius_m: 1500   # routes are counted from beyond this distance
+gate_radius_m: 150        # road nodes this close count as having arrived
+fragile_at_or_below: 2    # this many independent routes or fewer is fragile
