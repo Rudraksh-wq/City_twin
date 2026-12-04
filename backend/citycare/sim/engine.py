@@ -17,6 +17,7 @@ from citycare.data.paths import load_config, raw_path
 from citycare.sim import access, catchment, flood, optimizer, surge, travel
 from citycare.sim.demand import arrivals_per_hour, discharge_probability
 from citycare.sim.flood import Status
+from citycare.sim.planning import PlanInputs, build_plan
 from citycare.sim.redundancy import access_score
 from citycare.sim.scenario import Scenario
 from citycare.sim.state import AmbulanceState, Call, HospitalState, Plan
@@ -228,7 +229,7 @@ class Engine:
     def close_road(self, edges: list[int], source: str, name: str) -> None:
         """A closure that did not come from the rain model, such as a verified report."""
         self.reported.update(dict.fromkeys(edges, source))
-        self.log("road_closed", f"{name} closed: {source}", "critical", edges=edges)
+        self.log("road_closed", f"{name} closed: {source}", "critical", edges=edges, name=name)
         self._apply_roads()
 
     def set_what_if(self, mm_per_hour: float) -> None:
@@ -502,6 +503,10 @@ class Engine:
             self._analyse_catchments()
             self._analysis_stage = 0
 
+    @property
+    def analysing(self) -> bool:
+        return bool(self._analysis_queue) or self._analysis_stage != 0
+
     def finish_analysis(self) -> None:
         """Run any outstanding analysis now."""
         self._analysis_queue, self._analysis_stage = [], 0
@@ -556,27 +561,30 @@ class Engine:
 
     # Plans
 
-    def propose_plan(self) -> Plan:
+    def plan_inputs(self) -> PlanInputs:
         nodes, residents = self.demand
         weights = residents.copy()
         self._boost(weights, set(self.ward_lost))
         fleet = list(self.ambulances.values())
-        candidates = optimizer.candidate_sites(self.world.network, self.world.graph, self.nodes)
-        recommended = optimizer.recommend(
-            self.router, [self._start_node(a) for a in fleet], candidates, nodes, weights,
-            self.settings["optimizer"]["coverage_minutes"] * 60,
-        )  # fmt: skip
         flag = self.settings["surge"]["capacity_flag"]
-        relieve = [o.hospital_id for o in self.outlooks if o.hidden_surge or o.predicted >= flag]
-        return Plan(
-            id=f"P{self.ticks}",
-            sites={a.id: site for a, site in zip(fleet, recommended.sites, strict=True)},
-            divert=tuple(relieve),
-            covered_before=recommended.before.covered_share,
-            covered_after=recommended.after.covered_share,
-            mean_minutes_before=recommended.before.mean_minutes,
-            mean_minutes_after=recommended.after.mean_minutes,
+        return PlanInputs(
+            plan_id=f"P{self.ticks}",
+            router=self.router,
+            fleet=tuple(a.id for a in fleet),
+            positions=tuple(self._start_node(a) for a in fleet),
+            candidates=tuple(
+                optimizer.candidate_sites(self.world.network, self.world.graph, self.nodes)
+            ),
+            nodes=nodes,
+            weights=weights,
+            limit_seconds=self.settings["optimizer"]["coverage_minutes"] * 60,
+            relieve=tuple(
+                o.hospital_id for o in self.outlooks if o.hidden_surge or o.predicted >= flag
+            ),
         )
+
+    def propose_plan(self) -> Plan:
+        return build_plan(self.plan_inputs())
 
     def _fork(self) -> "Engine":
         """A silent copy of the run that never gets a plan."""
