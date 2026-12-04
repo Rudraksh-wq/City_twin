@@ -29,6 +29,7 @@ No API key is needed; copy `.env.example` to `.env` only if you want to use a re
 ```sh
 npm run test
 npm run lint
+npm --prefix frontend run e2e    # end to end; first: npx --prefix frontend playwright install chromium
 ```
 
 ## Data

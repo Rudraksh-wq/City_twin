@@ -16,6 +16,7 @@ const TILE_STYLE = "https://tiles.openfreemap.org/styles/dark";
 const STYLE_TIMEOUT_MS = 6000;
 const TILE_ERROR_LIMIT = 4;
 const FRAME_MS = 12;
+const SLOW_FRAME_MS = 50;
 
 function blankStyle(): StyleSpecification {
   const background = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
@@ -114,9 +115,15 @@ export function MapView({ store }: { store: LiveStore }) {
       .catch(() => undefined);
 
     let drawn = 0;
+    let previous = 0;
+    let gap = 16; // smoothed time between animation frames
     const draw = (now: number) => {
-      // Redraw at most about 60 times a second, whatever the display refresh rate.
-      if (now - drawn >= FRAME_MS) {
+      if (previous) gap += (Math.min(now - previous, 1000) - gap) * 0.1;
+      previous = now;
+      // About 60 redraws a second at most, and far fewer on a machine that cannot keep up,
+      // so that messages and clicks are still handled.
+      const wait = gap > SLOW_FRAME_MS ? Math.min(gap * 4, 1000) : FRAME_MS;
+      if (now - drawn >= wait) {
         drawn = now;
         perf.frame(now);
         overlay.setProps({ layers: buildLayers(store, backdrop, colours, now) });

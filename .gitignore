@@ -25,6 +25,7 @@ frontend/coverage/
 *.tsbuildinfo
 playwright-report/
 test-results/
+playwright-report/
 
 # OSMnx HTTP cache at the repo root (data/cache/ is committed on purpose)
 /cache/

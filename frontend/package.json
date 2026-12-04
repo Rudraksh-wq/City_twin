@@ -7,7 +7,8 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "test": "vitest run",
-    "gen:types": "uv run --directory .. python scripts/export_openapi.py && openapi-typescript src/contract/openapi.json -o src/contract/schema.d.ts"
+    "gen:types": "uv run --directory .. python scripts/export_openapi.py && openapi-typescript src/contract/openapi.json -o src/contract/schema.d.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@deck.gl/core": "^9.4.2",
