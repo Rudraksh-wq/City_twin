@@ -584,7 +584,37 @@
         "title": "EventView",
         "type": "object"
       },
-      "FloodPointView": {
+      "FloodState": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mm_to_close": {
+            "title": "Mm To Close",
+            "type": "number"
+          },
+          "status": {
+            "enum": [
+              "normal",
+              "watch",
+              "closing",
+              "closed"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "status",
+          "mm_to_close"
+        ],
+        "title": "FloodState",
+        "type": "object"
+      },
+      "FloodStatic": {
         "additionalProperties": false,
         "properties": {
           "id": {
@@ -603,26 +633,8 @@
             "title": "Lon",
             "type": "number"
           },
-          "mm_to_close": {
-            "title": "Mm To Close",
-            "type": "number"
-          },
           "name": {
             "title": "Name",
-            "type": "string"
-          },
-          "rain_mm": {
-            "title": "Rain Mm",
-            "type": "number"
-          },
-          "status": {
-            "enum": [
-              "normal",
-              "watch",
-              "closing",
-              "closed"
-            ],
-            "title": "Status",
             "type": "string"
           },
           "threshold_mm": {
@@ -632,84 +644,13 @@
         },
         "required": [
           "id",
-          "status",
-          "rain_mm",
-          "mm_to_close",
           "name",
           "lat",
           "lon",
           "layer",
           "threshold_mm"
         ],
-        "title": "FloodPointView",
-        "type": "object"
-      },
-      "FloodRoads": {
-        "additionalProperties": false,
-        "properties": {
-          "points": {
-            "additionalProperties": {
-              "items": {
-                "items": {
-                  "maxItems": 2,
-                  "minItems": 2,
-                  "prefixItems": [
-                    {
-                      "type": "number"
-                    },
-                    {
-                      "type": "number"
-                    }
-                  ],
-                  "type": "array"
-                },
-                "type": "array"
-              },
-              "type": "array"
-            },
-            "title": "Points",
-            "type": "object"
-          }
-        },
-        "required": [
-          "points"
-        ],
-        "title": "FloodRoads",
-        "type": "object"
-      },
-      "FloodTick": {
-        "additionalProperties": false,
-        "properties": {
-          "id": {
-            "title": "Id",
-            "type": "string"
-          },
-          "mm_to_close": {
-            "title": "Mm To Close",
-            "type": "number"
-          },
-          "rain_mm": {
-            "title": "Rain Mm",
-            "type": "number"
-          },
-          "status": {
-            "enum": [
-              "normal",
-              "watch",
-              "closing",
-              "closed"
-            ],
-            "title": "Status",
-            "type": "string"
-          }
-        },
-        "required": [
-          "id",
-          "status",
-          "rain_mm",
-          "mm_to_close"
-        ],
-        "title": "FloodTick",
+        "title": "FloodStatic",
         "type": "object"
       },
       "HTTPValidationError": {
@@ -754,13 +695,9 @@
         "title": "Health",
         "type": "object"
       },
-      "HospitalTick": {
+      "HospitalState": {
         "additionalProperties": false,
         "properties": {
-          "capacity_updated_s": {
-            "title": "Capacity Updated S",
-            "type": "number"
-          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -777,13 +714,12 @@
         "required": [
           "id",
           "occupied_beds",
-          "occupied_icu",
-          "capacity_updated_s"
+          "occupied_icu"
         ],
-        "title": "HospitalTick",
+        "title": "HospitalState",
         "type": "object"
       },
-      "HospitalView": {
+      "HospitalStatic": {
         "additionalProperties": false,
         "properties": {
           "access_routes": {
@@ -797,10 +733,6 @@
           "capacity_source": {
             "title": "Capacity Source",
             "type": "string"
-          },
-          "capacity_updated_s": {
-            "title": "Capacity Updated S",
-            "type": "number"
           },
           "category": {
             "title": "Category",
@@ -826,20 +758,8 @@
             "title": "Name",
             "type": "string"
           },
-          "occupied_beds": {
-            "title": "Occupied Beds",
-            "type": "integer"
-          },
-          "occupied_icu": {
-            "title": "Occupied Icu",
-            "type": "integer"
-          },
           "total_beds": {
             "title": "Total Beds",
-            "type": "integer"
-          },
-          "turned_away": {
-            "title": "Turned Away",
             "type": "integer"
           }
         },
@@ -851,15 +771,11 @@
           "category",
           "total_beds",
           "icu_beds",
-          "occupied_beds",
-          "occupied_icu",
           "capacity_label",
           "capacity_source",
-          "access_routes",
-          "capacity_updated_s",
-          "turned_away"
+          "access_routes"
         ],
-        "title": "HospitalView",
+        "title": "HospitalStatic",
         "type": "object"
       },
       "Impact": {
@@ -988,50 +904,6 @@
         "title": "ModeRequest",
         "type": "object"
       },
-      "OutlookView": {
-        "additionalProperties": false,
-        "properties": {
-          "catchment_ratio": {
-            "title": "Catchment Ratio",
-            "type": "number"
-          },
-          "dry": {
-            "title": "Dry",
-            "type": "boolean"
-          },
-          "hidden_surge": {
-            "title": "Hidden Surge",
-            "type": "boolean"
-          },
-          "hospital_id": {
-            "title": "Hospital Id",
-            "type": "string"
-          },
-          "name": {
-            "title": "Name",
-            "type": "string"
-          },
-          "predicted": {
-            "title": "Predicted",
-            "type": "number"
-          },
-          "predicted_without_rerouting": {
-            "title": "Predicted Without Rerouting",
-            "type": "number"
-          }
-        },
-        "required": [
-          "hospital_id",
-          "name",
-          "catchment_ratio",
-          "predicted",
-          "predicted_without_rerouting",
-          "dry",
-          "hidden_surge"
-        ],
-        "title": "OutlookView",
-        "type": "object"
-      },
       "Perf": {
         "additionalProperties": false,
         "properties": {
@@ -1043,6 +915,22 @@
             "title": "Mean Ms",
             "type": "number"
           },
+          "snapshot_bytes": {
+            "title": "Snapshot Bytes",
+            "type": "integer"
+          },
+          "snapshot_wire_bytes": {
+            "title": "Snapshot Wire Bytes",
+            "type": "integer"
+          },
+          "tick_bytes": {
+            "title": "Tick Bytes",
+            "type": "integer"
+          },
+          "tick_wire_bytes": {
+            "title": "Tick Wire Bytes",
+            "type": "integer"
+          },
           "ticks": {
             "title": "Ticks",
             "type": "integer"
@@ -1051,7 +939,11 @@
         "required": [
           "ticks",
           "mean_ms",
-          "max_ms"
+          "max_ms",
+          "snapshot_bytes",
+          "snapshot_wire_bytes",
+          "tick_bytes",
+          "tick_wire_bytes"
         ],
         "title": "Perf",
         "type": "object"
@@ -1506,12 +1398,9 @@
             ],
             "title": "Duration S"
           },
-          "hours": {
-            "items": {
-              "type": "string"
-            },
-            "title": "Hours",
-            "type": "array"
+          "first_hour": {
+            "title": "First Hour",
+            "type": "string"
           },
           "key": {
             "title": "Key",
@@ -1521,15 +1410,12 @@
             "title": "Label",
             "type": "string"
           },
-          "rain": {
-            "additionalProperties": {
-              "items": {
-                "type": "number"
-              },
-              "type": "array"
+          "rain_mean": {
+            "items": {
+              "type": "number"
             },
-            "title": "Rain",
-            "type": "object"
+            "title": "Rain Mean",
+            "type": "array"
           },
           "start_hour": {
             "title": "Start Hour",
@@ -1545,9 +1431,9 @@
           "label",
           "caption",
           "duration_s",
-          "hours",
+          "first_hour",
           "start_hour",
-          "rain",
+          "rain_mean",
           "what_if_mm_per_hour"
         ],
         "title": "ScenarioView",
@@ -1607,6 +1493,179 @@
             "title": "Clock",
             "type": "string"
           },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/EventView"
+            },
+            "title": "Events",
+            "type": "array"
+          },
+          "flood": {
+            "items": {
+              "$ref": "#/components/schemas/FloodState"
+            },
+            "title": "Flood",
+            "type": "array"
+          },
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalState"
+            },
+            "title": "Hospitals",
+            "type": "array"
+          },
+          "impact": {
+            "$ref": "#/components/schemas/Impact"
+          },
+          "rain_hour": {
+            "title": "Rain Hour",
+            "type": "number"
+          },
+          "rain_mm": {
+            "title": "Rain Mm",
+            "type": "number"
+          },
+          "recommendation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Recommendation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "routes": {
+            "additionalProperties": {
+              "items": {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Routes",
+            "type": "object"
+          },
+          "scenario": {
+            "$ref": "#/components/schemas/ScenarioView"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SimStatus"
+          },
+          "time_s": {
+            "title": "Time S",
+            "type": "number"
+          },
+          "wards": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Wards",
+            "type": "object"
+          },
+          "weather": {
+            "$ref": "#/components/schemas/WeatherView"
+          }
+        },
+        "required": [
+          "scenario",
+          "status",
+          "time_s",
+          "clock",
+          "rain_hour",
+          "rain_mm",
+          "hospitals",
+          "ambulances",
+          "routes",
+          "flood",
+          "wards",
+          "events",
+          "impact",
+          "recommendation",
+          "weather"
+        ],
+        "title": "Snapshot",
+        "type": "object"
+      },
+      "SnapshotMessage": {
+        "additionalProperties": false,
+        "properties": {
+          "payload": {
+            "$ref": "#/components/schemas/Snapshot"
+          },
+          "seq": {
+            "title": "Seq",
+            "type": "integer"
+          },
+          "simTime": {
+            "title": "Simtime",
+            "type": "string"
+          },
+          "type": {
+            "const": "snapshot",
+            "default": "snapshot",
+            "title": "Type",
+            "type": "string"
+          },
+          "v": {
+            "const": 1,
+            "default": 1,
+            "title": "V",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seq",
+          "simTime",
+          "payload"
+        ],
+        "title": "SnapshotMessage",
+        "type": "object"
+      },
+      "SpeedRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "speed": {
+            "enum": [
+              1,
+              10,
+              30,
+              60
+            ],
+            "title": "Speed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "speed"
+        ],
+        "title": "SpeedRequest",
+        "type": "object"
+      },
+      "State": {
+        "additionalProperties": false,
+        "description": "The whole current state over HTTP. On the socket, drafts and reports follow the snapshot.",
+        "properties": {
+          "ambulances": {
+            "items": {
+              "$ref": "#/components/schemas/AmbulanceView"
+            },
+            "title": "Ambulances",
+            "type": "array"
+          },
+          "clock": {
+            "title": "Clock",
+            "type": "string"
+          },
           "drafts": {
             "$ref": "#/components/schemas/Drafts"
           },
@@ -1619,27 +1678,20 @@
           },
           "flood": {
             "items": {
-              "$ref": "#/components/schemas/FloodPointView"
+              "$ref": "#/components/schemas/FloodState"
             },
             "title": "Flood",
             "type": "array"
           },
           "hospitals": {
             "items": {
-              "$ref": "#/components/schemas/HospitalView"
+              "$ref": "#/components/schemas/HospitalState"
             },
             "title": "Hospitals",
             "type": "array"
           },
           "impact": {
             "$ref": "#/components/schemas/Impact"
-          },
-          "outlooks": {
-            "items": {
-              "$ref": "#/components/schemas/OutlookView"
-            },
-            "title": "Outlooks",
-            "type": "array"
           },
           "rain_hour": {
             "title": "Rain Hour",
@@ -1719,70 +1771,64 @@
           "routes",
           "flood",
           "wards",
-          "outlooks",
           "events",
           "impact",
           "recommendation",
+          "weather",
           "reports",
-          "drafts",
-          "weather"
+          "drafts"
         ],
-        "title": "Snapshot",
+        "title": "State",
         "type": "object"
       },
-      "SnapshotMessage": {
+      "StaticData": {
         "additionalProperties": false,
+        "description": "Served once over HTTP with an ETag, not over the socket.",
         "properties": {
-          "payload": {
-            "$ref": "#/components/schemas/Snapshot"
+          "flood_points": {
+            "items": {
+              "$ref": "#/components/schemas/FloodStatic"
+            },
+            "title": "Flood Points",
+            "type": "array"
           },
-          "seq": {
-            "title": "Seq",
-            "type": "integer"
+          "flood_roads": {
+            "additionalProperties": {
+              "items": {
+                "items": {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                "type": "array"
+              },
+              "type": "array"
+            },
+            "title": "Flood Roads",
+            "type": "object"
           },
-          "simTime": {
-            "title": "Simtime",
-            "type": "string"
-          },
-          "type": {
-            "const": "snapshot",
-            "default": "snapshot",
-            "title": "Type",
-            "type": "string"
-          },
-          "v": {
-            "const": 1,
-            "default": 1,
-            "title": "V",
-            "type": "integer"
+          "hospitals": {
+            "items": {
+              "$ref": "#/components/schemas/HospitalStatic"
+            },
+            "title": "Hospitals",
+            "type": "array"
           }
         },
         "required": [
-          "seq",
-          "simTime",
-          "payload"
+          "hospitals",
+          "flood_points",
+          "flood_roads"
         ],
-        "title": "SnapshotMessage",
-        "type": "object"
-      },
-      "SpeedRequest": {
-        "additionalProperties": false,
-        "properties": {
-          "speed": {
-            "enum": [
-              1,
-              10,
-              30,
-              60
-            ],
-            "title": "Speed",
-            "type": "integer"
-          }
-        },
-        "required": [
-          "speed"
-        ],
-        "title": "SpeedRequest",
+        "title": "StaticData",
         "type": "object"
       },
       "Tick": {
@@ -1801,35 +1847,20 @@
           },
           "flood": {
             "items": {
-              "$ref": "#/components/schemas/FloodTick"
+              "$ref": "#/components/schemas/FloodState"
             },
             "title": "Flood",
             "type": "array"
           },
           "hospitals": {
             "items": {
-              "$ref": "#/components/schemas/HospitalTick"
+              "$ref": "#/components/schemas/HospitalState"
             },
             "title": "Hospitals",
             "type": "array"
           },
           "impact": {
             "$ref": "#/components/schemas/Impact"
-          },
-          "outlooks": {
-            "anyOf": [
-              {
-                "items": {
-                  "$ref": "#/components/schemas/OutlookView"
-                },
-                "type": "array"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "default": null,
-            "title": "Outlooks"
           },
           "rain_hour": {
             "title": "Rain Hour",
@@ -2230,25 +2261,6 @@
         "summary": "Drafts"
       }
     },
-    "/api/flood-roads": {
-      "get": {
-        "description": "Static road geometry per flood point, fetched once by the map.",
-        "operationId": "flood_roads_api_flood_roads_get",
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/FloodRoads"
-                }
-              }
-            },
-            "description": "Successful Response"
-          }
-        },
-        "summary": "Flood Roads"
-      }
-    },
     "/api/health": {
       "get": {
         "operationId": "health_api_health_get",
@@ -2590,11 +2602,7 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Roads Api Roads Get",
-                  "type": "object"
-                }
+                "schema": {}
               }
             },
             "description": "Successful Response"
@@ -2759,7 +2767,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Snapshot"
+                  "$ref": "#/components/schemas/State"
                 }
               }
             },
@@ -2767,6 +2775,25 @@
           }
         },
         "summary": "State"
+      }
+    },
+    "/api/static": {
+      "get": {
+        "description": "Hospital and flood-point details and flood road lines, loaded once by the dashboard.",
+        "operationId": "static_api_static_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaticData"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Static"
       }
     },
     "/api/wards": {
@@ -2777,11 +2804,7 @@
           "200": {
             "content": {
               "application/json": {
-                "schema": {
-                  "additionalProperties": true,
-                  "title": "Response Wards Api Wards Get",
-                  "type": "object"
-                }
+                "schema": {}
               }
             },
             "description": "Successful Response"

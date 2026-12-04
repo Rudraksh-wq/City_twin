@@ -5,6 +5,8 @@ import type { Perf } from "../contract/types";
 import { perf } from "../live/perf";
 import type { LiveStore } from "../live/store";
 
+const kb = (bytes: number) => (bytes / 1024).toFixed(1);
+
 /** Development only. */
 export function PerfOverlay({ store }: { store: LiveStore }) {
   const [text, setText] = useState("");
@@ -14,7 +16,8 @@ export function PerfOverlay({ store }: { store: LiveStore }) {
         .then((p) =>
           setText(
             `${perf.fps} fps | tick ${p.mean_ms.toFixed(1)} ms, max ${p.max_ms.toFixed(1)} | ` +
-              `message ${(store.lastBytes / 1024).toFixed(1)} KB`,
+              `message ${kb(store.lastBytes)} KB | snapshot ${kb(p.snapshot_bytes)} KB, ` +
+              `${kb(p.snapshot_wire_bytes)} on wire | tick ${kb(p.tick_wire_bytes)} on wire`,
           ),
         )
         .catch(() => undefined);

@@ -1,17 +1,41 @@
-import type { ServerMessage } from "../contract/types";
+import { getJson } from "../api";
+import type { ServerMessage, StaticData } from "../contract/types";
 import type { LiveStore } from "./store";
 
 const FIRST_DELAY_MS = 500;
 const LONGEST_DELAY_MS = 8000;
 
-/** Keeps a socket open. Every new connection starts with a snapshot, which replaces all state. */
-export function connect(url: string, store: LiveStore, Socket = WebSocket): () => void {
+const staticData = () => getJson<StaticData>("/api/static");
+
+/**
+ * Keeps a socket open. Every new connection starts with a snapshot, which replaces all state.
+ * The unchanging details are fetched first; the browser revalidates them by ETag.
+ */
+export function connect(
+  url: string,
+  store: LiveStore,
+  Socket = WebSocket,
+  load: () => Promise<StaticData> = staticData,
+): () => void {
   let delay = FIRST_DELAY_MS;
-  let socket: WebSocket;
+  let socket: WebSocket | undefined;
   let retry: ReturnType<typeof setTimeout>;
   let stopped = false;
 
-  const open = () => {
+  const again = () => {
+    if (stopped) return;
+    store.setConnection("offline");
+    retry = setTimeout(() => void open(), delay);
+    delay = Math.min(delay * 2, LONGEST_DELAY_MS);
+  };
+
+  const open = async () => {
+    try {
+      store.setDetails(await load());
+    } catch {
+      return again();
+    }
+    if (stopped) return;
     socket = new Socket(url);
     socket.onmessage = (event) => {
       const text = String(event.data);
@@ -23,18 +47,13 @@ export function connect(url: string, store: LiveStore, Socket = WebSocket): () =
       }
       store.apply(message, performance.now(), text.length);
     };
-    socket.onclose = () => {
-      if (stopped) return;
-      store.setConnection("offline");
-      retry = setTimeout(open, delay);
-      delay = Math.min(delay * 2, LONGEST_DELAY_MS);
-    };
+    socket.onclose = again;
   };
 
-  open();
+  void open();
   return () => {
     stopped = true;
     clearTimeout(retry);
-    socket.close();
+    socket?.close();
   };
 }

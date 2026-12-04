@@ -1,6 +1,7 @@
 import { expect, test, vi } from "vitest";
 
-import type { ServerMessage, Snapshot, Tick } from "../contract/types";
+import type { ServerMessage, Snapshot, StaticData, Tick } from "../contract/types";
+import { hourAt } from "../panels/Timeline";
 import { connect } from "./connection";
 import { along, remaining } from "./geometry";
 import { LiveStore } from "./store";
@@ -23,9 +24,9 @@ const snapshot = {
     label: "L",
     caption: "L",
     duration_s: 10,
-    hours: [],
+    first_hour: "2022-09-04T00:00",
     start_hour: 0,
-    rain: {},
+    rain_mean: [],
     what_if_mm_per_hour: 0,
   },
   status: { running: true, speed: 30, finished: false, plan_approved: false, scripted: false },
@@ -43,17 +44,32 @@ const snapshot = {
   },
   flood: [],
   wards: {},
-  outlooks: [],
   events: [],
   impact,
   recommendation: null,
-  reports: [],
-  drafts: null,
   weather: null,
 } as unknown as Snapshot;
 
 const message = (type: string, payload: unknown) =>
   ({ v: 1, seq: 1, simTime: "", type, payload }) as ServerMessage;
+
+test("fixed details and current state are joined by id", () => {
+  const store = new LiveStore();
+  store.setDetails({
+    hospitals: [{ id: "H1", name: "One", total_beds: 10 }],
+    flood_points: [],
+    flood_roads: {},
+  } as unknown as StaticData);
+  const state = { id: "H1", occupied_beds: 4, occupied_icu: 1 };
+
+  store.apply(message("snapshot", { ...snapshot, hospitals: [state] }), 0);
+
+  expect(store.getView().hospitals[0]).toMatchObject({ name: "One", occupied_beds: 4 });
+});
+
+test("hours are counted from the first hour of the series", () => {
+  expect(hourAt("2022-09-04T00:00", 27)).toBe("2022-09-05T03:00");
+});
 
 test("positions follow the route", () => {
   const line: [number, number][] = [
@@ -96,7 +112,7 @@ test("an event already in the snapshot is not listed twice", () => {
   expect(store.events).toHaveLength(1);
 });
 
-test("the socket reconnects with growing delays and replaces state from a snapshot", () => {
+test("the socket reconnects with growing delays and replaces state from a snapshot", async () => {
   vi.useFakeTimers();
   const sockets: Fake[] = [];
   class Fake {
@@ -108,15 +124,18 @@ test("the socket reconnects with growing delays and replaces state from a snapsh
     close() {}
   }
   const store = new LiveStore();
-  const stop = connect("ws://test", store, Fake as unknown as typeof WebSocket);
+  const details = { hospitals: [], flood_points: [], flood_roads: {} };
+  const stop = connect("ws://test", store, Fake as unknown as typeof WebSocket, async () => details);
+  const wait = (ms: number) => vi.advanceTimersByTimeAsync(ms);
+  await wait(0);
 
   sockets[0].onclose!();
   expect(store.getView().connection).toBe("offline");
-  vi.advanceTimersByTime(500);
+  await wait(500);
   sockets[1].onclose!();
-  vi.advanceTimersByTime(500);
+  await wait(500);
   expect(sockets).toHaveLength(2);
-  vi.advanceTimersByTime(500);
+  await wait(500);
   sockets[2].onmessage!({ data: JSON.stringify(message("snapshot", snapshot)) });
 
   expect(store.getView().connection).toBe("live");

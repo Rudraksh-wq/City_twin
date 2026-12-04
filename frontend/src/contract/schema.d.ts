@@ -24,26 +24,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/flood-roads": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Flood Roads
-         * @description Static road geometry per flood point, fetched once by the map.
-         */
-        get: operations["flood_roads_api_flood_roads_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -335,6 +315,26 @@ export interface paths {
         };
         /** State */
         get: operations["state_api_state_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/static": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Static
+         * @description Hospital and flood-point details and flood road lines, loaded once by the dashboard.
+         */
+        get: operations["static_api_static_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -671,8 +671,20 @@ export interface components {
             /** Sim Time */
             sim_time: string;
         };
-        /** FloodPointView */
-        FloodPointView: {
+        /** FloodState */
+        FloodState: {
+            /** Id */
+            id: string;
+            /** Mm To Close */
+            mm_to_close: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "normal" | "watch" | "closing" | "closed";
+        };
+        /** FloodStatic */
+        FloodStatic: {
             /** Id */
             id: string;
             /** Lat */
@@ -681,43 +693,10 @@ export interface components {
             layer: string;
             /** Lon */
             lon: number;
-            /** Mm To Close */
-            mm_to_close: number;
             /** Name */
             name: string;
-            /** Rain Mm */
-            rain_mm: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "normal" | "watch" | "closing" | "closed";
             /** Threshold Mm */
             threshold_mm: number;
-        };
-        /** FloodRoads */
-        FloodRoads: {
-            /** Points */
-            points: {
-                [key: string]: [
-                    number,
-                    number
-                ][][];
-            };
-        };
-        /** FloodTick */
-        FloodTick: {
-            /** Id */
-            id: string;
-            /** Mm To Close */
-            mm_to_close: number;
-            /** Rain Mm */
-            rain_mm: number;
-            /**
-             * Status
-             * @enum {string}
-             */
-            status: "normal" | "watch" | "closing" | "closed";
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -736,10 +715,8 @@ export interface components {
             /** Version */
             version: string;
         };
-        /** HospitalTick */
-        HospitalTick: {
-            /** Capacity Updated S */
-            capacity_updated_s: number;
+        /** HospitalState */
+        HospitalState: {
             /** Id */
             id: string;
             /** Occupied Beds */
@@ -747,16 +724,14 @@ export interface components {
             /** Occupied Icu */
             occupied_icu: number;
         };
-        /** HospitalView */
-        HospitalView: {
+        /** HospitalStatic */
+        HospitalStatic: {
             /** Access Routes */
             access_routes: number;
             /** Capacity Label */
             capacity_label: string;
             /** Capacity Source */
             capacity_source: string;
-            /** Capacity Updated S */
-            capacity_updated_s: number;
             /** Category */
             category: string;
             /** Icu Beds */
@@ -769,14 +744,8 @@ export interface components {
             lon: number;
             /** Name */
             name: string;
-            /** Occupied Beds */
-            occupied_beds: number;
-            /** Occupied Icu */
-            occupied_icu: number;
             /** Total Beds */
             total_beds: number;
-            /** Turned Away */
-            turned_away: number;
         };
         /** Impact */
         Impact: {
@@ -826,29 +795,20 @@ export interface components {
              */
             mode: "replay" | "live";
         };
-        /** OutlookView */
-        OutlookView: {
-            /** Catchment Ratio */
-            catchment_ratio: number;
-            /** Dry */
-            dry: boolean;
-            /** Hidden Surge */
-            hidden_surge: boolean;
-            /** Hospital Id */
-            hospital_id: string;
-            /** Name */
-            name: string;
-            /** Predicted */
-            predicted: number;
-            /** Predicted Without Rerouting */
-            predicted_without_rerouting: number;
-        };
         /** Perf */
         Perf: {
             /** Max Ms */
             max_ms: number;
             /** Mean Ms */
             mean_ms: number;
+            /** Snapshot Bytes */
+            snapshot_bytes: number;
+            /** Snapshot Wire Bytes */
+            snapshot_wire_bytes: number;
+            /** Tick Bytes */
+            tick_bytes: number;
+            /** Tick Wire Bytes */
+            tick_wire_bytes: number;
             /** Ticks */
             ticks: number;
         };
@@ -1043,16 +1003,14 @@ export interface components {
             caption: string;
             /** Duration S */
             duration_s: number | null;
-            /** Hours */
-            hours: string[];
+            /** First Hour */
+            first_hour: string;
             /** Key */
             key: string;
             /** Label */
             label: string;
-            /** Rain */
-            rain: {
-                [key: string]: number[];
-            };
+            /** Rain Mean */
+            rain_mean: number[];
             /** Start Hour */
             start_hour: number;
             /** What If Mm Per Hour */
@@ -1080,23 +1038,18 @@ export interface components {
             ambulances: components["schemas"]["AmbulanceView"][];
             /** Clock */
             clock: string;
-            drafts: components["schemas"]["Drafts"];
             /** Events */
             events: components["schemas"]["EventView"][];
             /** Flood */
-            flood: components["schemas"]["FloodPointView"][];
+            flood: components["schemas"]["FloodState"][];
             /** Hospitals */
-            hospitals: components["schemas"]["HospitalView"][];
+            hospitals: components["schemas"]["HospitalState"][];
             impact: components["schemas"]["Impact"];
-            /** Outlooks */
-            outlooks: components["schemas"]["OutlookView"][];
             /** Rain Hour */
             rain_hour: number;
             /** Rain Mm */
             rain_mm: number;
             recommendation: components["schemas"]["Recommendation"] | null;
-            /** Reports */
-            reports: components["schemas"]["ReportView"][];
             /** Routes */
             routes: {
                 [key: string]: [
@@ -1142,6 +1095,64 @@ export interface components {
              */
             speed: 1 | 10 | 30 | 60;
         };
+        /**
+         * State
+         * @description The whole current state over HTTP. On the socket, drafts and reports follow the snapshot.
+         */
+        State: {
+            /** Ambulances */
+            ambulances: components["schemas"]["AmbulanceView"][];
+            /** Clock */
+            clock: string;
+            drafts: components["schemas"]["Drafts"];
+            /** Events */
+            events: components["schemas"]["EventView"][];
+            /** Flood */
+            flood: components["schemas"]["FloodState"][];
+            /** Hospitals */
+            hospitals: components["schemas"]["HospitalState"][];
+            impact: components["schemas"]["Impact"];
+            /** Rain Hour */
+            rain_hour: number;
+            /** Rain Mm */
+            rain_mm: number;
+            recommendation: components["schemas"]["Recommendation"] | null;
+            /** Reports */
+            reports: components["schemas"]["ReportView"][];
+            /** Routes */
+            routes: {
+                [key: string]: [
+                    number,
+                    number
+                ][];
+            };
+            scenario: components["schemas"]["ScenarioView"];
+            status: components["schemas"]["SimStatus"];
+            /** Time S */
+            time_s: number;
+            /** Wards */
+            wards: {
+                [key: string]: number;
+            };
+            weather: components["schemas"]["WeatherView"];
+        };
+        /**
+         * StaticData
+         * @description Served once over HTTP with an ETag, not over the socket.
+         */
+        StaticData: {
+            /** Flood Points */
+            flood_points: components["schemas"]["FloodStatic"][];
+            /** Flood Roads */
+            flood_roads: {
+                [key: string]: [
+                    number,
+                    number
+                ][][];
+            };
+            /** Hospitals */
+            hospitals: components["schemas"]["HospitalStatic"][];
+        };
         /** Tick */
         Tick: {
             /** Ambulances */
@@ -1149,15 +1160,10 @@ export interface components {
             /** Clock */
             clock: string;
             /** Flood */
-            flood: components["schemas"]["FloodTick"][];
+            flood: components["schemas"]["FloodState"][];
             /** Hospitals */
-            hospitals: components["schemas"]["HospitalTick"][];
+            hospitals: components["schemas"]["HospitalState"][];
             impact: components["schemas"]["Impact"];
-            /**
-             * Outlooks
-             * @default null
-             */
-            outlooks: components["schemas"]["OutlookView"][] | null;
             /** Rain Hour */
             rain_hour: number;
             /** Rain Mm */
@@ -1312,26 +1318,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Drafts"];
-                };
-            };
-        };
-    };
-    flood_roads_api_flood_roads_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["FloodRoads"];
                 };
             };
         };
@@ -1627,9 +1613,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": unknown;
                 };
             };
         };
@@ -1795,7 +1779,27 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Snapshot"];
+                    "application/json": components["schemas"]["State"];
+                };
+            };
+        };
+    };
+    static_api_static_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaticData"];
                 };
             };
         };
@@ -1815,9 +1819,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": {
-                        [key: string]: unknown;
-                    };
+                    "application/json": unknown;
                 };
             };
         };

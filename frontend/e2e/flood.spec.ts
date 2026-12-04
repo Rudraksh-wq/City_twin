@@ -1,16 +1,16 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 
-import type { Snapshot } from "../src/contract/types";
+import type { State } from "../src/contract/types";
 
 const VERIFIED = "citizen report, verified by coordinator";
 
-async function state(request: APIRequestContext): Promise<Snapshot> {
-  return (await (await request.get("/api/state")).json()) as Snapshot;
+async function state(request: APIRequestContext): Promise<State> {
+  return (await (await request.get("/api/state")).json()) as State;
 }
 
-const occupied = (s: Snapshot) => new Map(s.hospitals.map((h) => [h.id, h.occupied_beds + h.occupied_icu]));
-const places = (s: Snapshot) => s.ambulances.map((a) => `${a.lon},${a.lat}`).join(" ");
-const closures = (s: Snapshot) => s.events.filter((e) => e.kind === "road_closed");
+const occupied = (s: State) => new Map(s.hospitals.map((h) => [h.id, h.occupied_beds + h.occupied_icu]));
+const places = (s: State) => s.ambulances.map((a) => `${a.lon},${a.lat}`).join(" ");
+const closures = (s: State) => s.events.filter((e) => e.kind === "road_closed");
 
 test("flood replay, citizen report, approval, drafts and live weather", async ({ page, request }) => {
   await page.goto("/?basemap=offline");

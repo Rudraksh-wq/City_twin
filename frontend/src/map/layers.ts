@@ -16,7 +16,6 @@ export interface RoadLine {
 export interface Backdrop {
   wards: FeatureCollection | null;
   roads: RoadLine[] | null; // only set when drawing the offline basemap
-  floodRoads: Record<string, LonLat[][]> | null;
 }
 
 interface Closure {
@@ -26,12 +25,13 @@ interface Closure {
 
 const cache = {
   version: -1,
-  roads: null as Backdrop["floodRoads"],
+  roads: null as LiveStore["details"]["flood_roads"] | null,
   closures: [] as Closure[],
   points: [] as FloodPoint[],
 };
 
-function flooding(store: LiveStore, roads: Backdrop["floodRoads"]) {
+function flooding(store: LiveStore) {
+  const roads = store.details.flood_roads;
   if (cache.version !== store.versions.flood || cache.roads !== roads) {
     cache.version = store.versions.flood;
     cache.roads = roads;
@@ -39,7 +39,7 @@ function flooding(store: LiveStore, roads: Backdrop["floodRoads"]) {
     cache.closures = cache.points
       .filter((p) => p.status !== "watch")
       .flatMap((p) =>
-        (roads?.[p.id] ?? []).map((path) => ({ path, closed: p.status === "closed" })),
+        (roads[p.id] ?? []).map((path) => ({ path, closed: p.status === "closed" })),
       );
   }
   return cache;
@@ -54,7 +54,7 @@ export function buildLayers(
   colours: Palette,
   now: number,
 ): Layer[] {
-  const { closures, points } = flooding(store, backdrop.floodRoads);
+  const { closures, points } = flooding(store);
   const pulse = (Math.sin(now / 220) + 1) / 2;
   const units = [...store.units.values()];
   const places = new Map(units.map((u) => [u.view.id, store.positionOf(u.view.id, now)]));

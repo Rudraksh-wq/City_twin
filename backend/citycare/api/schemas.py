@@ -28,9 +28,13 @@ class Perf(Strict):
     ticks: int
     mean_ms: float
     max_ms: float
+    snapshot_bytes: int  # last full snapshot, as JSON
+    snapshot_wire_bytes: int  # the same, deflated as the socket sends it
+    tick_bytes: int
+    tick_wire_bytes: int
 
 
-class HospitalView(Strict):
+class HospitalStatic(Strict):
     id: str
     name: str
     lat: float
@@ -38,13 +42,15 @@ class HospitalView(Strict):
     category: str
     total_beds: int
     icu_beds: int
-    occupied_beds: int
-    occupied_icu: int
     capacity_label: str
     capacity_source: str
     access_routes: int
-    capacity_updated_s: float
-    turned_away: int
+
+
+class HospitalState(Strict):
+    id: str
+    occupied_beds: int
+    occupied_icu: int
 
 
 class ErSlot(Strict):
@@ -82,13 +88,6 @@ class ErView(Strict):
     frames: list[ErFrame]
 
 
-class HospitalTick(Strict):
-    id: str
-    occupied_beds: int
-    occupied_icu: int
-    capacity_updated_s: float
-
-
 class AmbulanceView(Strict):
     id: str
     lon: float
@@ -98,14 +97,8 @@ class AmbulanceView(Strict):
     destination_id: str | None
 
 
-class FloodTick(Strict):
+class FloodStatic(Strict):
     id: str
-    status: Literal["normal", "watch", "closing", "closed"]
-    rain_mm: float
-    mm_to_close: float
-
-
-class FloodPointView(FloodTick):
     name: str
     lat: float
     lon: float
@@ -113,8 +106,18 @@ class FloodPointView(FloodTick):
     threshold_mm: float
 
 
-class FloodRoads(Strict):
-    points: dict[str, list[list[LonLat]]]
+class FloodState(Strict):
+    id: str
+    status: Literal["normal", "watch", "closing", "closed"]
+    mm_to_close: float
+
+
+class StaticData(Strict):
+    """Served once over HTTP with an ETag, not over the socket."""
+
+    hospitals: list[HospitalStatic]
+    flood_points: list[FloodStatic]
+    flood_roads: dict[str, list[list[LonLat]]]
 
 
 class EventView(Strict):
@@ -137,24 +140,14 @@ class Impact(Strict):
     mean_response_minutes: float | None
 
 
-class OutlookView(Strict):
-    hospital_id: str
-    name: str
-    catchment_ratio: float
-    predicted: float
-    predicted_without_rerouting: float
-    dry: bool
-    hidden_surge: bool
-
-
 class ScenarioView(Strict):
     key: str
     label: str
     caption: str
     duration_s: float | None
-    hours: list[str]
+    first_hour: str  # hourly series from here
     start_hour: float
-    rain: dict[str, list[float]]
+    rain_mean: list[float]  # mm per hour, averaged over the sampled points
     what_if_mm_per_hour: float
 
 
@@ -173,18 +166,22 @@ class Snapshot(Strict):
     clock: str
     rain_hour: float
     rain_mm: float
-    hospitals: list[HospitalView]
+    hospitals: list[HospitalState]
     ambulances: list[AmbulanceView]
     routes: dict[str, list[LonLat]]
-    flood: list[FloodPointView]
+    flood: list[FloodState]
     wards: dict[str, int]
-    outlooks: list[OutlookView]
     events: list[EventView]
     impact: Impact
     recommendation: Recommendation | None
+    weather: WeatherView
+
+
+class State(Snapshot):
+    """The whole current state over HTTP. On the socket, drafts and reports follow the snapshot."""
+
     reports: list[ReportView]
     drafts: Drafts
-    weather: WeatherView
 
 
 class Tick(Strict):
@@ -194,11 +191,10 @@ class Tick(Strict):
     rain_mm: float
     ambulances: list[AmbulanceView]
     routes: dict[str, list[LonLat]]
-    hospitals: list[HospitalTick]
-    flood: list[FloodTick]
+    hospitals: list[HospitalState]
+    flood: list[FloodState]
     impact: Impact
     wards: dict[str, int] | None = None
-    outlooks: list[OutlookView] | None = None
 
 
 class Ack(Strict):

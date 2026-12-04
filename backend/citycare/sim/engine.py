@@ -7,7 +7,6 @@ copy without the plan sees the same rain and calls, and impact figures compare t
 
 import copy
 import random
-from dataclasses import asdict
 from datetime import datetime, timedelta
 
 import numpy as np
@@ -28,6 +27,9 @@ from citycare.twin.world import World
 
 AVAILABLE = ("idle", "repositioning")
 FULL_AT = 0.9
+
+
+SNAPSHOT_EVENTS = 40  # older events are not resent to a page that reconnects
 
 
 class Engine:
@@ -138,7 +140,6 @@ class Engine:
         self._changed_flood: set[str] = set()
         self._sent_hospitals: dict[str, tuple[int, int]] = {}
         self._wards_changed = False
-        self._outlooks_changed = False
         self._refresh_outlooks()
 
     def _access(self) -> dict[str, float]:
@@ -591,7 +592,6 @@ class Engine:
         outlooks = surge.assess(
             loads, self.ratios, self.mean_rain(), float(closed), wet, self.settings
         )
-        self._outlooks_changed |= outlooks != self.outlooks
         self.outlooks = outlooks
         for outlook in outlooks:
             if outlook.hidden_surge and outlook.hospital_id not in self._flagged:
@@ -753,26 +753,27 @@ class Engine:
         lon, lat, progress = self.position(ambulance)
         return {
             "id": ambulance.id,
-            "lon": round(lon, 6),
-            "lat": round(lat, 6),
+            "lon": round(lon, 5),
+            "lat": round(lat, 5),
             "progress": round(progress, 4),
             "status": ambulance.status,
             "destination_id": ambulance.destination_id,
         }
 
-    def hospital_view(self, hospital: HospitalState) -> dict:
-        view = asdict(hospital)
-        del view["node"]
-        return view
+    def hospital_state(self, hospital: HospitalState) -> dict:
+        """The part of a hospital that changes. The rest is served once by `static_view`."""
+        return {
+            "id": hospital.id,
+            "occupied_beds": hospital.occupied_beds,
+            "occupied_icu": hospital.occupied_icu,
+        }
 
     def flood_view(self, key: str) -> dict:
-        point = self.flood_points[key]
-        rain = self.rain_mm[key]
+        threshold = self.flood_points[key]["threshold_mm"]
         return {
             "id": key,
             "status": self.status[key].name.lower(),
-            "rain_mm": round(rain, 1),
-            "mm_to_close": round(flood.mm_to_close(rain, point["threshold_mm"]), 1),
+            "mm_to_close": round(flood.mm_to_close(self.rain_mm[key], threshold), 1),
         }
 
     def diff(self) -> dict:
@@ -781,14 +782,7 @@ class Engine:
             now = (hospital.occupied_beds, hospital.occupied_icu)
             if self._sent_hospitals.get(hospital.id) != now:
                 self._sent_hospitals[hospital.id] = now
-                changed.append(
-                    {
-                        "id": hospital.id,
-                        "occupied_beds": now[0],
-                        "occupied_icu": now[1],
-                        "capacity_updated_s": round(hospital.capacity_updated_s, 1),
-                    }  # fmt: skip
-                )
+                changed.append(self.hospital_state(hospital))
         out = {
             "time_s": round(self.time_s, 2),
             "clock": self.clock,
@@ -803,59 +797,67 @@ class Engine:
         }
         if self._wards_changed:
             out["wards"] = self.ward_lost
-        if self._outlooks_changed and (self.ticks % 5 == 0):
-            out["outlooks"] = [asdict(o) for o in self.outlooks if o.hidden_surge or not o.dry
-                               or o.predicted >= 0.85]  # fmt: skip
-            self._outlooks_changed = False
         self._new_events, self._changed_routes, self._changed_flood = [], set(), set()
         self._wards_changed = False
         return out
 
-    def flood_roads(self) -> dict[str, list[list[list[float]]]]:
-        """Road lines affected by each flood point. They never change, so ticks omit them."""
+    def static_view(self) -> dict:
+        """Everything about hospitals and flood points that never changes during a run."""
         coords = self.world.network.coords
+        hospital_fields = ("id", "name", "category", "total_beds", "icu_beds", "capacity_label",
+                           "capacity_source", "access_routes")  # fmt: skip
         return {
-            key: [
-                [[round(float(x), 5), round(float(y), 5)] for x, y in coords[e]]
-                for e in self.blocked.get(key, [])
-            ]
-            for key in self.flood_points
+            "hospitals": [
+                {
+                    **{f: getattr(h, f) for f in hospital_fields},
+                    "lat": round(h.lat, 5),
+                    "lon": round(h.lon, 5),
+                }  # fmt: skip
+                for h in self.hospitals.values()
+            ],
+            "flood_points": [
+                {
+                    "id": key,
+                    "name": p["name"],
+                    "layer": p["layer"],
+                    "threshold_mm": p["threshold_mm"],
+                    "lat": round(p["lat"], 5),
+                    "lon": round(p["lon"], 5),
+                }  # fmt: skip
+                for key, p in self.flood_points.items()
+            ],
+            "flood_roads": {
+                key: [
+                    [[round(float(x), 5), round(float(y), 5)] for x, y in coords[e]]
+                    for e in self.blocked.get(key, [])
+                ]
+                for key in self.flood_points
+            },
         }
 
     def snapshot(self) -> dict:
-        points = []
-        for key, point in self.flood_points.items():
-            points.append(
-                {
-                    **self.flood_view(key),
-                    "name": point["name"],
-                    "lon": point["lon"],
-                    "lat": point["lat"],
-                    "layer": point["layer"],
-                    "threshold_mm": point["threshold_mm"],
-                }  # fmt: skip
-            )
+        """What changes during a run. See `static_view` for the rest."""
+        series = list(self.scenario.rain.values())
         return {
             "scenario": {
                 "key": self.scenario.key,
                 "label": self.scenario.label,
                 "caption": self.scenario.caption,
                 "duration_s": self.scenario.duration_seconds,
-                "hours": self.scenario.hours,
+                "first_hour": self.scenario.hours[0],
                 "start_hour": self.scenario.start_index,
-                "rain": self.scenario.rain,
+                "rain_mean": [round(sum(v) / len(series), 1) for v in zip(*series, strict=True)],
                 "what_if_mm_per_hour": self.what_if_mm_per_hour,
             },
             "time_s": round(self.time_s, 2),
             "clock": self.clock,
             "rain_hour": round(self.rain_hour, 3),
             "rain_mm": round(self.mean_rain(), 1),
-            "hospitals": [self.hospital_view(h) for h in self.hospitals.values()],
+            "hospitals": [self.hospital_state(h) for h in self.hospitals.values()],
             "ambulances": [self.ambulance_view(a) for a in self.ambulances.values()],
             "routes": {a.id: self.route(a) for a in self.ambulances.values() if a.path},
-            "flood": points,
+            "flood": [self.flood_view(k) for k in self.flood_points],
             "wards": self.ward_lost,
-            "outlooks": [asdict(o) for o in self.outlooks],
-            "events": self.events[-60:],
+            "events": self.events[-SNAPSHOT_EVENTS:],
             "impact": self.impact(),
         }

@@ -15,6 +15,7 @@ import type {
   ServerMessage,
   SimStatus,
   Snapshot,
+  StaticData,
   Tick,
   Weather,
 } from "../contract/types";
@@ -67,6 +68,17 @@ export const TICK_MS = 100;
 export const GHOST_MS = 3000;
 export const PUBLISH_MS = 200;
 
+/** Fixed details plus current state, by id. */
+function join<S extends { id: string }, D extends { id: string }>(fixed: S[], now: D[]) {
+  const current = new Map(now.map((item) => [item.id, item]));
+  return new Map(
+    fixed.flatMap((item) => {
+      const state = current.get(item.id);
+      return state ? [[item.id, { ...item, ...state }] as const] : [];
+    }),
+  );
+}
+
 export class LiveStore {
   connection: Connection = "connecting";
   scenario: Scenario | null = null;
@@ -90,6 +102,7 @@ export class LiveStore {
   selection: Selection | null = null;
   picking: string | null = null; // report waiting for a click on the map
   tickAt = 0;
+  details: StaticData = { hospitals: [], flood_points: [], flood_roads: {} };
   lastBytes = 0;
   /** Bumped when the matching map layer needs new colours or shapes. */
   versions = { flood: 0, wards: 0, hospitals: 0 };
@@ -128,6 +141,11 @@ export class LiveStore {
       ? this.reports.map((r) => (r.id === report.id ? report : r))
       : [report, ...this.reports];
     this.publish(true);
+  }
+
+  /** What never changes. Must be set before the first snapshot is applied. */
+  setDetails(details: StaticData) {
+    this.details = details;
   }
 
   apply(message: ServerMessage, now: number, bytes = 0) {
@@ -183,7 +201,7 @@ export class LiveStore {
     this.clock = snapshot.clock;
     this.rainHour = snapshot.rain_hour;
     this.rainMm = snapshot.rain_mm;
-    this.hospitals = new Map(snapshot.hospitals.map((h) => [h.id, h]));
+    this.hospitals = join(this.details.hospitals, snapshot.hospitals);
     this.routes = new Map(Object.entries(snapshot.routes));
     this.units = new Map(
       snapshot.ambulances.map((a) => [
@@ -191,13 +209,13 @@ export class LiveStore {
         { view: a, from: a.progress, moved: false, trail: [] },
       ]),
     );
-    this.flood = new Map(snapshot.flood.map((p) => [p.id, p]));
+    this.flood = join(this.details.flood_points, snapshot.flood);
     this.wards = snapshot.wards;
     this.events = [...snapshot.events].reverse();
     this.impact = snapshot.impact;
     this.recommendation = snapshot.recommendation;
-    this.reports = snapshot.reports;
-    this.drafts = snapshot.drafts;
+    this.reports = []; // drafts and reports follow as their own messages
+    this.drafts = null;
     this.weather = snapshot.weather;
     if (!this.reports.some((r) => r.id === this.selection?.report)) this.selection = null;
     this.picking = null;

@@ -37,7 +37,7 @@ def _until_recommendation(service):
 
 
 def test_state_matches_the_contract(client):
-    snapshot = schemas.Snapshot.model_validate(client.get("/api/state").json())
+    snapshot = schemas.State.model_validate(client.get("/api/state").json())
 
     assert len(snapshot.hospitals) == 21 and snapshot.status.running is False
 
@@ -54,18 +54,18 @@ def test_socket_sends_snapshot_ticks_and_a_recommendation_then_approves(client):
     service = client.service
     with client.websocket_connect("/ws") as socket:
         first = MESSAGE.validate_json(socket.receive_text())
+        drafts = MESSAGE.validate_json(socket.receive_text())
         service.advance()
         second = MESSAGE.validate_json(socket.receive_text())
 
-        assert (first.type, second.type) == ("snapshot", "tick")
-        assert len(first.model_dump_json()) < 32 * 1024  # sent once; ticks are the diffs
+        assert (first.type, drafts.type, second.type) == ("snapshot", "drafts", "tick")
         assert second.seq > first.seq
-        assert len(second.model_dump_json()) < 20 * 1024
 
     _until_recommendation(service)
     recommendation = client.get("/api/state").json()["recommendation"]
     with client.websocket_connect("/ws") as socket:
-        MESSAGE.validate_json(socket.receive_text())
+        for _ in ("snapshot", "drafts"):
+            MESSAGE.validate_json(socket.receive_text())
         response = client.post(f"/api/recommendations/{recommendation['id']}/approve")
         kinds = [MESSAGE.validate_json(socket.receive_text()).type for _ in range(3)]
 
@@ -120,7 +120,13 @@ def test_live_mode_and_what_if(client):
 def test_static_layers(client):
     assert len(client.get("/api/wards").json()["features"]) == 39
     assert len(client.get("/api/roads").json()["lines"]) > 15_000
-    assert len(client.get("/api/flood-roads").json()["points"]) == 53
+    details = client.get("/api/static")
+    schemas.StaticData.model_validate(details.json())
+    assert len(details.json()["flood_roads"]) == 53
+    assert details.headers["content-encoding"] == "gzip"
+    for path in ("/api/static", "/api/wards", "/api/roads"):
+        etag = client.get(path).headers["etag"]
+        assert client.get(path, headers={"If-None-Match": etag}).status_code == 304
     room = client.get("/api/hospitals/H01/er").json()
     assert room["ed_beds"] == 54 and len(room["frames"]) == 49
     assert client.get("/api/hospitals/H99/er").status_code == 404

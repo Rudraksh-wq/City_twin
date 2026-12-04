@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import time
+import zlib
 from collections import deque
 
 from citycare.agents.models import Recommendation
@@ -27,6 +28,25 @@ log = logging.getLogger(__name__)
 
 DEFAULT_SPEED = 30
 QUEUE_LIMIT = 100
+CATCH_UP_REPORTS = 20
+WIRE_EVENT_DATA = ("ambulance",)  # the only event detail the dashboard reads
+
+
+def wire_event(event: dict) -> dict:
+    return {**event, "data": {k: v for k, v in event["data"].items() if k in WIRE_EVENT_DATA}}
+
+
+def deflated_size(raw: bytes) -> int:
+    """Size after permessage-deflate on a fresh window, so slightly more than the socket sends."""
+    compressor = zlib.compressobj(wbits=-12)
+    return len(compressor.compress(raw) + compressor.flush(zlib.Z_SYNC_FLUSH)) - 4
+
+
+def refill(queue: asyncio.Queue, texts: list[str]) -> None:
+    while not queue.empty():
+        queue.get_nowait()
+    for text in texts:
+        queue.put_nowait(text)
 
 
 class NotReady(RuntimeError):
@@ -60,6 +80,7 @@ class SimulationService:
         self.seq = 0
         self.failed = False
         self.tick_ms: deque[float] = deque(maxlen=100)
+        self.last_snapshot = self.last_tick = ""
         self.clients: set[asyncio.Queue] = set()
         self.provider = get_provider()
         self.gazetteer: Gazetteer | None = None
@@ -96,7 +117,13 @@ class SimulationService:
 
     def perf(self) -> dict:
         recent = list(self.tick_ms) or [0.0]
+        sizes = {}
+        for kind, text in (("snapshot", self.last_snapshot), ("tick", self.last_tick)):
+            raw = text.encode()
+            sizes[f"{kind}_bytes"] = len(raw)
+            sizes[f"{kind}_wire_bytes"] = deflated_size(raw) if raw else 0
         return {
+            **sizes,
             "ticks": len(self.tick_ms),
             "mean_ms": round(sum(recent) / len(recent), 2),
             "max_ms": round(max(recent), 2),
@@ -122,31 +149,55 @@ class SimulationService:
 
     def snapshot(self) -> dict:
         recommendation = self.recommendation
+        snapshot = self.ready().snapshot()
         return {
-            **self.ready().snapshot(),
+            **snapshot,
+            "events": [wire_event(e) for e in snapshot["events"]],
             "status": self.status(),
             "recommendation": recommendation.model_dump() if recommendation else None,
-            "reports": [r.model_dump() for r in self.desk.listing()],
-            "drafts": self.drafts.model_dump(),
             "weather": self.weather_view().model_dump(),
         }
+
+    def state(self) -> dict:
+        return {
+            **self.snapshot(),
+            "reports": [r.model_dump() for r in self.desk.listing()],
+            "drafts": self.drafts.model_dump(),
+        }
+
+    def catch_up(self) -> list[str]:
+        """What a page needs from nothing: a snapshot, then drafts and reports one at a time."""
+        self.last_snapshot = self.message("snapshot", self.snapshot())
+        recent = reversed(self.desk.listing()[:CATCH_UP_REPORTS])  # oldest first
+        return [
+            self.last_snapshot,
+            self.message("drafts", self.drafts.model_dump(mode="json")),
+            *(self.message("report", r.model_dump(mode="json")) for r in recent),
+        ]
+
+    def resync(self) -> None:
+        if self.clients:
+            texts = self.catch_up()
+            for queue in list(self.clients):
+                refill(queue, texts)
 
     def broadcast(self, kind: str, payload: dict) -> None:
         if not self.clients:
             return
         text = self.message(kind, payload)
+        if kind == "tick":
+            self.last_tick = text
         for queue in list(self.clients):
             if queue.full():
                 # A client that fell behind gets a fresh snapshot instead of a backlog.
-                while not queue.empty():
-                    queue.get_nowait()
-                queue.put_nowait(self.message("snapshot", self.snapshot()))
+                refill(queue, self.catch_up())
             else:
                 queue.put_nowait(text)
 
     def subscribe(self) -> asyncio.Queue:
         queue: asyncio.Queue = asyncio.Queue(QUEUE_LIMIT)
-        queue.put_nowait(self.message("snapshot", self.snapshot()))
+        for text in self.catch_up():
+            queue.put_nowait(text)
         self.clients.add(queue)
         return queue
 
@@ -157,7 +208,7 @@ class SimulationService:
         events = diff.pop("events")
         self.broadcast("tick", diff)
         for event in events:
-            self.broadcast("event", event)
+            self.broadcast("event", wire_event(event))
         engine = self.ready()
         self.runner.observe(engine, events)
         self.collect()
@@ -245,7 +296,7 @@ class SimulationService:
             self.director, self.speed = Director(), DEFAULT_SPEED
             self.engine.log("demo", "Scripted demo: a script is acting as the coordinator")
         self.running = run
-        self.broadcast("snapshot", self.snapshot())
+        self.resync()
         return self.acknowledge("run" if run else "reset")
 
     def approve(self, recommendation_id: str) -> dict:
@@ -300,7 +351,7 @@ class SimulationService:
             self.engine.update_rain(self.weather.scenario(self.engine.time_s))
             self.publish(self.engine.diff())
             # Ticks do not carry the rain series, so send the new one in a snapshot.
-            self.broadcast("snapshot", self.snapshot())
+            self.resync()
         self.publish_weather()
 
     async def weather_loop(self) -> None:

@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import hashlib
 import json
 from contextlib import asynccontextmanager
 
@@ -9,12 +10,12 @@ from fastapi import FastAPI, HTTPException, Request, WebSocket, WebSocketDisconn
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.openapi.utils import get_openapi
-from fastapi.responses import JSONResponse, PlainTextResponse
+from fastapi.responses import JSONResponse, PlainTextResponse, Response
 from pydantic.json_schema import models_json_schema
 
 from citycare import __version__
 from citycare.api import schemas
-from citycare.api.service import NotReady, SimulationService, UnknownRecommendation
+from citycare.api.service import NotReady, SimulationService, UnknownRecommendation, refill
 from citycare.config import ROOT, get_settings
 from citycare.drafts.models import Drafts
 from citycare.er.model import run_view
@@ -23,6 +24,10 @@ from citycare.reports.extract import samples
 from citycare.reports.models import ReportView
 from citycare.weather.models import WeatherView
 from citycare.weather.provider import WeatherError
+
+
+def compact(value: dict) -> bytes:
+    return json.dumps(value, separators=(",", ":")).encode()
 
 
 def create_app(service: SimulationService | None = None, tick: bool = True) -> FastAPI:
@@ -76,9 +81,9 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
         """Recent tick timings for the development overlay."""
         return service.perf()
 
-    @app.get("/api/state", response_model=schemas.Snapshot)
+    @app.get("/api/state", response_model=schemas.State)
     async def state() -> dict:
-        return service.snapshot()
+        return service.state()
 
     @app.post("/api/sim/start", response_model=schemas.Ack)
     async def start() -> dict:
@@ -161,12 +166,40 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
     async def what_if_reset() -> WeatherView:
         return service.set_what_if(None)
 
-    @app.get("/api/wards")
-    async def wards() -> dict:
-        """Study-area ward boundaries; ids match the keys used in `wards` messages."""
+    built: dict[str, tuple[bytes, str]] = {}
+
+    def cached(request: Request, key: str, build) -> Response:
+        """Data that never changes while the server runs: built once, revalidated by ETag."""
         service.ready()
-        features = [{**f, "id": f"ward:{f['properties']['ward_no']}"} for f in service.world.wards]
-        return {"type": "FeatureCollection", "features": features}
+        if key not in built:
+            body = build()
+            built[key] = body, f'"{hashlib.sha256(body).hexdigest()[:20]}"'
+        body, etag = built[key]
+        headers = {"ETag": etag, "Cache-Control": "no-cache"}
+        if request.headers.get("if-none-match", "").removeprefix("W/") == etag:
+            return Response(status_code=304, headers=headers)
+        return Response(body, media_type="application/json", headers=headers)
+
+    def static_json() -> bytes:
+        data = schemas.StaticData.model_validate(service.engine.static_view())
+        return data.model_dump_json().encode()
+
+    @app.get("/api/static", response_model=schemas.StaticData)
+    async def static(request: Request) -> Response:
+        """Hospital and flood-point details and flood road lines, loaded once by the dashboard."""
+        return cached(request, "static", static_json)
+
+    @app.get("/api/wards")
+    async def wards(request: Request) -> Response:
+        """Study-area ward boundaries; ids match the keys used in `wards` messages."""
+
+        def build() -> bytes:
+            features = [
+                {**f, "id": f"ward:{f['properties']['ward_no']}"} for f in service.world.wards
+            ]
+            return compact({"type": "FeatureCollection", "features": features})
+
+        return cached(request, "wards", build)
 
     @app.get("/api/hospitals/{hospital_id}/er", response_model=schemas.ErView)
     async def emergency_room(hospital_id: str) -> dict:
@@ -179,15 +212,12 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
         view = await asyncio.to_thread(run_view, **inputs)
         return {"hospital_id": hospital_id, **about, **view}
 
-    @app.get("/api/flood-roads", response_model=schemas.FloodRoads)
-    async def flood_roads() -> dict:
-        """Static road geometry per flood point, fetched once by the map."""
-        return {"points": service.ready().flood_roads()}
-
     @app.get("/api/roads")
-    async def roads() -> dict:
+    async def roads(request: Request) -> Response:
         """Road lines for the offline basemap, one per pair of junctions."""
-        service.ready()
+        return cached(request, "roads", road_lines)
+
+    def road_lines() -> bytes:
         network, seen, lines = service.world.network, set(), []
         for edge in range(network.edge_count):
             pair = frozenset((int(network.edge_u[edge]), int(network.edge_v[edge])))
@@ -198,7 +228,7 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
             major = kind in ("motorway", "trunk", "primary", "secondary", "tertiary")
             path = [[round(float(x), 5), round(float(y), 5)] for x, y in network.coords[edge]]
             lines.append({"major": major, "path": path})
-        return {"lines": lines}
+        return compact({"lines": lines})
 
     @app.get("/api/sources", response_class=PlainTextResponse)
     async def sources() -> str:
@@ -221,7 +251,7 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
                 text = await socket.receive_text()
                 with contextlib.suppress(json.JSONDecodeError, AttributeError):
                     if json.loads(text).get("type") == "resync":
-                        queue.put_nowait(service.message("snapshot", service.snapshot()))
+                        refill(queue, service.catch_up())
 
         tasks = [asyncio.create_task(send()), asyncio.create_task(receive())]
         try:
