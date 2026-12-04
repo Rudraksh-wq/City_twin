@@ -1296,6 +1296,17 @@
             "title": "Status",
             "type": "string"
           },
+          "translation": {
+            "enum": [
+              "gemini",
+              "openai",
+              "sample",
+              "original",
+              "unavailable"
+            ],
+            "title": "Translation",
+            "type": "string"
+          },
           "verified_candidate": {
             "anyOf": [
               {
@@ -1321,6 +1332,7 @@
           "severity_words",
           "places",
           "extracted_by",
+          "translation",
           "candidates"
         ],
         "title": "ReportView",

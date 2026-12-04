@@ -1,0 +1,57 @@
+{
+ "note": "Recorded replies of gemini-3.5-flash-lite to citizen_reports_generated.json.",
+ "recorded_on": "2026-12-04",
+ "replies": {
+  "Vannarapet Road nalli heavy waterlogging agide, traffic movement thumba slow ide.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"There is heavy waterlogging on Vannarapet Road, traffic movement is very slow.\",\n  \"places\": [\n    \"Vannarapet Road\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"heavy\",\n    \"thumba slow\"\n  ]\n}"
+  ],
+  "ಎಂಟನೇ ಮೇನ್ ರಸ್ತೆಯಲ್ಲಿ ನೀರು ನಿಂತು ಬೈಕ್ ಮುಳುಗಿಹೋಗಿದೆ.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Water is stagnant on 8th Main Road and the bike has drowned.\",\n  \"places\": [\n    \"8th Main Road\"\n  ],\n  \"issue\": \"vehicle_stuck\",\n  \"severity_words\": [\n    \"ಮುಳುಗಿಹೋಗಿದೆ\"\n  ]\n}"
+  ],
+  "Sakra Hospital Road pure block agide sir.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Sakra Hospital Road is completely blocked sir.\",\n  \"places\": [\n    \"Sakra Hospital Road\"\n  ],\n  \"issue\": \"road_blocked\",\n  \"severity_words\": [\n    \"pure block agide\"\n  ]\n}"
+  ],
+  "8th Main Road ನಲ್ಲಿ ನಿನ್ನೆಯಿಂದ ಮಳೆ ನೀರು ಹರಿಯುತ್ತಲೇ ಇದೆ. ರಾಜಕಾಲುವೆ ತುಂಬಿ ಇಡೀ ರಸ್ತೆಗೆ ನೀರು ಬಂದಿದೆ. ಕಾರ್‌ಗಳು ಸಾಗಲು ಸಾಧ್ಯವಾಗದೆ ಎಲ್ಲರೂ ತೊಂದರೆಯಲ್ಲಿದ್ದಾರೆ.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Rainwater has been flowing continuously on 8th Main Road since yesterday. The storm water drain is overflowing and water has flooded the entire road. Cars are unable to pass and everyone is in trouble.\",\n  \"places\": [\n    \"8th Main Road\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"ತುಂಬಿ\",\n    \"ತೊಂದರೆಯಲ್ಲಿದ್ದಾರೆ\"\n  ]\n}"
+  ],
+  "HAL Ole Airport Rod hatra thumba neeru ide, yaru aa kade hogbedi.": [
+   "{\"language\": \"kn\", \"english\": \"There is a lot of water near HAL Old Airport Road, nobody go that way.\", \"places\": [\"HAL Old Airport Road\"], \"issue\": \"waterlogging\", \"severity_words\": [\"thumba\"]}"
+  ],
+  "ನೀಲಸಂದ್ರ ಬಜಾರ್ ರಸ್ತೆಯಲ್ಲಿ ಚರಂಡಿ ನೀರು ರಸ್ತೆಗೆ ಬಂದು ಸಂಚಾರ ಬಂದ್ ಆಗಿದೆ.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Drainage water has come onto the Neelasandra Bazaar Road and traffic is blocked.\",\n  \"places\": [\n    \"Neelasandra Bazaar Road\"\n  ],\n  \"issue\": \"road_blocked\",\n  \"severity_words\": [\n    \"ಸಂಚಾರ ಬಂದ್ ಆಗಿದೆ\"\n  ]\n}"
+  ],
+  "Koramangala Police Station munde full water filled, vehicle move agtilla.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"In front of Koramangala Police Station it is completely filled with water, vehicles are not able to move.\",\n  \"places\": [\n    \"Koramangala Police Station\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"full water filled\",\n    \"move agtilla\"\n  ]\n}"
+  ],
+  "ಹದಿನಾರನೇ ಮೇನ್ ಬಿಟಿಎಂ ಲೇಔಟ್‌ನಲ್ಲಿ ಮಳೆ ನೀರು ಮನೆಗಳಿಗೆ ನುಗ್ಗುತ್ತಿದೆ.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Rainwater is flooding into houses on 16th Main, BTM Layout.\",\n  \"places\": [\n    \"16th Main BTM Layout\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"ಮನೆಗಳಿಗೆ ನುಗ್ಗುತ್ತಿದೆ\"\n  ]\n}"
+  ],
+  "7th Avenue full water block agide.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"7th Avenue is completely blocked with water.\",\n  \"places\": [\n    \"7th Avenue\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"full water block\"\n  ]\n}"
+  ],
+  "Sanjay Gandhi Hospital Road ನಲ್ಲಿ ಪರಿಸ್ಥಿತಿ ತುಂಬಾ ಕೆಟ್ಟದಾಗಿದೆ. ಆಸ್ಪತ್ರೆಗೆ ಬರುವ ರೋಗಿಗಳ ವಾಹನಗಳು ನೀರಿನಲ್ಲಿ ಸಿಲುಕಿಕೊಂಡಿವೆ. ತಕ್ಷಣ ಬಿಬಿಎಂಪಿ ಸಿಬ್ಬಂದಿ ಬಂದು ನೀರನ್ನು ಖಾಲಿ ಮಾಡಿಸಬೇಕು.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"The situation on Sanjay Gandhi Hospital Road is very bad. Patient vehicles coming to the hospital are stuck in the water. BBMP staff should come immediately and pump out the water.\",\n  \"places\": [\n    \"Sanjay Gandhi Hospital Road\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"ತುಂಬಾ ಕೆಟ್ಟದಾಗಿದೆ\"\n  ]\n}"
+  ],
+  "Saint Jons Juncshn hatra car galu stuke agive boss.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Cars are stuck near St. Johns Junction, boss.\",\n  \"places\": [\n    \"Saint Johns Junction\"\n  ],\n  \"issue\": \"vehicle_stuck\",\n  \"severity_words\": [\n    \"stuke agive\"\n  ]\n}"
+  ],
+  "ಕೆಹೆಚ್ ರಸ್ತೆ ಡಬಲ್ ರಸ್ತೆಯಲ್ಲಿ ಮರದ ಕೊಂಬೆ ಬಿದ್ದು ರಸ್ತೆ ಪೂರ್ತಿ ಬಂದ್ ಆಗಿದೆ.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"A tree branch has fallen on KH Road Double Road and the road is completely blocked.\",\n  \"places\": [\n    \"KH Road\",\n    \"Double Road\"\n  ],\n  \"issue\": \"road_blocked\",\n  \"severity_words\": [\n    \"ಪೂರ್ತಿ ಬಂದ್\"\n  ]\n}"
+  ],
+  "Anugraha layout Billekahalli nalli drains overflow agi full road flooded.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"In Anugraha Layout Billekahalli, drains overflowed and the full road is flooded.\",\n  \"places\": [\n    \"Anugraha Layout\",\n    \"Billekahalli\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"full road flooded\",\n    \"overflow agi\"\n  ]\n}"
+  ],
+  "ಸಿಲ್ಕ್ ಬೋರ್ಡ್ ಜಂಕ್ಷನ್‌ನಲ್ಲಿ ಮಳೆ ನೀರು ಜಾಸ್ತಿಯಾಗಿ ಟ್ರಾಫಿಕ್ ಜಾಮ್ ಆಗಿದೆ.": [
+   "{\"language\": \"kn\", \"english\": \"Due to excess rainwater at Silk Board Junction, there is a traffic jam.\", \"places\": [\"Silk Board Junction\"], \"issue\": \"waterlogging\", \"severity_words\": [\"ಜಾಸ್ತಿಯಾಗಿ\"]}"
+  ],
+  "Rudrappa Garden ನಲ್ಲಿ ಎಲ್ಲಾ ಕಡೆ ನೀರು ನಿಂತುಕೊಂಡಿದೆ. ವಿದ್ಯುತ್ ಕಂಬಗಳು ಬೀಳುವ ಹಂತದಲ್ಲಿದ್ದು ಸಾರ್ವಜನಿಕರಿಗೆ ಭಯವಾಗಿದೆ. ದಯವಿಟ್ಟು ತುರ್ತು ಸಹಾಯ ರವಾನಿಸಿ.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Water is stagnating everywhere in Rudrappa Garden. Electric poles are on the verge of falling, causing fear among the public. Please send emergency help.\",\n  \"places\": [\n    \"Rudrappa Garden\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"ನೀರು ನಿಂತುಕೊಂಡಿದೆ\",\n    \"ಬೀಳುವ ಹಂತದಲ್ಲಿದ್ದು\",\n    \"ಭಯವಾಗಿದೆ\",\n    \"ತುರ್ತು\"\n  ]\n}"
+  ],
+  "Munekolalu main rodu fullu neeragide yaraadru help maadi.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Munekolala main road is completely filled with water, someone please help.\",\n  \"places\": [\n    \"Munekolalu\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"fullu\"\n  ]\n}"
+  ],
+  "ದೀಪಾ ನರ್ಸಿಂಗ್ ಹೋಮ್ ಹತ್ತಿರ ನೀರು ನಿಂತು ಆಂಬುಲೆನ್ಸ್ ಹೋಗಲು ಜಾಗವಿಲ್ಲ.": [
+   "{\n  \"language\": \"kn\",\n  \"english\": \"Near Deepa Nursing Home, water has stagnated and there is no space for the ambulance to pass.\",\n  \"places\": [\n    \"Deepa Nursing Home\"\n  ],\n  \"issue\": \"waterlogging\",\n  \"severity_words\": [\n    \"ನೀರು ನಿಂತು\",\n    \"ಜಾಗವಿಲ್ಲ\"\n  ]\n}"
+  ]
+ }
+}

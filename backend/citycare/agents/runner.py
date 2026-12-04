@@ -5,7 +5,7 @@ from concurrent.futures import Future, ThreadPoolExecutor
 
 from citycare.agents.graph import PRIORITY, build_graph, watch
 from citycare.agents.models import Recommendation, Situation, SurgeFact, Trigger
-from citycare.llm.provider import Provider, get_provider
+from citycare.llm.provider import MockProvider, Provider, get_provider
 from citycare.sim.engine import Engine
 from citycare.sim.flood import Status
 from citycare.sim.state import Plan
@@ -49,6 +49,8 @@ def situation_of(engine: Engine, trigger: Trigger) -> Situation:
 class AgentRunner:
     def __init__(self, provider: Provider | None = None, background: bool = True) -> None:
         self.graph = build_graph(provider or get_provider())
+        # The scripted demo waits for each plan at a fixed tick, so it must not wait on a network.
+        self.scripted_graph = build_graph(MockProvider())
         self._pool = ThreadPoolExecutor(max_workers=1) if background else None
         self.reset()
 
@@ -58,6 +60,7 @@ class AgentRunner:
         self._waiting: dict[Trigger, dict] = {}
         self._last: tuple[float, int] | None = None
         self.plans: dict[str, Plan] = {}
+        self.scripted = False
 
     @property
     def busy(self) -> bool:
@@ -86,11 +89,12 @@ class AgentRunner:
         self._waiting.clear()
         self._last = (engine.time_s, urgency)
         self._asked_tick = engine.ticks
+        graph = self.scripted_graph if self.scripted else self.graph
         if self._pool:
-            self._future = self._pool.submit(self.graph.invoke, state)
+            self._future = self._pool.submit(graph.invoke, state)
         else:
             self._future = Future()
-            self._future.set_result(self.graph.invoke(state))
+            self._future.set_result(graph.invoke(state))
 
     def poll(self, tick: int | None = None) -> Recommendation | None:
         """The finished recommendation, once.

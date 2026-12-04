@@ -59,7 +59,7 @@ flowchart LR
     models[Forecaster, surge and ambulance optimiser]
     agents[Watcher, simulator and planner agents]
     reports[Report reading and gazetteer]
-    llm[Language model: mock, OpenAI or Gemini]
+    llm[Language model: Gemini, or the mock without a key]
   end
   ui[React dashboard: MapLibre and deck.gl]
   person((Coordinator))
@@ -94,8 +94,20 @@ make dev           # or: npm run dev
 ```
 
 The dashboard is at http://localhost:5173 and the API at http://localhost:8000. No API key is
-needed. To use a real language model, copy `.env.example` to `.env` and fill in `LLM_PROVIDER` and
-its key. Keys stay in the backend.
+needed.
+
+### With and without a Gemini key
+
+| | Without a key | With `GEMINI_API_KEY` in `.env` |
+| --- | --- | --- |
+| Kannada translation | Only the built-in sample reports; anything else shows "Translation unavailable, showing original text" | Gemini translates any Kannada or mixed report |
+| Placing a report on the map | Code matches place names in the original text | The same, with places Gemini lists as an extra signal |
+| Recommendation note | Fixed template | Reworded by Gemini; dropped if it adds a figure |
+
+Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY`
+([get one](https://aistudio.google.com/apikey)). Keys stay in the backend. With a key, the text of
+reports you type is sent to Google; the app asks for it not to be stored. If a call fails, the app
+falls back to the no-key behaviour and carries on.
 
 ## Demo
 
@@ -108,6 +120,8 @@ the mock model. A script acts as the coordinator, and the header says so: it app
 plan, files a Kannada report from Bellandur, verifies it, and approves again after the
 hidden-surge warning.
 
+- The script and its sample report always use the mock, so the run is the same every time.
+  Reports you type yourself use Gemini when a key is set.
 - `uv run python scripts/run_demo.py --offline` draws the map from cached roads, with no network.
 - `uv run python scripts/demo_report.py` prints the same run as text.
 - Plug a laptop in first. On battery the demo ran several times slower.
@@ -142,8 +156,12 @@ licence.
 - The forecaster is trained on synthetic data, so its scores say nothing about real hospitals
   ([docs/MODEL.md](docs/MODEL.md)).
 - No live traffic. Speeds are city averages.
-- Offline Kannada translation covers only the sample reports. The OpenAI and Gemini providers have
-  not been run against the real services.
+- Without a key only the sample Kannada reports are translated. Kannada typed in Latin letters is
+  then treated as English.
+- On 17 machine-generated reports the right road or landmark was among the top 3 suggestions 13
+  times with Gemini and 10 times without ([docs/VERIFICATION.md](docs/VERIFICATION.md)). A person
+  must still pick and verify the road.
+- Gemini was run against the real service. OpenAI is unverified: there was no key.
 - The emergency room view uses published figures for a kind of hospital, from other places in
   India, with no staffing model. For government hospitals under 300 beds those figures overfill the
   room even on a dry day, so no numbers are shown.
@@ -167,4 +185,5 @@ CI runs the backend and frontend checks, the end-to-end test and a secret scan.
 - [docs/PROJECT.md](docs/PROJECT.md): the specification
 - [docs/SIMULATION.md](docs/SIMULATION.md): how the simulation works, evaluation and performance
 - [docs/MODEL.md](docs/MODEL.md): the forecaster
+- [docs/VERIFICATION.md](docs/VERIFICATION.md): what was measured and how
 - [PROGRESS.md](PROGRESS.md): build log and decisions

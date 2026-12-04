@@ -77,3 +77,9 @@ uv run python scripts/fetch/nin_hospitals.py   # prints manual download steps
 uv run --group fetch python scripts/fetch/osm.py
 uv run python -m citycare.data.build           # rebuild processed files in data/cache/
 ```
+
+## Machine-generated test reports (Simulated)
+
+`data/sim/citizen_reports_generated.json` was written by Google's `gemini-3.6-flash` on 2026-12-04
+(`scripts/make_report_fixtures.py`). `data/sim/citizen_reports_gemini_recorded.json` holds the
+replies of `gemini-3.5-flash-lite` to those reports. Neither contains a message a person sent.

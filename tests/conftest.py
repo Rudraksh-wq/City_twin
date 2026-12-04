@@ -1,7 +1,12 @@
+import os
+
 import networkx as nx
 import pytest
 
 from citycare.twin.network import RoadNetwork
+
+# Tests never call a real model, even when .env holds a key. Live tests build their own provider.
+os.environ["LLM_PROVIDER"] = "mock"
 
 
 def make_graph(nodes: dict, edges: list, two_way: bool = True) -> nx.MultiDiGraph:

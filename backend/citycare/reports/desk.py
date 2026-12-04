@@ -44,21 +44,32 @@ class ReportDesk:
 
     def file(self, engine: Engine, found: CitizenReport) -> ReportView:
         sample = any(s["text"] == found.original for s in samples())
-        # Places listed by a model are searched too, since it may have transliterated them.
-        searched = " . ".join([found.original, *found.places])
         view = ReportView(
             id=f"REP{len(self.reports) + 1:03d}",
             channel="app",
             status="pending",
             received_clock=engine.clock,
             label="Simulated sample" if sample else "Typed in the app",
-            candidates=self.candidates(engine, self.gazetteer.find(searched)),
+            candidates=self.suggest(engine, found),
             **found.model_dump(),
         )
         self.reports[view.id] = view
         engine.log("report", f"{view.id}: unverified citizen report received", "warning",
                    report=view.id)  # fmt: skip
         return view
+
+    def suggest(self, engine: Engine, found: CitizenReport) -> list[Candidate]:
+        """Places the code finds in the original text come first. Places a model listed, which
+        it may have transliterated, are only an extra signal and fill the slots left over."""
+        chosen = self.candidates(engine, self.gazetteer.find(found.original))
+        if len(chosen) < MAXIMUM and found.places:
+            searched = " . ".join([found.original, *found.places])
+            for extra in self.candidates(engine, self.gazetteer.find(searched)):
+                if len(chosen) == MAXIMUM:
+                    break
+                if all(metres(extra.lon, extra.lat, c.lon, c.lat) >= SAME_SPOT_M for c in chosen):
+                    chosen.append(extra.model_copy(update={"id": f"C{len(chosen) + 1}"}))
+        return chosen
 
     def candidates(self, engine: Engine, mentions: list[Mention]) -> list[Candidate]:
         """Up to three places, best first."""

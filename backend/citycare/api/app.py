@@ -75,7 +75,7 @@ def create_app(service: SimulationService | None = None, tick: bool = True) -> F
     async def health() -> schemas.Health:
         status = "error" if service.failed else "ok" if service.engine else "loading"
         return schemas.Health(
-            status=status, version=__version__, llm_provider=settings.llm_provider
+            status=status, version=__version__, llm_provider=service.provider.name
         )
 
     @app.get("/api/perf", response_model=schemas.Perf)

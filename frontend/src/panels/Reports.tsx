@@ -15,6 +15,7 @@ interface Props {
 export function Reports({ view, store, perform }: Props) {
   const [text, setText] = useState("");
   const [samples, setSamples] = useState<SampleReport[]>([]);
+  const [reading, setReading] = useState(0); // reports still being read, which can take seconds
 
   useEffect(() => {
     getJson<SampleReport[]>("/api/reports/samples")
@@ -22,14 +23,23 @@ export function Reports({ view, store, perform }: Props) {
       .catch(() => undefined);
   }, []);
 
-  const submit = (message: string) =>
+  const submit = (message: string) => {
+    setReading((n) => n + 1);
+    setText(""); // the box is free for the next report at once
     perform(
-      actions.report(message).then((report) => {
-        store.upsert(report);
-        store.select(report.id);
-        setText("");
-      }),
+      actions
+        .report(message)
+        .then((report) => {
+          store.upsert(report);
+          store.select(report.id);
+        })
+        .catch((error) => {
+          setText((typed) => typed || message);
+          throw error;
+        })
+        .finally(() => setReading((n) => n - 1)),
     );
+  };
 
   return (
     <Panel title="Citizen reports" labels={["Simulated"]} className="reports">
@@ -52,6 +62,7 @@ export function Reports({ view, store, perform }: Props) {
           <button className="primary" type="submit" disabled={!text.trim()}>
             Submit report
           </button>
+          {reading > 0 && <p className="meta">Reading the report</p>}
           <p className="meta">Simulated sample reports</p>
           <div className="samples">
             {samples.map((s) => (
@@ -77,6 +88,14 @@ export function Reports({ view, store, perform }: Props) {
   );
 }
 
+const TRANSLATION: Record<Report["translation"], string> = {
+  gemini: "Machine translated by Gemini",
+  openai: "Machine translated by OpenAI",
+  sample: "Prepared translation of a sample report",
+  original: "",
+  unavailable: "Translation unavailable, showing original text",
+};
+
 function ReportItem({ report, view, store, perform }: Props & { report: Report }) {
   const [slow, setSlow] = useState(false);
   const open = view.selection?.report === report.id;
@@ -98,7 +117,8 @@ function ReportItem({ report, view, store, perform }: Props & { report: Report }
         {report.id} · {status}
       </button>
       <p lang={report.language}>{report.original}</p>
-      {report.language === "kn" && <p>{report.english}</p>}
+      {report.language === "kn" && report.translation !== "unavailable" && <p>{report.english}</p>}
+      {report.language === "kn" && <p className="meta">{TRANSLATION[report.translation]}</p>}
       <p className="meta">
         {report.issue.replaceAll("_", " ")} · {report.label} · {stamp(report.received_clock)}
       </p>
