@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: 24 perf/tick-latency (baseline with headed browser: compute p99 14.5 ms, max 37.8; fixes applied, after-run in progress)
+- Current feature: none (last merged: 24 perf/tick-latency)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 23 fix/snapshot-size (PR #24)
-- **Next step: feature 24: read the after benchmark (scripts/bench_tick.py), document, ship**
+- Last completed step: merged 24 perf/tick-latency (PR #25)
+- **Next step: feature 25 perf/gpu-rendering**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -33,7 +33,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 21 feat/er-zoom (PR #22)
 - [x] 22 docs/final (PR #23)
 - [x] 23 fix/snapshot-size (PR #24)
-- [ ] 24 perf/tick-latency
+- [x] 24 perf/tick-latency (PR #25)
 - [ ] 25 perf/gpu-rendering
 - [ ] 26 feat/gemini-kannada
 - [ ] 27 test/live-llm-providers
@@ -102,6 +102,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 24 perf/tick-latency (PR #25)
 - 2026-12-04: merged 23 fix/snapshot-size (PR #24)
 - 2026-12-04: merged 22 docs/final (PR #23)
 - 2026-12-04: merged 21 feat/er-zoom (PR #22)
