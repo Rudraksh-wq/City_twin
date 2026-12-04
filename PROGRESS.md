@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: 30 feat/driver-navigation (starting)
+- Current feature: none (last merged: 30 feat/driver-navigation)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 26 feat/gemini-kannada (PR #26)
-- **Next step: feature 30 (Driver tab), then 31**
+- Last completed step: merged 30 feat/driver-navigation (PR #27)
+- **Next step: feature 31 docs/verification-release**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -39,7 +39,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [ ] 27 test/live-llm-providers (SKIPPED at the user's request, 2026-12-04)
 - [ ] 28 test/real-offline (DEFERRED at the user's request, 2026-12-04: "skip the real offline test for now")
 - [ ] 29 chore/preflight-runbook (SKIPPED at the user's request, 2026-12-04)
-- [ ] 30 feat/driver-navigation
+- [x] 30 feat/driver-navigation (PR #27)
 - [ ] 31 docs/verification-release
 
 ## Waiting on me
@@ -105,6 +105,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 30 feat/driver-navigation (PR #27)
 - 2026-12-04: merged 26 feat/gemini-kannada (PR #26)
 - 2026-12-04: merged 24 perf/tick-latency (PR #25)
 - 2026-12-04: merged 23 fix/snapshot-size (PR #24)
