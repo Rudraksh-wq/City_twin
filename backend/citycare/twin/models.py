@@ -4,7 +4,9 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
 
-AmbulanceStatus = Literal["idle", "to_incident", "on_scene", "to_hospital", "repositioning"]
+AmbulanceStatus = Literal[
+    "idle", "to_incident", "on_scene", "to_hospital", "handover", "repositioning"
+]
 DataLabel = Literal["Real", "Estimated", "Simulated"]
 
 

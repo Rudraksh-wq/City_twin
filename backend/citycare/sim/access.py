@@ -6,18 +6,28 @@ from citycare.sim.travel import Router
 from citycare.twin.knowledge import GraphStore, road_nodes_of_ward
 
 
+def ward_arrays(graph: GraphStore) -> dict[str, tuple[np.ndarray, np.ndarray]]:
+    """Road nodes and residents of each ward, fetched once because the graph does not change."""
+    arrays = {}
+    for ward in graph.nodes("ward"):
+        nodes = road_nodes_of_ward(graph, ward)
+        if sum(w for _, w in nodes) > 0:
+            arrays[ward] = (np.array([n for n, _ in nodes]), np.array([w for _, w in nodes]))
+    return arrays
+
+
 def reachable_share(
-    router: Router, graph: GraphStore, hospital_nodes: list[int], limit_seconds: float
+    router: Router,
+    wards: dict[str, tuple[np.ndarray, np.ndarray]],
+    hospital_nodes: list[int],
+    limit_seconds: float,
 ) -> dict[str, float]:
     """Per ward, the share of residents an ambulance from any hospital reaches in time."""
     times = np.min([router.tree(node)[0] for node in hospital_nodes], axis=0)
-    shares = {}
-    for ward in graph.nodes("ward"):
-        nodes = road_nodes_of_ward(graph, ward)
-        total = sum(weight for _, weight in nodes)
-        if total > 0:
-            shares[ward] = sum(w for n, w in nodes if times[n] <= limit_seconds) / total
-    return shares
+    return {
+        ward: float(weights[times[nodes] <= limit_seconds].sum() / weights.sum())
+        for ward, (nodes, weights) in wards.items()
+    }
 
 
 def residents_losing_access(

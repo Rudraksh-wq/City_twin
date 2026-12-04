@@ -1,0 +1,10 @@
+# A replay compresses `rain_hours` of recorded rain into `duration_seconds` of ambulance time.
+# At the default 30x speed, 2700 simulated seconds play in 90 seconds.
+sept_2022:
+  rain_start: "2022-09-04T15:00"
+  rain_hours: 8
+  duration_seconds: 2700
+may_2025:
+  rain_start: "2025-05-18T11:00"
+  rain_hours: 9
+  duration_seconds: 2700

@@ -12,7 +12,7 @@ Samples: 12000, held out: 2400, seed: 20220905.
 
 | Held-out synthetic data | MAE | RMSE | R2 |
 | --- | --- | --- | --- |
-| Model | 0.02312 | 0.03341 | 0.9556 |
-| Baseline: occupancy unchanged | 0.04142 | 0.06116 | 0.8512 |
+| Model | 0.03636 | 0.05334 | 0.9291 |
+| Baseline: occupancy unchanged | 0.10489 | 0.16986 | 0.2805 |
 
 Retrain with `uv run python -m citycare.ml.load_forecaster`.

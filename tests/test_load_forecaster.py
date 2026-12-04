@@ -22,7 +22,7 @@ def test_normal_demand_balances_discharges():
 
     arrivals = arrivals_per_hour(100, 1.0, 0.0, demand)
 
-    assert np.isclose(arrivals, 70 * (1 / demand["average_stay_hours"]))
+    assert np.isclose(arrivals, 100 * demand["typical_occupancy"] / demand["average_stay_hours"])
     assert 0 < discharge_probability(4, demand) < 4 / demand["average_stay_hours"]
 
 

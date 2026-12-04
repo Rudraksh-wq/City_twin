@@ -3,22 +3,40 @@ seed: 20220905
 # Set to true once data/raw/hospitals_beds.csv has been confirmed.
 hospital_list_confirmed: true # confirmed by the user on 2026-12-04
 occupancy:
-  general_start: 0.70   # assumption: typical share of general beds in use
-  icu_start: 0.75       # assumption: typical share of ICU beds in use
+  general_start: 0.74   # assumption: typical share of general beds in use
+  icu_start: 0.78       # assumption: typical share of ICU beds in use
   spread: 0.08          # each hospital starts within +/- this of the typical share
 demand:                          # hospital admissions and discharges (all assumptions)
-  average_stay_hours: 48         # emergency and short-stay beds
-  typical_occupancy: 0.70
-  rain_uplift_at_50mm: 0.35      # extra arrivals when 50 mm has fallen in the rain window
+  average_stay_hours: 24         # acute and short-stay beds
+  typical_occupancy: 0.75
+  rain_uplift_at_50mm: 0.7       # extra arrivals when 50 mm has fallen in the rain window
 forecaster:
   horizon_hours: 4
   samples: 12000
   test_share: 0.2
 surge:                           # where flooded roads send demand (all assumptions)
-  gravity_minutes: 10            # residents favour nearer, larger hospitals
+  gravity_minutes: 6             # residents favour nearer, larger hospitals
   wet_distance_m: 500            # a hospital this close to a closing or closed point is not "dry"
   capacity_flag: 0.95            # predicted demand at or above this share of beds is flagged
   minimum_ratio: 1.1             # catchment must have grown at least this much
   maximum_ratio: 4.0             # the forecaster is not trained beyond this
 optimizer:
   coverage_minutes: 8            # travel-time target used to place idle ambulances (assumption)
+engine:                          # live simulation (all assumptions)
+  ticks_per_second: 10
+  calls_per_100k_per_hour: 1.1   # emergency ambulance calls in dry weather
+  call_rain_uplift_at_50mm: 0.6
+  flooded_ward_call_weight: 2.0  # wards with a closed point raise proportionally more calls
+  on_scene_seconds: 180
+  handover_seconds: 120
+  access_minutes: 14.5           # public urban response benchmark
+  background_icu_share: 0.1      # share of walk-in admissions needing ICU
+  divert_fraction: 0.5           # share of a relieved hospital's arrivals an approved plan redirects
+  divert_max_extra_minutes: 4     # an ambulance is not sent further than this to relieve a hospital
+  receiver_ceiling: 0.92         # redirected patients only go where occupancy is below this
+  analysis_trees_per_tick: 2     # shortest-path trees computed per tick after roads change
+  analysis_interval_ticks: 20    # how often hospital outlooks are refreshed
+  call_types:
+    cardiac: {share: 0.2, icu: 0.6, accepts: [hospital, other, cardiac]}
+    trauma: {share: 0.3, icu: 0.3, accepts: [hospital, other, trauma, neuro]}
+    general: {share: 0.5, icu: 0.05, accepts: [hospital, other]}

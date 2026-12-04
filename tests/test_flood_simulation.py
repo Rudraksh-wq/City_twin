@@ -92,10 +92,16 @@ def test_ward_residents_lose_access_when_roads_close(square):
     cut = {e: 0.0 for e in range(square.edge_count) if square.name[e] in ("Road 1-2", "Road 1-4")}
 
     before = access.reachable_share(
-        travel.Router(square, travel.edge_seconds(square, speeds)), graph, nodes, 600
+        travel.Router(square, travel.edge_seconds(square, speeds)),
+        access.ward_arrays(graph),
+        nodes,
+        600,
     )
     after = access.reachable_share(
-        travel.Router(square, travel.edge_seconds(square, speeds, cut)), graph, nodes, 600
+        travel.Router(square, travel.edge_seconds(square, speeds, cut)),
+        access.ward_arrays(graph),
+        nodes,
+        600,
     )
 
     assert access.residents_losing_access(graph, before, after) == {"ward:1": 300}
