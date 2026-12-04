@@ -1,0 +1,11 @@
+# Public figures (Real). Positions and calls in the twin are Simulated.
+public_fleet_city: 45
+public_fleet_source: https://ambulancestories.iudx.org.in/bengaluru/
+city_population_current: 11000000
+gvk_emri_108_ambulances: 52
+urban_response_minutes: 14.5
+response_source: https://citizenmatters.in/plenty-ambulances-in-city-but-not-enough-for-needy/
+state_target_minutes: 30
+state_target_met_share: 0.72
+cag_source: https://cag.gov.in/webroot/uploads/download_audit_report/2020/5.Chapter%20II-05fd1cdd9ce5711.66448512.pdf
+# Zone fleet (Estimated) = public_fleet_city * zone share of 2011 city population, rounded.

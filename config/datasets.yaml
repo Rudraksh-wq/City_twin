@@ -1,0 +1,26 @@
+# Where each dataset lives. Raw files keep the names they were downloaded with.
+study_area: {west: 77.59, south: 12.89, east: 77.71, north: 12.96}
+raw:
+  flood_vulnerable: data/raw/6b3c63b0-f461-4e9c-a2c2-006f734c5b41.kml
+  flood_prone: data/raw/00fb1229-dcfd-4f59-813f-885e0c629add.kml
+  low_lying: data/raw/8e87a2fc-e014-4c6e-81f1-d5cb4db57a46.kml
+  wards_boundaries: data/raw/BBMPwards.geojson
+  ward_public_goods: data/raw/821a58f6-3d7a-4e98-91aa-2356580d4ba6.csv
+  opencity_hospitals: data/raw/290b2963-4d4c-4201-b372-fb1015aca151.csv
+  hospitals_beds: data/raw/hospitals_beds.csv
+cache:
+  roads: data/cache/se_blr_drive.graphml
+  hospitals_osm: data/cache/hospitals_osm.geojson
+  flood_points: data/cache/flood_points.geojson
+  low_lying: data/cache/low_lying.geojson
+  wards: data/cache/wards_198.geojson
+  ward_population: data/cache/ward_population.csv
+  hospitals_merged: data/cache/hospitals_merged.csv
+  rainfall: data/cache/rainfall.json
+rain_points:
+  bellandur: {lat: 12.93, lon: 77.67}
+  silk_board: {lat: 12.917, lon: 77.623}
+  varthur: {lat: 12.94, lon: 77.74}
+rain_events:
+  sept_2022: {start: "2022-09-04", end: "2022-09-05", bellandur_file: data/cache/rain_2022_09.json}
+  may_2025: {start: "2025-05-18", end: "2025-05-19", bellandur_file: data/cache/rain_2025_05.json}

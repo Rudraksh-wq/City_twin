@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: 0 chore/scaffold
-- Branch state: chore/scaffold pushed; no pull request yet (gh installed, not logged in)
-- Last completed step: scaffold built; backend and frontend tests, lint and build pass locally; dev servers verified through the Vite proxy
-- **Next step: once `gh` is logged in, run `gh pr create --base main` from chore/scaffold, wait for CI to pass (it has never run yet), `gh pr merge --squash --delete-branch`, tick feature 0. Then start feature 1 (all raw files are present).**
+- Current feature: 1 feat/data-ingestion (stacked on chore/scaffold, which is not merged yet)
+- Branch state: feat/data-ingestion pushed; no pull requests (gh installed, not logged in)
+- Last completed step: loaders, processed data, calibration files, fetch scripts, data/SOURCES.md and tests done
+- **Next step: once `gh auth status` succeeds, open and merge the PR for chore/scaffold, then `git rebase --onto main chore/scaffold feat/data-ingestion`, open and merge its PR (do the same for any later stacked branch). Then continue with the next feature.**
 
 ## Feature checklist
 - [ ] 0 chore/scaffold
@@ -34,12 +34,14 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [ ] 22 docs/final
 
 ## Waiting on me
-- Run `gh auth login` (GitHub CLI is installed but not logged in).
-- Later (feature 2): confirm data/raw/hospitals_beds.csv.
+- Run `gh auth login` (checked 2026-12-04: still not logged in).
+- Confirm or edit data/raw/hospitals_beds.csv (needed before feature 2 seeding). 22 rows; see notes column for conflicting sources.
 - Later (feature 19): which event to replay (default Sept 2022).
 
 ## Decisions and notes
 - Repository: https://github.com/Rudraksh-wq/City_twin.git (given by the user; used instead of creating Asmita-Banerjee/citycare-twin-blr).
+- data/raw/hospitals_beds.csv is generated once from config/hospital_beds.yaml and never overwritten; edit the CSV.
+- Rain calibration scales each series so its largest 24 h sum equals the reported total; Silk Board uses the city total.
 - Python pinned to 3.12 via uv (.python-version); system Python is 3.15, likely lacking wheels for later ML packages.
 - Vite reads the root .env (envDir ".."). Empty VITE_API_URL means same origin, so the dev proxy is used.
 - data.py in the repo root is the user's original download script. It is left untracked (listed in .git/info/exclude on this machine). /cache/ is the OSMnx HTTP cache and is ignored.
@@ -62,15 +64,16 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - How to run: `npm install`, `npm run setup`, `npm run dev` (or `make dev`; make installed via winget (ezwinports.make)). `make demo` not built yet.
 - Tests: `npm run test`; lint: `npm run lint`; frontend build: `npm --prefix frontend run build`
 - Env variables: no .env file yet; LLM_PROVIDER, OPENAI_API_KEY, GEMINI_API_KEY, DATA_GOV_IN_API_KEY, WEATHER_PROVIDER, WEATHER_API_KEY, FRONTEND_ORIGIN, VITE_API_URL, VITE_WS_URL are all unset (defaults apply)
-- Data files in use: none loaded yet; see Data inspection
+- Data files in use: listed in config/datasets.yaml; rebuild with `uv run python -m citycare.data.build`
 
 ## Known issues and TODOs
 - CI has not run yet.
-- Record the unspecified licence of the ward GeoJSON in data/SOURCES.md.
+- Ward GeoJSON licence is unspecified (noted in data/SOURCES.md).
+- D12 to D14 figures come from the spec; their linked pages were not re-read.
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
-- data/SOURCES.md and scripts/fetch/ come in feature 1.
 
 ## Log (newest first)
+- 2026-12-04: feature 1 built on a stacked branch; fetched Silk Board and Varthur rain.
 - 2026-12-04: installed gh and make with the user's approval; added ward boundaries; make test and make lint pass.
 - 2026-12-04: scaffold implemented and committed; data inspected.
 - 2026-12-04: fresh start; no PROGRESS.md found, remote repository empty.
