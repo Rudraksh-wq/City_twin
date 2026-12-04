@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 10 feat/llm-normalizer)
+- Current feature: none (last merged: 11 feat/advisory-rag)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
-- Last completed step: merged 10 feat/llm-normalizer (PR #11)
-- **Next step: build feature 11 feat/advisory-rag**
+- Last completed step: merged 11 feat/advisory-rag (PR #12)
+- **Next step: build feature 12 feat/agents**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -20,7 +20,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 8 feat/ambulance-optimizer (PR #9)
 - [x] 9 feat/live-simulation-engine (PR #10)
 - [x] 10 feat/llm-normalizer (PR #11)
-- [ ] 11 feat/advisory-rag
+- [x] 11 feat/advisory-rag (PR #12)
 - [ ] 12 feat/agents
 - [ ] 13 feat/api
 - [ ] 14 feat/dashboard
@@ -80,6 +80,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - Fonts (IBM Plex) are named in theme.css but not bundled yet (feature 14).
 
 ## Log (newest first)
+- 2026-12-04: merged 11 feat/advisory-rag (PR #12)
 - 2026-12-04: merged 10 feat/llm-normalizer (PR #11)
 - 2026-12-04: merged 9 feat/live-simulation-engine (PR #10)
 - 2026-12-04: merged 8 feat/ambulance-optimizer (PR #9)
