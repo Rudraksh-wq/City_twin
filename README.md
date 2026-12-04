@@ -102,7 +102,7 @@ needed.
 | --- | --- | --- |
 | Kannada translation | Only the built-in sample reports; anything else shows "Translation unavailable, showing original text" | Gemini translates any Kannada or mixed report |
 | Placing a report on the map | Code matches place names in the original text | The same, with places Gemini lists as an extra signal |
-| Recommendation note | Fixed template | Reworded by Gemini; dropped if it adds a figure |
+| Recommendation note | Fixed template | Reworded by Gemini and dropped if it adds a figure (tested with fake replies only, not against the real service) |
 
 Copy `.env.example` to `.env` and fill in `GEMINI_API_KEY`
 ([get one](https://aistudio.google.com/apikey)). Keys stay in the backend. With a key, the text of
@@ -161,7 +161,8 @@ licence.
 - On 17 machine-generated reports the right road or landmark was among the top 3 suggestions 13
   times with Gemini and 10 times without ([docs/VERIFICATION.md](docs/VERIFICATION.md)). A person
   must still pick and verify the road.
-- Gemini was run against the real service. OpenAI is unverified: there was no key.
+- Gemini was run against the real service for reading and translating reports, not for rewording
+  recommendation notes. OpenAI is unverified: there was no key.
 - The emergency room view uses published figures for a kind of hospital, from other places in
   India, with no staffing model. For government hospitals under 300 beds those figures overfill the
   room even on a dry day, so no numbers are shown.

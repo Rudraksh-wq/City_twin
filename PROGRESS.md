@@ -3,10 +3,10 @@
 Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 
 ## Status
-- Current feature: none (last merged: 26 feat/gemini-kannada)
+- Current feature: 30 feat/driver-navigation (starting)
 - Branch state: merged work is on main; GitHub CLI logged in (call "C:/Program Files/GitHub CLI/gh.exe" if not on PATH)
 - Last completed step: merged 26 feat/gemini-kannada (PR #26)
-- **Next step: feature 27 test/live-llm-providers (then 29; 28 deferred and 25 skipped by the user)**
+- **Next step: feature 30 (Driver tab), then 31**
 
 ## Feature checklist
 - [x] 0 chore/scaffold (PR #1)
@@ -36,9 +36,9 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - [x] 24 perf/tick-latency (PR #25)
 - [ ] 25 perf/gpu-rendering (SKIPPED at the user's request, 2026-12-04)
 - [x] 26 feat/gemini-kannada (PR #26)
-- [ ] 27 test/live-llm-providers
+- [ ] 27 test/live-llm-providers (SKIPPED at the user's request, 2026-12-04)
 - [ ] 28 test/real-offline (DEFERRED at the user's request, 2026-12-04: "skip the real offline test for now")
-- [ ] 29 chore/preflight-runbook
+- [ ] 29 chore/preflight-runbook (SKIPPED at the user's request, 2026-12-04)
 - [ ] 30 feat/driver-navigation
 - [ ] 31 docs/verification-release
 
@@ -53,6 +53,7 @@ Last updated: 2026-12-04 by Claude Code (Sonnet 5.5)
 - A first snapshot about 52 KB (before feature 20 it was 53 KB; feature 20 reduced it to 24 KB of JSON, 5 KB compressed). B ticks up to about 45 ms with the browser. C fps and no software-rendering fallback. D Kannada translation only for samples. E Gemini never run live. F offline only forced.
 
 ## Decisions and notes
+- 2026-12-04: user asked to skip features 27 and 29. No smoke_llm.py or live tests, no make preflight or docs/DEMO_RUNBOOK.md. The planner note has never run against real Gemini; README says so. Feature 31's fresh-clone check uses make setup and make demo.
 - 2026-12-04: user said "skip the real offline test for now". Feature 28 is deferred: no blocked-network Playwright tests, no external-request audit, no docs/OFFLINE_TEST.md yet. Problem F stays open (offline only forced by a flag); README and docs/VERIFICATION.md must say so.
 - 2026-12-04: user said "skip feature 25". Not done: software-rendering warning, Low-power mode, renderer name in the overlay. Problem C is only partly closed: 142 fps measured on the RTX 3050 (feature 24 benchmark), nothing added for machines without GPU acceleration. State this in README and docs/VERIFICATION.md (feature 31); the runbook (29) must not mention a Low-power mode.
 - Feature 22: checked from a fresh clone on 2026-12-04: setup, make dev and make demo all work with no key, and the demo ends with the same figures. Fixed two dashboard tab-switching bugs found while taking screenshots.

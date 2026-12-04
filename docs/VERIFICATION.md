@@ -33,5 +33,7 @@ wrote it about another model's task, so it says little about real messages from 
 | Item | State |
 | --- | --- |
 | OpenAI provider | unverified, no key |
+| Gemini rewording the recommendation note | not run against the real service: feature 27 skipped by the project owner |
+| `make preflight` and a demo runbook | not built: feature 29 skipped by the project owner |
 | Offline operation with the network blocked or disconnected | pending: feature 28 deferred by the project owner |
 | Software-rendering warning and low-power mode | not built: feature 25 skipped by the project owner |
