@@ -1,7 +1,41 @@
 # Verification
 
-What was checked, how, and the result. Items not listed here have not been re-verified in this
-phase yet.
+One table of what the README and docs/PROJECT.md claim, what was measured, how, and when.
+"Pending" means nobody has confirmed it. Figures are from one Windows 11 laptop (RTX 3050 6GB).
+
+## Claims
+
+| Claim | Result | How verified | Date |
+| --- | --- | --- | --- |
+| Full demo about 90 s at 30x | end at 90 s | timed scripted demo (docs/SIMULATION.md) | 2026-12-04 |
+| 10 ticks a second | mean gap 100.0 ms | `scripts/bench_tick.py` | 2026-12-04 |
+| Compute per tick under 15 ms, browser running | met: p99 9.65 ms, max 19.95, 4 of 2836 ticks over | benchmark, 5 min | 2026-12-04 |
+| The same with a Driver tab open | **not met: p99 16.03 ms** (p50 2.4, p95 11.18, max 81.89) | benchmark, 2 min; cause not investigated | 2026-12-04 |
+| Messages under 20 KB on the wire | met: largest 5.6 KB (reconnect at end); driver channel under 20 KB | `tests/test_wire.py`, `tests/test_driver.py` | 2026-12-04 |
+| 60 fps with a GPU, dispatcher alone | met: 142 to 143 fps; one frame over 50 ms (76.5 ms) | headed browser benchmark | 2026-12-04 |
+| 60 fps, Driver view | met: 143.9 fps, none over 50 ms | benchmark, 2 min | 2026-12-04 |
+| Dispatcher window with a Driver window open | average 88.9 fps, 45 frames over 50 ms | same run | 2026-12-04 |
+| 60 fps without a GPU | not met: much slower; no warning or low-power mode | software rendering seen in earlier runs; feature 25 skipped | 2026-12-04 |
+| Startup under 5 s | 3.4 s to load the twin (19 s on battery) | `scripts/benchmark.py` | 2026-12-04 |
+| Demo figures: 5.2 min saved, 2 hospitals, 26 wards, 16,547 residents | reproduced, one seed | scripted demo | 2026-12-04 |
+| Runs without an API key | pass | all tests and CI use the mock | 2026-12-04 |
+| Gemini reads and translates reports | verified live | real calls, see below | 2026-12-04 |
+| Gemini rewords the recommendation note | pending: fake replies only | feature 27 skipped | |
+| OpenAI provider | unverified, no key | | |
+| Kannada report changes nothing until verified | pass | Playwright `flood.spec.ts` | 2026-12-04 |
+| Drafts are never sent | pass: copy or download only | Playwright and code review | 2026-12-04 |
+| Offline basemap from cached roads | pass with the basemap forced | Playwright (`?basemap=offline`) | 2026-12-04 |
+| Whole app with the network blocked | pending | feature 28 deferred | |
+| Manual disconnect test (Wi-Fi off) | pending | | |
+| Data labelled Real, Estimated or Simulated | present in panels, README and data/SOURCES.md | manual check | 2026-12-04 |
+| Driver: instructions, ranking, statuses, requests, reroute | pass | `tests/test_driver.py` | 2026-12-04 |
+| Driver view layout, phone and laptop size | looked at | headless screenshots | 2026-12-04 |
+| Driver view phone browser test, start to end | pending: skipped on the owner's instruction before it passed | `frontend/e2e/driver.spec.ts` | |
+| Driver view on a real phone over Wi-Fi | pending | | |
+| Real GPS and spoken instructions on a device | pending | | |
+| Fresh clone from GitHub: `make setup` | pass, 38 s | new temporary folder, no `.env` | 2026-12-04 |
+| Fresh clone from GitHub: `make demo` | pending: stopped on the owner's instruction before it reported a result | | |
+| `make preflight` and runbook | not built | feature 29 skipped | |
 
 ## Gemini and Kannada reports (2026-12-04)
 
@@ -27,30 +61,3 @@ A hit means a suggestion carries the expected name or, for a junction or flood p
 in the gazetteer), "HAL Old Airport Road" (matched "HAL Airport Road"), "Neelasandra Bazaar Street"
 (only the area, Neelasandra) and "Munnekolalu" (no suggestion). The set is small, and one model
 wrote it about another model's task, so it says little about real messages from real people.
-
-## Driver view (2026-12-04)
-
-| Check | Result | How |
-| --- | --- | --- |
-| Turn instructions, ranking, status steps, requests, reroute alert | pass | `tests/test_driver.py` |
-| Driver messages under 20 KB | pass over 300 ticks | same file |
-| Phone-sized screen and 1440 x 900 | looked at, with the live demo | headless browser screenshots |
-| Driver view frame rate | 143.9 fps, no frame over 50 ms | `scripts/bench_tick.py --minutes 2 --driver A01`, RTX 3050, mains |
-| Tick compute p99 with a Driver tab open | **16.03 ms, over the 15 ms target** (p50 2.4, p95 11.18, max 81.89; 16 of 1061 ticks over, 3 while planning) | same run |
-| Dispatcher window in that run | 88.9 fps, 45 frames over 50 ms (without a Driver tab, feature 24 measured 142 to 143 fps) | same run |
-
-The cause of the higher tick time and the slower dispatcher window has not been investigated: it
-may be the second window, the driver channel or both. The run was 2 minutes, not the 5 used before.
-
-## Not verified
-
-| Item | State |
-| --- | --- |
-| OpenAI provider | unverified, no key |
-| Driver view end-to-end browser test on a phone viewport | skipped on the project owner's instruction before it passed from start to end (`frontend/e2e/driver.spec.ts`) |
-| Real GPS and spoken instructions on a real device | pending |
-| Opening the Driver view from a phone over Wi-Fi | pending |
-| Gemini rewording the recommendation note | not run against the real service: feature 27 skipped by the project owner |
-| `make preflight` and a demo runbook | not built: feature 29 skipped by the project owner |
-| Offline operation with the network blocked or disconnected | pending: feature 28 deferred by the project owner |
-| Software-rendering warning and low-power mode | not built: feature 25 skipped by the project owner |

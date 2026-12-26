@@ -261,14 +261,14 @@ The dashboard should look like a real emergency operations control room, not an 
 
 ## 12. Performance targets
 
-| Target | Value |
-| --- | --- |
-| Full demo length | ~90 seconds at the default 30x speed (options: 1x, 10x, 30x, 60x) |
-| Simulation tick rate | 10 ticks per second, sending diffs only |
-| Compute per tick | Under 15 ms |
-| WebSocket message size | Under 20 KB |
-| Frontend frame rate | 60 fps, with ambulance positions interpolated between ticks |
-| Startup time | Under 5 seconds (cached graph and data) |
+| Target | Value | Measured (2026-12-04, see VERIFICATION.md) |
+| --- | --- | --- |
+| Full demo length | ~90 seconds at the default 30x speed (options: 1x, 10x, 30x, 60x) | 90 s |
+| Simulation tick rate | 10 ticks per second, sending diffs only | mean gap 100.0 ms |
+| Compute per tick | Under 15 ms | p99 9.65 ms; **16.03 ms with a Driver tab open (missed)** |
+| WebSocket message size | Under 20 KB | largest 5.6 KB on the wire |
+| Frontend frame rate | 60 fps, with ambulance positions interpolated between ticks | 142 to 143 fps on an RTX 3050; Driver view 143.9; much slower without a GPU |
+| Startup time | Under 5 seconds (cached graph and data) | 3.4 s on mains power |
 
 Routes are precomputed and cached; only affected routes are recomputed when a road floods. LLM calls run asynchronously and never block the simulation. Basemap tiles need internet, so an offline fallback basemap is drawn from cached road data.
 

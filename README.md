@@ -158,6 +158,12 @@ Measured with a Driver tab open (2026-12-04, 2 minutes, RTX 3050, mains power): 
 at 143.9 fps; tick compute p99 was 16.03 ms, **over the 15 ms target** (p50 2.4, p95 11.18, max
 81.89); the dispatcher window averaged 88.9 fps with 45 frames over 50 ms.
 
+## GPU notes
+
+The map needs hardware graphics to be smooth. Measured on an RTX 3050 laptop on mains power. On a
+laptop with two graphics chips, set the browser to "High performance" under Windows graphics
+settings. There is no warning or low-power mode when the browser renders in software.
+
 ## Real, estimated and simulated
 
 | Label | What carries it |
@@ -194,6 +200,9 @@ licence.
 - With the browser running on the same laptop, 99% of ticks take under 9.7 ms, but about 1 in 700
   takes up to 20 ms ([docs/SIMULATION.md](docs/SIMULATION.md)). Without a GPU the map is much
   slower.
+- With a Driver tab open, tick compute p99 was 16.03 ms, over the 15 ms target.
+- Running fully offline has not been proven with a blocked network; only the cached-road basemap is
+  tested. There is no `make preflight` command or runbook.
 - Drafts are never sent. Signal holds and real delivery need an operational partner.
 
 ## Tests
